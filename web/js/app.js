@@ -616,12 +616,18 @@
     else if(repeat==='monthly')next.setMonth(next.getMonth()+1);
     createTask({...task,id:uid(),completed:false,completedAt:0,due:next.toISOString().slice(0,10),created:Date.now(),updated:Date.now(),subtasks:(task.subtasks||[]).map(x=>({...x,done:false})),remindAt:''});
   }
+  let todoSearchQuery='',todoPriorityFilter='all',todoSortMode='smart';
   function getFilteredTodos() {
     let list = todos;
     if (activeListFilter !== 'all') list = list.filter(t => t.listId === activeListFilter);
     if (todoTab === 'today') list = list.filter(t => !t.completed && (isToday(t.due) || isPast(t.due) || !t.due));
     else if (todoTab === 'upcoming') list = list.filter(t => !t.completed && isUpcoming(t.due));
     else if (todoTab === 'completed') list = list.filter(t => t.completed);
+    if(todoSearchQuery){const q=todoSearchQuery.toLowerCase();list=list.filter(t=>[t.title,t.notes,...(t.tags||[]),...(t.subtasks||[]).map(s=>s.text)].join(' ').toLowerCase().includes(q))}
+    if(todoPriorityFilter!=='all')list=list.filter(t=>(t.priority||'none')===todoPriorityFilter);
+    if(todoSortMode==='alpha')return list.sort((a,b)=>(a.title||'').localeCompare(b.title||''));
+    if(todoSortMode==='created')return list.sort((a,b)=>(b.created||0)-(a.created||0));
+    if(todoSortMode==='due')return list.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
     return list.sort((a, b) => {
       if (a.starred !== b.starred) return a.starred ? -1 : 1;
       const rank={high:0,medium:1,low:2,none:3};if((rank[a.priority]??3)!==(rank[b.priority]??3))return (rank[a.priority]??3)-(rank[b.priority]??3);
@@ -767,6 +773,9 @@
     document.getElementById('subtaskList').appendChild(row);
     row.querySelector('input[type=text]').focus();
   });
+  document.getElementById('todoSearch')?.addEventListener('input',e=>{todoSearchQuery=e.target.value.trim();renderTodos()});
+  document.getElementById('todoPriorityFilter')?.addEventListener('change',e=>{todoPriorityFilter=e.target.value;renderTodos()});
+  document.getElementById('todoSort')?.addEventListener('change',e=>{todoSortMode=e.target.value;renderTodos()});
   todoTabs?.addEventListener('click', e => {
     const tab = e.target.closest('.todo-tab'); if (!tab) return;
     todoTab = tab.dataset.tab; renderTodos();
