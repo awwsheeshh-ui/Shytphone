@@ -322,8 +322,13 @@
     const viewport=document.getElementById('viewport')?.getBoundingClientRect();
     if(viewport){
       const edge=Math.min(42,viewport.width*.12);
-      if(e.clientX<viewport.left+edge&&activePage>0){activePage--;setPage(activePage);grids[activePage].appendChild(drag.placeholder)}
-      else if(e.clientX>viewport.right-edge&&activePage<grids.length-1){activePage++;setPage(activePage);grids[activePage].appendChild(drag.placeholder)}
+      const side=e.clientX<viewport.left+edge?'left':e.clientX>viewport.right-edge?'right':null;
+      if(!side)drag.lastEdge=null;
+      else if(side!==drag.lastEdge){
+        drag.lastEdge=side;
+        if(side==='left'&&activePage>0){activePage--;setPage(activePage);grids[activePage].appendChild(drag.placeholder)}
+        else if(side==='right'&&activePage<grids.length-1){activePage++;setPage(activePage);grids[activePage].appendChild(drag.placeholder)}
+      }
     }
     const grid=grids[activePage];if(!grid.contains(drag.placeholder))grid.appendChild(drag.placeholder);
     const others=[...grid.children].filter(x=>x!==drag.placeholder&&x!==drag.item&&!x.classList.contains('launcher-ghost')&&!x.classList.contains('launcher-source-hidden'));
