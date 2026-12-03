@@ -146,7 +146,7 @@
     if (name === 'calculator') calculatorView?.classList.remove('hidden');
     if (name === 'clock') { clockView?.classList.remove('hidden'); try{startClockApp()}catch(_){} }
     if (name === 'todo') { todoView?.classList.remove('hidden'); todoTab = 'today'; try { renderTodos(); } catch(_){} }
-    if (name === 'shytlyf') { shytLyfView?.classList.remove('hidden'); renderShytLyf(); }
+    if (name === 'shytlyf') { shytLyfView?.classList.remove('hidden'); if(!lyfLoaded)loadShytLyfFromCloud(); else renderShytLyf(); }
     if (name === 'browser') { browserView?.classList.remove('hidden'); openBrowser(); }
     try { tg?.BackButton?.show(); } catch (_) {}
   }
@@ -402,6 +402,8 @@
       if(currentNoteId)saveCurrentNote();
       closeSecretNotes();
       flushNotesToCloud();
+    flushLyfToCloud();
+      flushLyfToCloud();
     }
   });
   window.addEventListener('pagehide',()=>{
@@ -801,7 +803,44 @@
   const LYF_KEY='shytphone-shyt-lyf-v1';
   let lyfData=(()=>{try{const x=JSON.parse(scopedStorage.getItem(LYF_KEY)||'{}');return {vision:String(x.vision||''),goals:Array.isArray(x.goals)?x.goals:[],habits:Array.isArray(x.habits)?x.habits:[],plan:Array.isArray(x.plan)?x.plan:[],journal:Array.isArray(x.journal)?x.journal:[],events:Array.isArray(x.events)?x.events:[]}}catch(_){return {vision:'',goals:[],habits:[],plan:[],journal:[],events:[]}}})();
   let lyfTab='today',lyfPlanDate=todayStr();
-  const lyfSave=()=>scopedStorage.setItem(LYF_KEY,JSON.stringify(lyfData));
+  let lyfLoaded=false,lyfSaveTimer=null,lyfSaveBusy=false,lyfSaveAgain=false;
+  function callLyfEndpoint(input,callback){
+    if(!tg?.Serverless?.call){callback(new Error('Open Shytphone inside Telegram to sync Shyt Lyf.'));return}
+    try{tg.Serverless.call('shytlyf',input,(error,response)=>{
+      if(response===undefined&&error&&!(error instanceof Error)&&!error.message&&!error.error)callback(null,error?.result??error);
+      else if(error)callback(error instanceof Error?error:new Error(error.message||error.error||String(error)));
+      else callback(null,response?.result??response);
+    })}catch(error){callback(error)}
+  }
+  function loadShytLyfFromCloud(){
+    const panel=document.getElementById('lyfPanel');if(panel)panel.innerHTML='<div class="lyf-empty">Loading your private journey…</div>';
+    callLyfEndpoint({action:'load'},(error,result)=>{
+      if(error){console.warn('Shyt Lyf cloud load failed',error);lyfLoaded=true;renderShytLyf();return}
+      if(result?.data&&typeof result.data==='object'){
+        const x=result.data;lyfData={vision:String(x.vision||''),goals:Array.isArray(x.goals)?x.goals:[],habits:Array.isArray(x.habits)?x.habits:[],plan:Array.isArray(x.plan)?x.plan:[],journal:Array.isArray(x.journal)?x.journal:[],events:Array.isArray(x.events)?x.events:[]};
+        scopedStorage.setItem(LYF_KEY,JSON.stringify(lyfData));
+      }
+      lyfLoaded=true;renderShytLyf();
+      if(!result?.data&&(lyfData.goals.length||lyfData.habits.length||lyfData.plan.length||lyfData.journal.length))flushLyfToCloud();
+    });
+  }
+  function flushLyfToCloud(){
+    if(!lyfLoaded)return;
+    if(lyfSaveTimer){clearTimeout(lyfSaveTimer);lyfSaveTimer=null}
+    if(lyfSaveBusy){lyfSaveAgain=true;return}
+    lyfSaveBusy=true;const snapshot=JSON.parse(JSON.stringify(lyfData));
+    callLyfEndpoint({action:'save',data:snapshot},error=>{
+      lyfSaveBusy=false;
+      if(error)console.warn('Shyt Lyf cloud save failed',error);
+      if(lyfSaveAgain){lyfSaveAgain=false;flushLyfToCloud()}
+    });
+  }
+  const lyfSave=()=>{
+    scopedStorage.setItem(LYF_KEY,JSON.stringify(lyfData));
+    if(!lyfLoaded)return;
+    if(lyfSaveTimer)clearTimeout(lyfSaveTimer);
+    lyfSaveTimer=setTimeout(flushLyfToCloud,500);
+  };
   const lyfEvent=(type,title,detail='')=>{lyfData.events.unshift({id:uid(),type,title,detail,at:Date.now()});lyfData.events=lyfData.events.slice(0,250);lyfSave()};
   const lyfDate=(d)=>new Date(d+'T12:00:00').toLocaleDateString([],{month:'short',day:'numeric'});
   const lyfToday=()=>new Date().toLocaleDateString('en-CA');
