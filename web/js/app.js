@@ -137,6 +137,7 @@
   }
   function closeApp() {
     closeSecretNotes();
+    if (currentNoteId && !noteEditor?.classList.contains('hidden')) { saveCurrentNote(); noteEditor?.classList.add('hidden'); currentNoteId = null; }
     [galleryView, aboutView, notesView, todoView, widgetsView, calculatorView, clockView, noteEditor, taskEditor, recentApps, listSheet].forEach(v => v && v.classList.add('hidden'));
     try { tg?.BackButton?.hide(); } catch (_) {}
   }
@@ -385,6 +386,7 @@
     if(document.visibilityState==='hidden'){
       if(currentNoteId)saveCurrentNote();
       closeSecretNotes();
+      flushNotesToCloud();
     }
   });
   window.addEventListener('pagehide',()=>{
