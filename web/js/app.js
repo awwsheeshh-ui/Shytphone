@@ -709,7 +709,7 @@
         const anyUndone = subtasks.some(s => !s.done);
         let completed = t.completed;
         if (allDone) completed = true; else if (anyUndone && t.completed) completed = false;
-        updateTask(id, { subtasks, completed }); expandedTodos.add(id); renderTodos();
+        updateTask(id, { subtasks, completed, completedAt:completed?Date.now():0 }); if(allDone)createNextRecurringTask(t); expandedTodos.add(id); renderTodos();
       });
     });
   }
