@@ -124,6 +124,7 @@
   function openApp(name) {
     if(name!=='notes')closeSecretNotes();
     if(name==='browser'){try{if(tg?.openLink)tg.openLink('https://www.google.com');else window.open('https://www.google.com','_blank','noopener')}catch(_){window.open('https://www.google.com','_blank','noopener')}return}
+    trackRecentApp(name);
     [galleryView, aboutView, notesView, todoView, widgetsView, calculatorView, clockView].forEach(v => v && v.classList.add('hidden'));
     if (name === 'gallery') { galleryView?.classList.remove('hidden'); if(!galleryLoaded)loadGallery(); }
     if (name === 'about') aboutView?.classList.remove('hidden');
@@ -147,9 +148,59 @@
     if (!noteEditor?.classList.contains('hidden')) { try{saveCurrentNote()}catch(_){} noteEditor.classList.add('hidden'); return; }
     closeApp();
   });
-  document.getElementById('navRecent')?.addEventListener('click', () => recentApps?.classList.toggle('hidden'));
-  document.querySelectorAll('[data-reopen]').forEach(btn => {
-    btn.addEventListener('click', () => { recentApps?.classList.add('hidden'); openApp(btn.dataset.reopen); });
+  const recentAppsList = recentApps?.querySelector('.recent-apps-list');
+  const recentStorageKey = 'shytphone-recent-apps-v1';
+  let recentOrder = [];
+  try { recentOrder = JSON.parse(localStorage.getItem(recentStorageKey) || '[]'); } catch (_) {}
+  if (!Array.isArray(recentOrder)) recentOrder = [];
+  const recentTemplates = new Map([...(recentAppsList?.children || [])].map(card => {
+    const name = card.querySelector('[data-reopen]')?.dataset.reopen;
+    return [name, card.cloneNode(true)];
+  }).filter(([name]) => !!name));
+  function renderRecentApps() {
+    if (!recentAppsList) return;
+    recentAppsList.replaceChildren();
+    recentOrder.forEach(name => {
+      const template = recentTemplates.get(name);
+      if (template) recentAppsList.appendChild(template.cloneNode(true));
+    });
+    if (!recentAppsList.children.length) {
+      const empty = document.createElement('div');
+      empty.className = 'recent-empty';
+      empty.textContent = 'No recent apps';
+      recentAppsList.appendChild(empty);
+    }
+  }
+  function trackRecentApp(name) {
+    if (!recentTemplates.has(name)) return;
+    recentOrder = [name, ...recentOrder.filter(item => item !== name)].slice(0, 8);
+    try { localStorage.setItem(recentStorageKey, JSON.stringify(recentOrder)); } catch (_) {}
+    renderRecentApps();
+  }
+  renderRecentApps();
+  document.getElementById('navRecent')?.addEventListener('click', () => {
+    renderRecentApps();
+    recentApps?.classList.toggle('hidden');
+  });
+  recentApps?.addEventListener('click', e => {
+    const dismiss = e.target.closest('[data-dismiss-recent]');
+    if (dismiss) {
+      const name = dismiss.dataset.dismissRecent;
+      recentOrder = recentOrder.filter(item => item !== name);
+      try { localStorage.setItem(recentStorageKey, JSON.stringify(recentOrder)); } catch (_) {}
+      renderRecentApps();
+      return;
+    }
+    const open = e.target.closest('[data-reopen]');
+    if (open) {
+      recentApps?.classList.add('hidden');
+      openApp(open.dataset.reopen);
+    }
+  });
+  document.getElementById('recentClear')?.addEventListener('click', () => {
+    recentOrder = [];
+    try { localStorage.setItem(recentStorageKey, '[]'); } catch (_) {}
+    renderRecentApps();
   });
   try {
     tg?.BackButton?.onClick(() => {
