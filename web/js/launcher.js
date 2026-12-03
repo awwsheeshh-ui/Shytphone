@@ -67,7 +67,7 @@
     w.style.borderRadius=isAnalog?'0':'';
     w.style.gap=isAnalog?'0':'';
     const gear='';
-    if(w.dataset.renderedType!==type){
+    if(w.dataset.renderedType!==type||(type==='analog'&&!w.querySelector('.wall-clock-face'))){
       const settingsPanel=w.querySelector('.widget-inline-settings');
       let face='';
       if(type==='analog'){
