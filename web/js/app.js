@@ -593,7 +593,7 @@
   let expandedTodos = new Set();
   function canEdit48h(t) { return true; }
   function saveTodos() { scopedStorage.setItem(TODO_KEY, JSON.stringify(todos)); try { renderHomeWidget(); } catch(_){} }
-  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function todayStr() { const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'); }
   function isToday(d) { return d === todayStr(); }
   function isPast(d) { return d && d < todayStr(); }
   function isUpcoming(d) { return d && d > todayStr(); }
