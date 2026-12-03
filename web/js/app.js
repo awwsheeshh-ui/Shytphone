@@ -331,7 +331,9 @@
     const n = notes.find(x => x.id === currentNoteId);
     if (!n) return;
     n.title = (editorTitle?.innerText || '').trim();
-    n.content = editorContent?.innerHTML || '';
+    const savedContent = editorContent?.cloneNode(true);
+    savedContent?.querySelectorAll('.note-img-wrap').forEach(wrap => { wrap.removeAttribute('data-bound'); wrap.classList.remove('selected'); });
+    n.content = savedContent?.innerHTML || '';
     n.updated = Date.now();
     const plain = (editorContent?.innerText || '').trim();
     if (!n.title && !plain) notes = notes.filter(x => x.id !== currentNoteId);
