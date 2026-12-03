@@ -23,6 +23,8 @@
   const widgetsView = document.getElementById('widgetsView');
   const calculatorView = document.getElementById('calculatorView');
   const clockView = document.getElementById('clockView');
+  const shytLyfView = document.getElementById('shytLyfView');
+  const browserView = document.getElementById('browserView');
   const noteEditor = document.getElementById('noteEditor');
   const taskEditor = document.getElementById('taskEditor');
   const recentApps = document.getElementById('recentApps');
@@ -135,9 +137,9 @@
 
   function openApp(name) {
     if(name!=='notes')closeSecretNotes();
-    if(name==='browser'){try{if(tg?.openLink)tg.openLink('https://www.google.com');else window.open('https://www.google.com','_blank','noopener')}catch(_){window.open('https://www.google.com','_blank','noopener')}return}
+    if(name==='browser'){openBrowser();return}
     trackRecentApp(name);
-    [galleryView, aboutView, notesView, todoView, widgetsView, calculatorView, clockView].forEach(v => v && v.classList.add('hidden'));
+    [galleryView, aboutView, notesView, todoView, widgetsView, calculatorView, clockView, shytLyfView, browserView].forEach(v => v && v.classList.add('hidden'));
     if (name === 'gallery') { galleryView?.classList.remove('hidden'); loadGallery(); }
     if (name === 'about') aboutView?.classList.remove('hidden');
     if (name === 'notes') { notesView?.classList.remove('hidden'); if(!notesLoaded)loadNotesFromCloud(); else try { renderNotes(); } catch(_){} }
@@ -145,12 +147,14 @@
     if (name === 'calculator') calculatorView?.classList.remove('hidden');
     if (name === 'clock') { clockView?.classList.remove('hidden'); try{startClockApp()}catch(_){} }
     if (name === 'todo') { todoView?.classList.remove('hidden'); todoTab = 'today'; try { renderTodos(); } catch(_){} }
+    if (name === 'shytlyf') { shytLyfView?.classList.remove('hidden'); renderShytLyf(); }
+    if (name === 'browser') { browserView?.classList.remove('hidden'); }
     try { tg?.BackButton?.show(); } catch (_) {}
   }
   function closeApp() {
     closeSecretNotes();
     if (currentNoteId && !noteEditor?.classList.contains('hidden')) { saveCurrentNote(); noteEditor?.classList.add('hidden'); currentNoteId = null; }
-    [galleryView, aboutView, notesView, todoView, widgetsView, calculatorView, clockView, noteEditor, taskEditor, recentApps, listSheet].forEach(v => v && v.classList.add('hidden'));
+    [galleryView, aboutView, notesView, todoView, widgetsView, calculatorView, clockView, shytLyfView, browserView, noteEditor, taskEditor, recentApps, listSheet].forEach(v => v && v.classList.add('hidden'));
     try { tg?.BackButton?.hide(); } catch (_) {}
   }
   document.querySelectorAll('[data-open]').forEach(btn => btn.addEventListener('click', () => openApp(btn.dataset.open)));
@@ -605,6 +609,15 @@
     todos[i] = { ...todos[i], ...changes, updated: Date.now() }; saveTodos(); return todos[i];
   }
   function deleteTask(id) { todos = todos.filter(t => t.id !== id); saveTodos(); }
+  function createNextRecurringTask(task){
+    const repeat=task.repeat||'none';if(repeat==='none')return;
+    const next=new Date((task.due||todayStr())+'T12:00:00');
+    if(repeat==='daily')next.setDate(next.getDate()+1);
+    else if(repeat==='weekdays'){do{next.setDate(next.getDate()+1)}while(next.getDay()===0||next.getDay()===6)}
+    else if(repeat==='weekly')next.setDate(next.getDate()+7);
+    else if(repeat==='monthly')next.setMonth(next.getMonth()+1);
+    createTask({...task,id:uid(),completed:false,completedAt:0,due:next.toISOString().slice(0,10),created:Date.now(),updated:Date.now(),subtasks:(task.subtasks||[]).map(x=>({...x,done:false})),remindAt:''});
+  }
   function getFilteredTodos() {
     let list = todos;
     if (activeListFilter !== 'all') list = list.filter(t => t.listId === activeListFilter);
@@ -661,7 +674,9 @@
         if (!t || !canEdit48h(t)) return;
         const completed = !t.completed;
         const subtasks = (t.subtasks || []).map(s => ({ ...s, done: completed }));
-        updateTask(id, { completed, subtasks }); renderTodos();
+        updateTask(id, { completed, subtasks, completedAt: completed?Date.now():0 });
+        if(completed)createNextRecurringTask(t);
+        renderTodos();
       });
     });
     todoListEl.querySelectorAll('.todo-star-btn').forEach(btn => {
@@ -709,6 +724,10 @@
     document.getElementById('taskCheck').classList.toggle('checked', !!t.completed);
     document.getElementById('taskStar').classList.toggle('active-pin', !!t.starred);
     document.getElementById('taskList').innerHTML = todoLists.map(l => `<option value="${l.id}" ${l.id === t.listId ? 'selected' : ''}>${escapeHtml(l.name)}</option>`).join('');
+    const reminderEl=document.getElementById('taskReminder');if(reminderEl)reminderEl.value=t.remindAt||'';
+    const repeatEl=document.getElementById('taskRepeat');if(repeatEl)repeatEl.value=t.repeat||'none';
+    const durationEl=document.getElementById('taskDuration');if(durationEl)durationEl.value=t.duration||'';
+    const tagsEl=document.getElementById('taskTags');if(tagsEl)tagsEl.value=(t.tags||[]).join(', ');
     const subtaskList = document.getElementById('subtaskList');
     subtaskList.innerHTML = (t.subtasks || []).map(s => `<div class="subtask-row ${s.done ? 'done' : ''}"><input type="checkbox" ${s.done ? 'checked' : ''}><input type="text" value="${escapeHtml(s.text)}" placeholder="Subtask"></div>`).join('');
     taskEditor.classList.remove('hidden');
@@ -727,7 +746,11 @@
       title: title || 'Untitled', notes: notesVal, due: document.getElementById('taskDue').value || '',
       priority: document.getElementById('taskPriority').value, listId: document.getElementById('taskList').value,
       completed: document.getElementById('taskCheck').classList.contains('checked'),
-      starred: document.getElementById('taskStar').classList.contains('active-pin'), subtasks
+      starred: document.getElementById('taskStar').classList.contains('active-pin'), subtasks,
+      remindAt: document.getElementById('taskReminder')?.value||'',
+      repeat: document.getElementById('taskRepeat')?.value||'none',
+      duration: Number(document.getElementById('taskDuration')?.value)||0,
+      tags: (document.getElementById('taskTags')?.value||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,8)
     });
   }
   document.getElementById('todoFab')?.addEventListener('click', () => { const t = createTask({ due: todoTab === 'upcoming' ? '' : todayStr() }); openTaskEditor(t.id); });
@@ -770,7 +793,8 @@
         const id = btn.closest('.htw-item').dataset.id;
         const t = todos.find(x => x.id === id); if (!t || !canEdit48h(t)) return;
         const completed = !t.completed;
-        updateTask(id, { completed, subtasks: (t.subtasks || []).map(s => ({ ...s, done: completed })) });
+        updateTask(id, { completed, subtasks: (t.subtasks || []).map(s => ({ ...s, done: completed })), completedAt: completed?Date.now():0 });
+        if(completed)createNextRecurringTask(t);
         renderHomeWidget(); if (!todoView.classList.contains('hidden')) renderTodos();
       });
     });
