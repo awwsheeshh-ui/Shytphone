@@ -943,6 +943,7 @@
     const greeting=document.getElementById('lyfGreeting');if(greeting)greeting.textContent='Welcome to '+(lyfData.settings.agentName||'Shyt Lyf')+'.';
     document.getElementById('lyfTabs')?.querySelectorAll('[data-lyf-tab]').forEach(b=>b.classList.toggle('active',b.dataset.lyfTab===lyfTab));
     const panel=document.getElementById('lyfPanel');if(!panel)return;
+    panel.classList.toggle('lyf-goals-mode',lyfTab==='goals');
     if(lyfTab==='today')renderLyfToday(panel);
     else if(lyfTab==='goals')window.ShytphoneGoals?.render(panel);
     else if(lyfTab==='habits')renderLyfHabits(panel);
