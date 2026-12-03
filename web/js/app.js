@@ -121,7 +121,7 @@
         const notes=[];
         if(result.isAdmin===false)notes.push('Bot is not an admin in the storage channel');
         if(result.channelError)notes.push('Channel: '+String(result.channelError));
-        if(Number(result.failedCount)>0)notes.push(result.failedCount+' image(s) could not be loaded');
+        if(Number(result.failedCount)>0){const first=result.failedItems?.[0]?.error;notes.push(result.failedCount+' image(s) could not be loaded'+(first?' ('+first+')':''));}
         if(Number(result.indexedCount)===0)notes.push('No images indexed yet');
         const summary=galleryItems.length?galleryItems.length+' photos loaded':'No images available';
         galleryStatus(summary+(notes.length?' · '+notes.join(' · '):''),notes.length?'warning':'info');
