@@ -33,6 +33,11 @@ export default async function (message) {
   const session = await db.select().from(galleryUploadSessions)
     .where(eq(galleryUploadSessions.userId, userId)).get();
   if (!session?.active) return;
+  if (Math.floor(Date.now() / 1000) - Number(session.startedAt || 0) > 1800) {
+    await db.delete(galleryUploadSessions).where(eq(galleryUploadSessions.userId, userId)).run();
+    await api.sendMessage({ chat_id: chatId, text: 'Gallery upload session expired. Send /gallery to start again.' });
+    return;
+  }
 
   const isPhoto = Array.isArray(message.photo) && message.photo.length > 0;
   const isImageDocument = String(message.document?.mime_type || '').startsWith('image/');
