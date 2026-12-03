@@ -690,3 +690,9 @@ h2{margin:2px 0 0;font-size:22px}
 .todo-item-meta .todo-extra-meta{border-radius:7px;padding:2px 6px;background:#ffffff0b;color:#aaa8bb;font-size:10px}
 .lyf-vision p{font-size:13px;color:var(--muted);line-height:1.5;white-space:pre-wrap}
 .browser-bottom #browserOpenExternal{font-size:15px;border-radius:10px;background:#ffffff12;padding:5px 8px;color:#a9e3d4}
+
+
+.lyf-plan-row button{flex:none;border:1px solid #ffffff20;border-radius:9px;background:#ffffff0b;color:var(--text);padding:5px 8px;font-size:10px}
+.lyf-plan-row span{flex:1;min-width:0}
+.lyf-focus-toast{position:fixed;z-index:100200;left:14px;right:14px;bottom:90px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 16px;border:1px solid #9ad9ca55;border-radius:18px;background:linear-gradient(145deg,#1f3434,#172327);color:#eef9f5;box-shadow:0 16px 40px #0009}
+.lyf-focus-toast strong{font-size:11px;color:#9ad9ca}.lyf-focus-toast span{font-size:12px;grid-column:1}.lyf-focus-toast b{grid-column:2;grid-row:1/3;align-self:center;font-size:23px;font-variant-numeric:tabular-nums}.lyf-focus-toast button{grid-column:1;justify-self:start;border:1px solid #ffffff22;border-radius:9px;padding:5px 10px;font-size:10px}
