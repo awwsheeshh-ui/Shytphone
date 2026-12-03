@@ -174,7 +174,7 @@
 
   // ==================== NOTES ====================
   let notes = [];
-  let notesLoaded = false, notesSaveTimer = null, notesSaveBusy = false, notesSaveAgain = false;
+  let notesLoaded = false, notesSaveTimer = null, notesSaveBusy = false, notesSaveAgain = false, notesLegacyImport = false;
   let notesSecretMode=false, notesQuery='';
   function callNotesEndpoint(input, callback) {
     if (!tg?.Serverless?.call) { callback(new Error('Open Shytphone inside Telegram to sync Notes.')); return; }
@@ -198,9 +198,18 @@
         return;
       }
       notes = Array.isArray(result?.notes) ? result.notes : [];
+      if (!notes.length) {
+        let legacy = [];
+        try { legacy = JSON.parse(localStorage.getItem('shytphone-notes-v1') || '[]'); } catch (_) {}
+        if (Array.isArray(legacy) && legacy.length && confirm('Import notes saved on this device into this Telegram account? They will become private to this account.')) {
+          notes = legacy;
+          notesLegacyImport = true;
+        }
+      }
       notesLoaded = true;
       if (status) status.textContent = '';
       renderNotes();
+      if (notesLegacyImport) saveNotes();
     });
   }
   function flushNotesToCloud() {
@@ -216,6 +225,7 @@
         if (status) status.textContent = 'Notes could not sync. Keep Shytphone open and try again.';
         console.warn('Notes save failed', error);
       } else {
+        if (notesLegacyImport) { try { localStorage.removeItem('shytphone-notes-v1'); } catch (_) {} notesLegacyImport = false; }
         const status = document.getElementById('notesStatus');
         if (status) status.textContent = '';
       }
