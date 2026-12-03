@@ -1,6 +1,6 @@
 import { api, db } from 'sdk';
 import { eq } from 'sdk/db';
-import { galleryUploadSessions } from '../schema.js';
+import { galleryUploadSessions, galleryItems } from '../schema.js';
 
 const STORAGE_CHANNEL_ID = -1006010068271;
 
@@ -48,12 +48,43 @@ export default async function (message) {
   const originalCaption = String(message.caption || '').slice(0, 850);
   const caption = (originalCaption ? originalCaption + '\n' : '') + marker;
   try {
-    await api.copyMessage({
+    const copied = await api.copyMessage({
       chat_id: STORAGE_CHANNEL_ID,
       from_chat_id: chatId,
       message_id: message.message_id,
       caption,
     });
+    const copiedMessageId = Number(copied?.message_id);
+    const photoSizes = Array.isArray(message.photo) ? message.photo : [];
+    const photo = photoSizes.length > 1 ? photoSizes[photoSizes.length - 2] : photoSizes[0];
+    const doc = message.document;
+    const media = photo?.file_id ? {
+      fileId: photo.file_id,
+      fileUniqueId: photo.file_unique_id,
+      mediaType: 'photo',
+      mimeType: 'image/jpeg',
+    } : {
+      fileId: doc.file_id,
+      fileUniqueId: doc.file_unique_id,
+      mediaType: 'image',
+      mimeType: String(doc.mime_type || 'image/jpeg'),
+    };
+    if (copiedMessageId && media.fileId && media.fileUniqueId) {
+      await db.insert(galleryItems).values({
+        channelId: STORAGE_CHANNEL_ID,
+        messageId: copiedMessageId,
+        fileId: media.fileId,
+        fileUniqueId: media.fileUniqueId,
+        userId,
+        mediaType: media.mediaType,
+        mimeType: media.mimeType,
+        caption: originalCaption,
+        createdAt: Math.floor(Date.now() / 1000),
+      }).onConflictDoUpdate({
+        target: [galleryItems.channelId, galleryItems.messageId, galleryItems.fileUniqueId],
+        set: { userId },
+      }).run();
+    }
     await api.sendMessage({ chat_id: chatId, text: 'Saved to your Shytphone Gallery.' });
   } catch (error) {
     console.error('Gallery copy failed', error);
