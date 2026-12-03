@@ -1,0 +1,65 @@
+import { api, db } from 'sdk';
+import { eq } from 'sdk/db';
+import { galleryUploadSessions } from '../schema.js';
+
+const STORAGE_CHANNEL_ID = -1006010068271;
+
+export default async function (message) {
+  const userId = Number(message?.from?.id);
+  const chatId = Number(message?.chat?.id);
+  if (!userId || !chatId || message?.chat?.type !== 'private') return;
+
+  const text = String(message.text || '').trim();
+  if (/^\/gallery(?:@\w+)?(?:\s|$)/i.test(text)) {
+    await db.insert(galleryUploadSessions).values({
+      userId, active: true, startedAt: Math.floor(Date.now() / 1000),
+    }).onConflictDoUpdate({
+      target: galleryUploadSessions.userId,
+      set: { active: true, startedAt: Math.floor(Date.now() / 1000) },
+    }).run();
+    await api.sendMessage({
+      chat_id: chatId,
+      text: 'Gallery upload is ready. Send one or more photos or image files here. When finished, send /done.',
+    });
+    return;
+  }
+
+  if (/^\/done(?:@\w+)?(?:\s|$)/i.test(text)) {
+    await db.delete(galleryUploadSessions).where(eq(galleryUploadSessions.userId, userId)).run();
+    await api.sendMessage({ chat_id: chatId, text: 'Gallery upload finished.' });
+    return;
+  }
+
+  const session = await db.select().from(galleryUploadSessions)
+    .where(eq(galleryUploadSessions.userId, userId)).get();
+  if (!session?.active) return;
+
+  const isPhoto = Array.isArray(message.photo) && message.photo.length > 0;
+  const isImageDocument = String(message.document?.mime_type || '').startsWith('image/');
+  if (!isPhoto && !isImageDocument) {
+    if (text) await api.sendMessage({
+      chat_id: chatId,
+      text: 'Send a photo or an image file, or /done when you are finished.',
+    });
+    return;
+  }
+
+  const marker = '[shytphone_user:' + userId + ']';
+  const originalCaption = String(message.caption || '').slice(0, 850);
+  const caption = (originalCaption ? originalCaption + '\n' : '') + marker;
+  try {
+    await api.copyMessage({
+      chat_id: STORAGE_CHANNEL_ID,
+      from_chat_id: chatId,
+      message_id: message.message_id,
+      caption,
+    });
+    await api.sendMessage({ chat_id: chatId, text: 'Saved to your Shytphone Gallery.' });
+  } catch (error) {
+    console.error('Gallery copy failed', error);
+    await api.sendMessage({
+      chat_id: chatId,
+      text: 'I could not save that image. Please check that the bot can post in its storage channel and try again.',
+    });
+  }
+}
