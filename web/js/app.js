@@ -48,25 +48,54 @@
   tickClock(); setInterval(tickClock, 30000);
 
   // Gallery (unchanged core)
-  let galleryItems = [], galleryLoaded = false, galleryBusy = false;
+  let galleryItems = [], galleryLoaded = false, galleryBusy = false, gallerySelection = new Set(), galleryLongPressTimer = null, galleryLongPressed = false;
   function galleryStatus(message, kind='info') {
     const el=document.getElementById('galleryStatus');
     if(el){el.textContent=message;el.dataset.kind=kind;el.classList.toggle('hidden',!message)}
+  }
+  function updateGallerySelectionBar(){
+    const bar=document.getElementById('gallerySelectionBar');
+    const count=document.getElementById('gallerySelectionCount');
+    const n=gallerySelection.size;
+    bar?.classList.toggle('hidden',n===0);
+    if(count)count.textContent=n+' selected';
+    document.querySelectorAll('.gallery-item').forEach(card=>{
+      const selected=gallerySelection.has(String(card.dataset.galleryId));
+      card.classList.toggle('selected',selected);
+      const mark=card.querySelector('.gallery-select-mark');if(mark)mark.textContent=selected?'✓':'';
+    });
+  }
+  function toggleGallerySelection(id,forceOn=false){
+    const key=String(id);
+    if(forceOn)gallerySelection.add(key);
+    else if(gallerySelection.has(key))gallerySelection.delete(key);
+    else gallerySelection.add(key);
+    updateGallerySelectionBar();
   }
   function renderGallery() {
     const grid=document.getElementById('galleryGrid');
     const empty=document.getElementById('galleryEmpty');
     if(!grid)return;
     grid.replaceChildren();
-    if(!galleryItems.length){empty?.classList.remove('hidden');return}
+    if(!galleryItems.length){empty?.classList.remove('hidden');updateGallerySelectionBar();return}
     empty?.classList.add('hidden');
     galleryItems.forEach(item=>{
       if(!item?.dataUrl)return;
-      const card=document.createElement('button');card.type='button';card.className='gallery-item';
+      const card=document.createElement('button');card.type='button';card.className='gallery-item';card.dataset.galleryId=String(item.id);
       const img=document.createElement('img');img.loading='lazy';img.alt=item.caption||'Stored image';img.src=item.dataUrl;
-      card.appendChild(img);
+      const mark=document.createElement('span');mark.className='gallery-select-mark';mark.textContent=gallerySelection.has(String(item.id))?'✓':'';
+      card.append(img,mark);
       if(item.caption){const cap=document.createElement('span');cap.textContent=item.caption;card.appendChild(cap)}
-      card.addEventListener('click',()=>{
+      card.addEventListener('pointerdown',()=>{
+        if(gallerySelection.size)return;
+        galleryLongPressed=false;clearTimeout(galleryLongPressTimer);
+        galleryLongPressTimer=setTimeout(()=>{galleryLongPressed=true;toggleGallerySelection(item.id,true)},520);
+      });
+      ['pointerup','pointercancel','pointerleave'].forEach(type=>card.addEventListener(type,()=>clearTimeout(galleryLongPressTimer)));
+      card.addEventListener('contextmenu',e=>e.preventDefault());
+      card.addEventListener('click',e=>{
+        if(galleryLongPressed){galleryLongPressed=false;e.preventDefault();return}
+        if(gallerySelection.size){toggleGallerySelection(item.id);return}
         const viewer=document.getElementById('galleryViewer');
         document.getElementById('galleryViewerImage').src=item.dataUrl;
         document.getElementById('galleryViewerCaption').textContent=item.caption||'';
@@ -74,7 +103,31 @@
       });
       grid.appendChild(card);
     });
+    updateGallerySelectionBar();
   }
+  function deleteSelectedGallery(){
+    const ids=[...gallerySelection].map(Number);if(!ids.length||galleryBusy)return;
+    const button=document.getElementById('gallerySelectionDelete');if(button)button.disabled=true;
+    galleryStatus('Deleting selected photos from your Gallery and storage channel…');
+    const finish=()=>{if(button)button.disabled=false};
+    try{
+      tg.Serverless.call('gallery_delete',{ids},(error,response)=>{
+        finish();
+        let result=response===undefined?error:(response?.result??response);
+        if(response===undefined&&error instanceof Error){galleryStatus(error.message||'Could not delete photos.','error');return}
+        if(error&&response!==undefined){galleryStatus(error.message||String(error),'error');return}
+        if(typeof result==='string'){try{result=JSON.parse(result)}catch(_){}}
+        if(result?.error){galleryStatus(String(result.error),'error');return}
+        const deleted=(Array.isArray(result?.deleted)?result.deleted:[]).map(String);
+        galleryItems=galleryItems.filter(item=>!deleted.includes(String(item.id)));
+        gallerySelection.clear();renderGallery();
+        const failed=Array.isArray(result?.failed)?result.failed:[];
+        galleryStatus(deleted.length+' photo(s) deleted from Gallery'+(failed.length?' · '+failed.length+' could not be deleted':''),failed.length?'warning':'info');
+      });
+    }catch(error){finish();galleryStatus(error?.message||'Could not delete photos.','error')}
+  }
+  document.getElementById('gallerySelectionCancel')?.addEventListener('click',()=>{gallerySelection.clear();renderGallery()});
+  document.getElementById('gallerySelectionDelete')?.addEventListener('click',deleteSelectedGallery);
   function loadGallery() {
     if(galleryBusy)return;
     if(!tg?.Serverless?.call){galleryStatus('Open Shytphone inside Telegram to connect storage.','warning');return}
@@ -134,6 +187,7 @@
     }
   }
   document.getElementById('gallerySync')?.addEventListener('click',()=>loadGallery());
+  document.getElementById('galleryViewer')?.addEventListener('contextmenu',e=>e.preventDefault());
   document.getElementById('galleryViewerClose')?.addEventListener('click',()=>document.getElementById('galleryViewer')?.classList.add('hidden'));
   document.getElementById('galleryViewer')?.addEventListener('click',e=>{if(e.target.id==='galleryViewer')e.currentTarget.classList.add('hidden')});
 
