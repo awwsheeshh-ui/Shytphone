@@ -114,10 +114,10 @@
       tg.Serverless.call('gallery_delete',{ids},(error,response)=>{
         finish();
         let result=response===undefined?error:(response?.result??response);
-        if(response===undefined&&error instanceof Error){galleryStatus(error.message||'Could not delete photos.','error');return}
+        if(response===undefined&&(error instanceof Error||error?.message||error?.error)){galleryStatus(error.message||error.error||'Could not delete photos.','error');return}
         if(error&&response!==undefined){galleryStatus(error.message||String(error),'error');return}
         if(typeof result==='string'){try{result=JSON.parse(result)}catch(_){}}
-        if(result?.error){galleryStatus(String(result.error),'error');return}
+        if(result?.error||result?.ok===false||result?.message){galleryStatus(String(result.error||result.message||'Could not delete photos.'),'error');return}
         const deleted=(Array.isArray(result?.deleted)?result.deleted:[]).map(String);
         galleryItems=galleryItems.filter(item=>!deleted.includes(String(item.id)));
         gallerySelection.clear();renderGallery();
@@ -1203,6 +1203,7 @@
   }
   function renderJournalMoodStickers(stickers=[]){
     const layer=journalEl('journalStickerLayer');if(!layer)return;
+    const paper=journalEl('journalPaper');if(paper)layer.style.height=Math.max(paper.scrollHeight,paper.clientHeight)+'px';
     layer.replaceChildren();
     (Array.isArray(stickers)?stickers:[]).forEach((sticker,index)=>{
       const node=document.createElement('button');node.type='button';node.className='journal-mood-sticker';
@@ -1272,7 +1273,8 @@
     node.addEventListener('pointermove',move);node.addEventListener('pointerup',finish);node.addEventListener('pointercancel',finish);
   });
   document.querySelectorAll('[data-mood-sticker]').forEach(btn=>btn.addEventListener('click',()=>{
-    const layer=journalEl('journalStickerLayer'),count=layer.querySelectorAll('.journal-mood-sticker').length,node=document.createElement('button');
+    const layer=journalEl('journalStickerLayer'),paper=journalEl('journalPaper'),count=layer.querySelectorAll('.journal-mood-sticker').length,node=document.createElement('button');
+    if(paper)layer.style.height=Math.max(paper.scrollHeight,paper.clientHeight)+'px';
     node.type='button';node.className='journal-mood-sticker';node.textContent=btn.dataset.moodSticker;node.style.left=(12+(count%4)*20)+'%';node.style.top=(20+Math.floor(count/4)*13)+'%';node.dataset.stickerIndex=String(count);node.setAttribute('aria-label','Move mood sticker');layer.appendChild(node);
   }));
   journalEl('journalFormatFab')?.addEventListener('click',()=>journalEl('journalFormatToolbar')?.classList.toggle('open'));
