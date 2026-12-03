@@ -242,6 +242,7 @@
       const preview=panel.querySelector('[data-clock-preview]');
       const updatePreview=()=>{
         panel.querySelectorAll('[data-face]').forEach(card=>card.classList.toggle('selected',card.dataset.face===(clockCfg.style||'classic-wall')));
+        const faceCarousel=panel.querySelector('[data-face-carousel]');if(faceCarousel)faceCarousel.style.display=clockCfg.type==='analog'?'flex':'none';
         if(preview){
           preview.dataset.type=clockCfg.type||'digital';
           preview.dataset.style=clockCfg.style||'classic-wall';
@@ -258,6 +259,17 @@
         write(CLOCK_KEY,clockCfg);applyClockStyle(el);applyPresetSize(el,clockCfg.size||'medium');updateClock(el);updatePreview();refreshWidgetEditorPreview();
       };
       panel.querySelector('[data-face-carousel]')?.addEventListener('click',e=>{const card=e.target.closest('[data-face]');if(!card)return;clockCfg.style=card.dataset.face;apply()});
+      let faceScrollTimer=null;
+      panel.querySelector('[data-face-carousel]')?.addEventListener('scroll',()=>{
+        clearTimeout(faceScrollTimer);
+        faceScrollTimer=setTimeout(()=>{
+          const rail=panel.querySelector('[data-face-carousel]');if(!rail)return;
+          const center=rail.getBoundingClientRect().left+rail.clientWidth/2;
+          const cards=[...rail.querySelectorAll('[data-face]')];
+          const nearest=cards.sort((a,b)=>Math.abs(a.getBoundingClientRect().left+a.offsetWidth/2-center)-Math.abs(b.getBoundingClientRect().left+b.offsetWidth/2-center))[0];
+          if(nearest&&clockCfg.style!==nearest.dataset.face){clockCfg.style=nearest.dataset.face;apply()}
+        },100);
+      },{passive:true});
       panel.addEventListener('input',e=>{
         const p=e.target.dataset.clock;if(!p)return;
         if(p==='showDate')clockCfg.showDate=e.target.checked;
