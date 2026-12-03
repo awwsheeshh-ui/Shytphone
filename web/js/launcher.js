@@ -8,9 +8,9 @@
     localStorage.setItem('shytphone-account-storage-migrated-v1','1');
   }
   const scopedStorage={
-    getItem:key=>scopedStorage.getItem(accountScope+key),
-    setItem:(key,value)=>scopedStorage.setItem(accountScope+key,String(value)),
-    removeItem:key=>scopedStorage.removeItem(accountScope+key)
+    getItem:key=>localStorage.getItem(accountScope+key),
+    setItem:(key,value)=>localStorage.setItem(accountScope+key,String(value)),
+    removeItem:key=>localStorage.removeItem(accountScope+key)
   };
   const LAYOUT_KEY='shytphone-launcher-layout-v3';
   const TODO_STYLE_KEY='shytphone-widget-todo-v2';
