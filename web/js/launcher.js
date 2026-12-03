@@ -203,7 +203,7 @@
   document.getElementById('widgetsBack')?.addEventListener('click',()=>manager.classList.add('hidden'));
   function ensureCountdown(){
     let w=document.getElementById('homeCountdownWidget');
-    if(w) return w;
+    if(w){updateCountdown(w);applyPresetSize(w,countdown.size||'medium');return w;}
     w=document.createElement('div');
     w.id='homeCountdownWidget';
     w.className='home-countdown-widget';
