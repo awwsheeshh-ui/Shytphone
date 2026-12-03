@@ -1,4 +1,17 @@
 (() => {
+
+  const telegramUserId=Number(window.Telegram?.WebApp?.initDataUnsafe?.user?.id)||0;
+  const accountScope=telegramUserId>0?'shytphone:user:'+telegramUserId+':':'shytphone:guest:';
+  if(telegramUserId>0&&!localStorage.getItem('shytphone-account-storage-migrated-v1')){
+    const legacyKeys=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k&&!k.startsWith('shytphone:user:')&&!k.startsWith('shytphone:guest:')&&k!=='shytphone-account-storage-migrated-v1');
+    legacyKeys.forEach(k=>{const value=localStorage.getItem(k);if(value!==null)localStorage.setItem(accountScope+k,value);localStorage.removeItem(k)});
+    localStorage.setItem('shytphone-account-storage-migrated-v1','1');
+  }
+  const scopedStorage={
+    getItem:key=>scopedStorage.getItem(accountScope+key),
+    setItem:(key,value)=>scopedStorage.setItem(accountScope+key,String(value)),
+    removeItem:key=>scopedStorage.removeItem(accountScope+key)
+  };
   const LAYOUT_KEY='shytphone-launcher-layout-v3';
   const TODO_STYLE_KEY='shytphone-widget-todo-v2';
   const COUNTDOWN_KEY='shytphone-countdown-v1';
@@ -11,7 +24,7 @@
   const managerContent=document.getElementById('widgetsContent');
   let activePage=0, drag=null, pressTimer=null, suppressClickUntil=0, editorWidgetType=null, editorWidgetElement=null;
   const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-  const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+  const write=(k,v)=>scopedStorage.setItem(k,JSON.stringify(v));
   const defaultTodoStyle={bg:'#e889b0',alpha:1,size:'medium',radius:20};
   let todoStyle={...defaultTodoStyle,...read(TODO_STYLE_KEY,{})};
   let countdown=read(COUNTDOWN_KEY,{title:'My countdown',date:'2027-01-01T00:00'});
