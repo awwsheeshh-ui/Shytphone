@@ -1183,9 +1183,6 @@
     });
     if(empty&&entries.length===0)empty.classList.remove('hidden');
   }
-  function journalTemplateText(template){
-    return ({gratitude:'Today I am grateful for…\\n\\nA small thing that made me smile…\\n\\nSomething I want to remember…',checklist:'☐\\n☐\\n☐',study:'Topic: \\n\\nKey ideas:\\n\\nQuestions to revisit:\\n',plans:'Today’s focus:\\n\\n1. \\n2. \\n3. \\n\\nNotes:'})[template]||'';
-  }
   function clearJournalSketch(){
     const canvas=journalEl('journalSketch');if(!canvas)return;
     const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);journalSketchDirty=true;
@@ -1198,8 +1195,9 @@
     paper.dataset.theme=value;
     journalEl('journalThemePicker')?.classList.add('hidden');
   }
+  function journalTodayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function journalDateLabel(value){
-    const parts=String(value||new Date().toISOString().slice(0,10)).split('-').map(Number);
+    const parts=String(value||journalTodayKey()).split('-').map(Number);
     const d=parts.length===3?new Date(parts[0],parts[1]-1,parts[2]):new Date();
     return d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   }
@@ -1214,11 +1212,11 @@
   }
   function openJournalEditor(id=null){
     currentJournalId=id;
-    const entry=journalEntries.find(e=>e.id===id)||{id:uid(),title:'',content:'',date:new Date().toISOString().slice(0,10),mood:'🙂',template:'lined',notebook:'daily',tags:[],reminder:'',attachment:null,sketch:'',moodStickers:[],theme:'cream',fontSize:16};
+    const entry=journalEntries.find(e=>e.id===id)||{id:uid(),title:'',content:'',date:journalTodayKey(),mood:'🙂',template:'lined',notebook:'daily',tags:[],reminder:'',attachment:null,sketch:'',moodStickers:[],theme:'cream',fontSize:16};
     journalAttachmentData=entry.attachment||null;
     journalEl('journalEditorLabel').textContent=id?'EDIT PAGE':'NEW PAGE';
     journalEl('journalTitle').value=entry.title||'';
-    journalEl('journalEntryDate').value=entry.date||new Date().toISOString().slice(0,10);
+    journalEl('journalEntryDate').value=entry.date||journalTodayKey();
     journalEl('journalAutoDate').textContent=journalDateLabel(entry.date);
     journalEl('journalMood').value=entry.mood||'🙂';
     journalEl('journalEntryNotebook').value=entry.notebook||'daily';
@@ -1247,7 +1245,7 @@
     const canvas=journalEl('journalSketch');
     const sketch=journalSketchDirty?canvas.toDataURL('image/png'):old?.sketch||'';
     const moodStickers=[...journalEl('journalStickerLayer').querySelectorAll('.journal-mood-sticker')].map(node=>({emoji:node.textContent,x:parseFloat(node.style.left)||0,y:parseFloat(node.style.top)||0}));
-    const entry={id:currentJournalId||uid(),title,content,date:journalEl('journalEntryDate').value||new Date().toISOString().slice(0,10),mood:journalEl('journalMood').value||'🙂',template:old?.template||'lined',notebook:journalEl('journalEntryNotebook').value||'daily',tags:journalEl('journalTags').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,20),reminder:'',attachment:journalAttachmentData,sketch,moodStickers,theme:journalEl('journalPaper').dataset.theme||'cream',fontSize:Number(journalEl('journalFontSize').value)||16,updatedAt:Date.now(),remindedAt:old?.remindedAt||0};
+    const entry={id:currentJournalId||uid(),title,content,date:journalEl('journalEntryDate').value||journalTodayKey(),mood:journalEl('journalMood').value||'🙂',template:old?.template||'lined',notebook:journalEl('journalEntryNotebook').value||'daily',tags:journalEl('journalTags').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,20),reminder:'',attachment:journalAttachmentData,sketch,moodStickers,theme:journalEl('journalPaper').dataset.theme||'cream',fontSize:Number(journalEl('journalFontSize').value)||16,updatedAt:Date.now(),remindedAt:old?.remindedAt||0};
     const index=journalEntries.findIndex(e=>e.id===entry.id);if(index>=0)journalEntries[index]=entry;else journalEntries.push(entry);
     persistJournal();renderJournal();journalEditor?.classList.add('hidden');currentJournalId=null;journalSketchDirty=false;
   }
