@@ -74,4 +74,4 @@ export default async function (message) {
       await db.insert(galleryItems).values(record).run();
     }
   }
-}}
+}
