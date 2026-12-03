@@ -787,7 +787,6 @@
     const input=document.getElementById('browserAddress');if(input){input.setCustomValidity('');input.value=url}
     const frame=document.getElementById('browserFrame');if(frame)frame.src=url;
     const label=document.getElementById('browserPageLabel');if(label)label.textContent=new URL(url).hostname;
-    document.getElementById('browserFrameError')?.classList.remove('hidden');
     if(push){browserHistory.splice(browserHistoryIndex+1);browserHistory.push(url);browserHistoryIndex=browserHistory.length-1}
   }
   function openBrowser(){if(browserHistoryIndex<0)navigateBrowser('https://www.google.com',true)}
@@ -799,7 +798,6 @@
   document.getElementById('browserForward')?.addEventListener('click',()=>{if(browserHistoryIndex<browserHistory.length-1){browserHistoryIndex++;navigateBrowser(browserHistory[browserHistoryIndex],false)}});
   document.getElementById('browserHome')?.addEventListener('click',()=>navigateBrowser('https://www.google.com'));
   document.getElementById('browserOpenExternal')?.addEventListener('click',()=>{const url=browserHistory[browserHistoryIndex];if(!url)return;try{if(tg?.openLink)tg.openLink(url);else window.open(url,'_blank','noopener')}catch(_){window.open(url,'_blank','noopener')}});
-  document.getElementById('browserFrame')?.addEventListener('load',()=>document.getElementById('browserFrameError')?.classList.remove('hidden'));
 
   // Shyt Lyf: private, account-scoped life journey data.
   const LYF_KEY='shytphone-shyt-lyf-v1';
