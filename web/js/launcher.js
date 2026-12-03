@@ -146,6 +146,17 @@
     managerContent.querySelector('[data-editor-back]')?.addEventListener('click',()=>{editorWidgetType=null;editorWidgetElement=null;renderManager();});
     managerContent.querySelector('[data-add-current]')?.addEventListener('click',()=>{const w=editorWidgetElement|| (type==='clock'?ensureClock():type==='countdown'?ensureCountdown():todo);if(w&&!w.isConnected)grids[0].appendChild(w);saveLayout();manager.classList.add('hidden');});
     managerContent.querySelectorAll('[data-clock-type]').forEach(btn=>btn.addEventListener('click',()=>{clockCfg.type=btn.dataset.clockType;write(CLOCK_KEY,clockCfg);applyClockStyle(editorWidgetElement);applyPresetSize(editorWidgetElement,clockCfg.size||'medium');updateClock(editorWidgetElement);managerContent.querySelectorAll('[data-clock-type]').forEach(x=>x.classList.toggle('selected',x===btn));refreshWidgetEditorPreview();}));
+    let liveFaceScrollTimer=null;
+    managerContent.querySelector('[data-clock-live-carousel]')?.addEventListener('scroll',()=>{
+      clearTimeout(liveFaceScrollTimer);
+      liveFaceScrollTimer=setTimeout(()=>{
+        const rail=managerContent.querySelector('[data-clock-live-carousel]');if(!rail)return;
+        const center=rail.getBoundingClientRect().left+rail.clientWidth/2;
+        const cards=[...rail.querySelectorAll('[data-clock-type]')];
+        const nearest=cards.sort((a,b)=>Math.abs(a.getBoundingClientRect().left+a.offsetWidth/2-center)-Math.abs(b.getBoundingClientRect().left+b.offsetWidth/2-center))[0];
+        if(nearest&&clockCfg.type!==nearest.dataset.clockType)nearest.click();
+      },120);
+    },{passive:true});
     const preview=managerContent.querySelector('#widgetEditorPreview');
     if(el&&preview){const clone=el.cloneNode(true);clone.removeAttribute('id');clone.classList.add('widget-editor-preview-item');clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));clone.querySelector('.widget-inline-settings')?.remove();clone.querySelectorAll('button').forEach(b=>b.disabled=true);preview.appendChild(clone);}
     if(el){
@@ -231,13 +242,11 @@
     }else if(type==='clock'){
       panel.innerHTML='<div class="inline-settings-title">Clock widget</div>'+
         '<div class="clock-settings-preview" data-clock-preview><span class="preview-time">12:45</span><small>LIVE PREVIEW</small></div>'+
-        '<label>Clock type <select data-clock="type"><option value="digital">Digital</option><option value="analog">Analog</option><option value="text">Text clock</option><option value="flip">Flip clock</option></select></label>'+
         '<label>Size <select data-clock="size"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>'+
         '<div class="clock-face-picker-label">Choose a wall-clock face <span>Swipe to explore</span></div><div class="clock-face-carousel" data-face-carousel><button type="button" class="clock-face-card" data-face="classic-wall"><span class="face-thumb face-classic-wall"><i></i><b>12</b><em>6</em></span><strong>Classic</strong></button><button type="button" class="clock-face-card" data-face="modern-wall"><span class="face-thumb face-modern-wall"><i></i><b>12</b><em>6</em></span><strong>Modern</strong></button><button type="button" class="clock-face-card" data-face="ornate-wall"><span class="face-thumb face-ornate-wall"><i></i><b>12</b><em>6</em></span><strong>Ornate</strong></button><button type="button" class="clock-face-card" data-face="station-wall"><span class="face-thumb face-station-wall"><i></i><b>12</b><em>6</em></span><strong>Station</strong></button><button type="button" class="clock-face-card" data-face="minimal-wall"><span class="face-thumb face-minimal-wall"><i></i><b>12</b><em>6</em></span><strong>Minimal</strong></button></div>'+
         '<label>Font <select data-clock="font"><option value="sans">Sans</option><option value="mono">Mono</option><option value="serif">Serif</option></select></label>'+
         '<label>Colour <input type="color" data-clock="color" value="'+(clockCfg.color||'#eef0f6')+'"></label>'+
         '<label><input type="checkbox" data-clock="showDate" '+(clockCfg.showDate!==false?'checked':'')+'> Show date</label>';
-      panel.querySelector('[data-clock="type"]').value=clockCfg.type||'digital';
       panel.querySelector('[data-clock="size"]').value=clockCfg.size||'medium';
       panel.querySelector('[data-clock="font"]').value=clockCfg.font||'sans';
       const preview=panel.querySelector('[data-clock-preview]');
@@ -260,6 +269,9 @@
         write(CLOCK_KEY,clockCfg);applyClockStyle(el);applyPresetSize(el,clockCfg.size||'medium');updateClock(el);updatePreview();refreshWidgetEditorPreview();
       };
       panel.querySelector('[data-face-carousel]')?.addEventListener('click',e=>{const card=e.target.closest('[data-face]');if(!card)return;clockCfg.style=card.dataset.face;apply()});
+      let typeScrollTimer=null;
+      panel.querySelector('[data-clock-live-carousel]')?.addEventListener('scroll',()=>{});
+
       let faceScrollTimer=null;
       panel.querySelector('[data-face-carousel]')?.addEventListener('scroll',()=>{
         clearTimeout(faceScrollTimer);
