@@ -7,10 +7,10 @@ export default async function (message) {
   if (Number(message?.chat?.id) !== STORAGE_CHANNEL_ID) return;
 
   const rawCaption = String(message.caption || '');
-  const ownerMatch = rawCaption.match(/\\[shytphone_user:(\\d+)\\]/);
+  const ownerMatch = rawCaption.match(/\[shytphone_user:(\d+)\]/);
   const parsedOwner = ownerMatch ? Number(ownerMatch[1]) : null;
   const userId = Number.isSafeInteger(parsedOwner) && parsedOwner > 0 ? parsedOwner : null;
-  const caption = rawCaption.replace(/\\n?\\[shytphone_user:\\d+\\]/g, '').trim().slice(0, 1000);
+  const caption = rawCaption.replace(/\n?\[shytphone_user:\d+\]/g, '').trim().slice(0, 1000);
   const createdAt = Number(message.date) || Math.floor(Date.now() / 1000);
   const messageId = Number(message.message_id);
   const records = [];
