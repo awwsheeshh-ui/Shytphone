@@ -273,7 +273,6 @@
     }
     el.appendChild(panel);
   }
-  let moveArmed=null;
   let contextMenu=null;
   function closeItemMenu(){contextMenu?.remove();contextMenu=null}
   function showItemMenu(item){
@@ -282,12 +281,11 @@
     const type=item.classList.contains('home-todo-widget')?'todo':item.classList.contains('home-countdown-widget')?'countdown':'clock';
     contextMenu=document.createElement('div');contextMenu.className='launcher-context-backdrop';
     const title=item.querySelector('b')?.textContent|| (type==='todo'?'To-Do widget':type==='countdown'?'Countdown widget':'Clock widget');
-    contextMenu.innerHTML='<div class="launcher-context-menu" role="menu"><div class="launcher-context-title">'+title+'</div><button data-action="move">Move</button>'+(isWidget?'<button data-action="settings">Widget settings</button>':'<button data-action="info">App info</button>')+'<button data-action="remove" class="danger">Remove from home</button><button data-action="cancel">Cancel</button></div>';
+    contextMenu.innerHTML='<div class="launcher-context-menu" role="menu"><div class="launcher-context-title">'+title+'</div>'+(isWidget?'<button data-action="settings">Widget settings</button>':'<button data-action="info">App info</button>')+'<button data-action="remove" class="danger">Remove from home</button><button data-action="cancel">Cancel</button></div>';
     document.body.appendChild(contextMenu);
     contextMenu.addEventListener('click',e=>{if(e.target===contextMenu){closeItemMenu();return}const action=e.target.closest('[data-action]')?.dataset.action;if(!action)return;closeItemMenu();
-      if(action==='move'){moveArmed=item;item.classList.add('move-armed');setTimeout(()=>item.classList.remove('move-armed'),5000)}
       if(action==='settings')openWidgetEditor(type,item);
-      if(action==='info')alert((item.querySelector('b')?.textContent||'App')+'\nShytphone app shortcut');
+      if(action==='info')alert((item.querySelector('b')?.textContent||'App')+'\\nShytphone app shortcut');
       if(action==='remove'){
         if(isWidget){item.remove();saveLayout()}
         else{const ids=[...removedHomeItems];ids.push(itemId(item));removedHomeItems.clear();ids.forEach(x=>removedHomeItems.add(x));write(REMOVED_KEY,[...removedHomeItems]);item.remove();saveLayout()}
@@ -309,7 +307,7 @@
     ghost.style.left=rect.left+'px';ghost.style.top=rect.top+'px';
     ghost.querySelectorAll('button').forEach(b=>b.disabled=true);
     document.body.appendChild(ghost);
-    drag={item,ghost,placeholder,sourceGrid,originalNext:item.nextSibling,ox:e.clientX-rect.left,oy:e.clientY-rect.top,pointerId:e.pointerId};
+    drag={item,ghost,placeholder,sourceGrid,originalNext:item.nextSibling,ox:e.clientX-rect.left,oy:e.clientY-rect.top,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,moved:false};
     try{item.setPointerCapture(e.pointerId)}catch(_){}
     item.classList.add('launcher-source-hidden');
     window.__shytphoneDragging=true;
@@ -352,17 +350,37 @@
     if(e.button!==0)return;
     const item=e.target.closest('.app-grid>.app-icon,.app-grid>.home-todo-widget,.app-grid>.home-countdown-widget,.app-grid>.home-clock-widget');
     if(!item||e.target.closest('.htw-actions button,input,textarea,select'))return;
-    if(moveArmed===item){moveArmed=null;item.classList.remove('move-armed');beginDrag(item,e);e.preventDefault();return}
     const state={item,x:e.clientX,y:e.clientY,pointerId:e.pointerId};
     drag={pending:state};
-    pressTimer=setTimeout(()=>{if(drag?.pending===state){drag=null;showItemMenu(item);suppressClickUntil=Date.now()+900}},520);
+    pressTimer=setTimeout(()=>{
+      if(drag?.pending===state){
+        beginDrag(item,state);
+        if(drag){drag.startX=state.x;drag.startY=state.y;drag.moved=false}
+      }
+    },360);
   },{passive:true});
   document.addEventListener('pointermove',e=>{
-    if(drag?.pending){if(Math.hypot(e.clientX-drag.pending.x,e.clientY-drag.pending.y)>14){clearTimeout(pressTimer);drag=null}return}
-    if(!drag)return;moveGhost(e);movePlaceholder(e);e.preventDefault();
+    if(drag?.pending){
+      if(Math.hypot(e.clientX-drag.pending.x,e.clientY-drag.pending.y)>14){clearTimeout(pressTimer);drag=null}
+      return;
+    }
+    if(!drag)return;
+    if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>9)drag.moved=true;
+    moveGhost(e);movePlaceholder(e);e.preventDefault();
   },{passive:false});
-  document.addEventListener('pointerup',()=>{clearTimeout(pressTimer);if(drag?.pending){drag=null;return}finishDrag(false)});
-  document.addEventListener('pointercancel',()=>{clearTimeout(pressTimer);if(drag?.pending){drag=null;return}finishDrag(true)});
+  document.addEventListener('pointerup',()=>{
+    clearTimeout(pressTimer);
+    if(drag?.pending){drag=null;return}
+    if(!drag)return;
+    const item=drag.item,wasMoved=drag.moved;
+    finishDrag(!wasMoved);
+    if(!wasMoved){showItemMenu(item);suppressClickUntil=Date.now()+900}
+  });
+  document.addEventListener('pointercancel',()=>{
+    clearTimeout(pressTimer);
+    if(drag?.pending){drag=null;return}
+    finishDrag(true);
+  });
   document.addEventListener('click',e=>{if(Date.now()<suppressClickUntil&&e.target.closest('.app-grid>.app-icon,.app-grid>.home-todo-widget,.app-grid>.home-countdown-widget,.app-grid>.home-clock-widget')){e.preventDefault();e.stopImmediatePropagation()}},true);
   restoreLayout();
   if(read(LAYOUT_KEY,null)?.flat().includes('widget-countdown')){const w=ensureCountdown();const saved=read(LAYOUT_KEY,[]);saved.forEach((ids,i)=>{if(ids.includes('widget-countdown'))grids[i].appendChild(w)})}
