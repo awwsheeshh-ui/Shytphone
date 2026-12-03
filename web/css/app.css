@@ -654,3 +654,6 @@ h2{margin:2px 0 0;font-size:22px}
 .music-art{background:linear-gradient(145deg,#d6b6ff,#8764c8)!important;color:#fff!important}
 .browser-art{background:linear-gradient(145deg,#a7e5d7,#419b91)!important;color:#fff!important}
 .tools-art{background:linear-gradient(145deg,#c7cad6,#71788a)!important;color:#fff!important}
+
+/* A held launcher item must remain under direct pointer control. */
+.app-grid>.app-icon,.app-grid>.home-todo-widget,.app-grid>.home-countdown-widget,.app-grid>.home-clock-widget{touch-action:none!important;user-select:none;-webkit-user-select:none}
