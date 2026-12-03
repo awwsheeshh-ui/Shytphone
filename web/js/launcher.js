@@ -146,7 +146,7 @@
     managerContent.querySelector('[data-editor-back]')?.addEventListener('click',()=>{editorWidgetType=null;editorWidgetElement=null;renderManager();});
     managerContent.querySelector('[data-add-current]')?.addEventListener('click',()=>{const w=editorWidgetElement|| (type==='clock'?ensureClock():type==='countdown'?ensureCountdown():todo);if(w&&!w.isConnected)grids[0].appendChild(w);saveLayout();manager.classList.add('hidden');});
     managerContent.querySelectorAll('[data-clock-type]').forEach(btn=>btn.addEventListener('click',()=>{clockCfg.type=btn.dataset.clockType;write(CLOCK_KEY,clockCfg);applyClockStyle(editorWidgetElement);applyPresetSize(editorWidgetElement,clockCfg.size||'medium');updateClock(editorWidgetElement);managerContent.querySelectorAll('[data-clock-type]').forEach(x=>x.classList.toggle('selected',x===btn));refreshWidgetEditorPreview();}));
-    managerContent.querySelectorAll('[data-count-style]').forEach(btn=>btn.addEventListener('click',()=>{countdown.style=btn.dataset.countStyle;write(COUNTDOWN_KEY,countdown);updateCountdown(editorWidgetElement);managerContent.querySelectorAll('[data-count-style]').forEach(x=>x.classList.toggle('selected',x===btn));refreshWidgetEditorPreview();}));
+    managerContent.querySelectorAll('[data-count-style]').forEach(btn=>btn.addEventListener('click',()=>{countdown.style=btn.dataset.countStyle;write(COUNTDOWN_KEY,countdown);updateCountdown(editorWidgetElement);applyPresetSize(editorWidgetElement,countdown.size||'medium');managerContent.querySelectorAll('[data-count-style]').forEach(x=>x.classList.toggle('selected',x===btn));refreshWidgetEditorPreview();}));
     managerContent.querySelectorAll('[data-count-style]').forEach(x=>x.classList.toggle('selected',x.dataset.countStyle===(countdown.style||'classic')));
     let countdownScrollTimer=null;
     managerContent.querySelector('[data-countdown-live-carousel]')?.addEventListener('scroll',()=>{
@@ -215,14 +215,18 @@
   }
   function updateCountdown(w){
     w=w||document.getElementById('homeCountdownWidget'); if(!w) return;
-    w.dataset.style=countdown.style||'classic';
+    const style=countdown.style||'classic';
+    let ring=w.querySelector('.hcd-ring');
+    if(!ring){ring=document.createElement('div');ring.className='hcd-ring';['.hcd-title','.hcd-days','.hcd-label'].forEach(sel=>{const node=w.querySelector(sel);if(node)ring.appendChild(node)});w.appendChild(ring)}
+    w.dataset.style=style;
     const target=new Date(countdown.date).getTime();
     const days=Math.max(0,Math.ceil((target-Date.now())/86400000));
     const title=w.querySelector('.hcd-title'); const daysEl=w.querySelector('.hcd-days');
     if(title) title.textContent=countdown.title||'Countdown';
     if(daysEl) daysEl.textContent=String(days);
-    w.classList.toggle('countdown-round',countdown.style==='ring');
-    w.dataset.style=countdown.style||'classic';
+    w.classList.toggle('countdown-round',style==='ring');
+    if(style==='ring')applyPresetSize(w,countdown.size||'medium');
+    else if(w.dataset.widgetSize)applyPresetSize(w,countdown.size||'medium');
   }
   function applyPresetSize(el,size){
     const presets={small:{cols:2,height:112},medium:{cols:4,height:150},large:{cols:4,height:205}};
