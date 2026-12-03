@@ -137,7 +137,6 @@
 
   function openApp(name) {
     if(name!=='notes')closeSecretNotes();
-    if(name==='browser'){openBrowser();return}
     trackRecentApp(name);
     [galleryView, aboutView, notesView, todoView, widgetsView, calculatorView, clockView, shytLyfView, browserView].forEach(v => v && v.classList.add('hidden'));
     if (name === 'gallery') { galleryView?.classList.remove('hidden'); loadGallery(); }
@@ -148,7 +147,7 @@
     if (name === 'clock') { clockView?.classList.remove('hidden'); try{startClockApp()}catch(_){} }
     if (name === 'todo') { todoView?.classList.remove('hidden'); todoTab = 'today'; try { renderTodos(); } catch(_){} }
     if (name === 'shytlyf') { shytLyfView?.classList.remove('hidden'); renderShytLyf(); }
-    if (name === 'browser') { browserView?.classList.remove('hidden'); }
+    if (name === 'browser') { browserView?.classList.remove('hidden'); openBrowser(); }
     try { tg?.BackButton?.show(); } catch (_) {}
   }
   function closeApp() {
@@ -585,15 +584,12 @@
       if (!raw) return [];
       let p = JSON.parse(raw);
       if (!Array.isArray(p)) return [];
-      const cutoff = Date.now() - MS_48H;
-      const kept = p.filter(t => (t.created || 0) >= cutoff || (t.updated || 0) >= cutoff);
-      if (kept.length !== p.length) scopedStorage.setItem(TODO_KEY, JSON.stringify(kept));
-      return kept;
+      return p;
     } catch { return []; }
   })();
   let todoTab = 'today', activeListFilter = 'all', currentTaskId = null;
   let expandedTodos = new Set();
-  function canEdit48h(t) { return Date.now() - (t.updated || t.created || 0) <= MS_48H; }
+  function canEdit48h(t) { return true; }
   function saveTodos() { scopedStorage.setItem(TODO_KEY, JSON.stringify(todos)); try { renderHomeWidget(); } catch(_){} }
   function todayStr() { return new Date().toISOString().slice(0, 10); }
   function isToday(d) { return d === todayStr(); }
@@ -626,6 +622,7 @@
     else if (todoTab === 'completed') list = list.filter(t => t.completed);
     return list.sort((a, b) => {
       if (a.starred !== b.starred) return a.starred ? -1 : 1;
+      const rank={high:0,medium:1,low:2,none:3};if((rank[a.priority]??3)!==(rank[b.priority]??3))return (rank[a.priority]??3)-(rank[b.priority]??3);
       if (a.due && b.due) return a.due.localeCompare(b.due);
       if (a.due) return -1; if (b.due) return 1;
       return (b.updated || 0) - (a.updated || 0);
@@ -650,12 +647,13 @@
     const dueLabel = t.due ? (isToday(t.due) ? 'Today' : isPast(t.due) ? 'Overdue' : t.due) : '';
     const dueClass = t.due && isPast(t.due) && !t.completed ? 'overdue' : '';
     const prio = t.priority && t.priority !== 'none' ? `<span class="prio-${t.priority}">${t.priority}</span>` : '';
+    const extraMeta=[...(t.repeat&&t.repeat!=='none'?['↻ '+t.repeat]:[]),...(t.remindAt?['Reminder']:[]),...(t.duration?[t.duration+' min']:[]),...(t.tags||[]).map(x=>'#'+x)].map(x=>`<span class="todo-extra-meta">${escapeHtml(x)}</span>`).join('');
     const starSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${t.starred ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z"/></svg>`;
     const subs = t.subtasks || [];
     const expanded = expandedTodos.has(t.id);
     const subHtml = subs.length ? `<div class="todo-subs">${subs.map((s, i) => `<div class="todo-sub-row ${s.done ? 'done' : ''}" data-sub="${i}"><button class="todo-sub-check ${s.done ? 'checked' : ''}" aria-label="Toggle subtask"></button><span class="todo-sub-text">${escapeHtml(s.text)}</span></div>`).join('')}</div>` : '';
     const expandHint = subs.length ? `<span class="todo-expand-hint">${expanded ? '▾' : '▸'} ${subs.filter(s=>s.done).length}/${subs.length}</span>` : '';
-    return `<div class="todo-item ${t.completed ? 'done' : ''} ${expanded ? 'expanded' : ''}" data-id="${t.id}"><div class="todo-item-main"><button class="todo-check ${t.completed ? 'checked' : ''}" aria-label="Toggle"></button><div class="todo-item-body"><div class="todo-item-title">${escapeHtml(t.title || 'Untitled')} ${expandHint}</div><div class="todo-item-meta">${list ? `<span style="color:${list.color}">${escapeHtml(list.name)}</span>` : ''}${dueLabel ? `<span class="due ${dueClass}">${dueLabel}</span>` : ''}${prio}</div></div><button class="todo-star-btn ${t.starred ? 'starred' : ''}" aria-label="Star">${starSvg}</button></div>${subHtml}</div>`;
+    return `<div class="todo-item ${t.completed ? 'done' : ''} ${expanded ? 'expanded' : ''}" data-id="${t.id}"><div class="todo-item-main"><button class="todo-check ${t.completed ? 'checked' : ''}" aria-label="Toggle"></button><div class="todo-item-body"><div class="todo-item-title">${escapeHtml(t.title || 'Untitled')} ${expandHint}</div><div class="todo-item-meta">${list ? `<span style="color:${list.color}">${escapeHtml(list.name)}</span>` : ''}${dueLabel ? `<span class="due ${dueClass}">${dueLabel}</span>` : ''}${prio}${extraMeta}</div></div><button class="todo-star-btn ${t.starred ? 'starred' : ''}" aria-label="Star">${starSvg}</button></div>${subHtml}</div>`;
   }
   function renderTodos() {
     try { renderHomeWidget(); } catch(_) {}
@@ -747,7 +745,7 @@
       priority: document.getElementById('taskPriority').value, listId: document.getElementById('taskList').value,
       completed: document.getElementById('taskCheck').classList.contains('checked'),
       starred: document.getElementById('taskStar').classList.contains('active-pin'), subtasks,
-      remindAt: document.getElementById('taskReminder')?.value||'',
+      remindAt: document.getElementById('taskReminder')?.value||'', remindedAt:0,
       repeat: document.getElementById('taskRepeat')?.value||'none',
       duration: Number(document.getElementById('taskDuration')?.value)||0,
       tags: (document.getElementById('taskTags')?.value||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,8)
@@ -801,7 +799,7 @@
 
   // Shyt Lyf: private, account-scoped life journey data.
   const LYF_KEY='shytphone-shyt-lyf-v1';
-  let lyfData=(()=>{try{const x=JSON.parse(scopedStorage.getItem(LYF_KEY)||'{}');return {goals:Array.isArray(x.goals)?x.goals:[],habits:Array.isArray(x.habits)?x.habits:[],plan:Array.isArray(x.plan)?x.plan:[],journal:Array.isArray(x.journal)?x.journal:[],events:Array.isArray(x.events)?x.events:[]}}catch(_){return {goals:[],habits:[],plan:[],journal:[],events:[]}}})();
+  let lyfData=(()=>{try{const x=JSON.parse(scopedStorage.getItem(LYF_KEY)||'{}');return {vision:String(x.vision||''),goals:Array.isArray(x.goals)?x.goals:[],habits:Array.isArray(x.habits)?x.habits:[],plan:Array.isArray(x.plan)?x.plan:[],journal:Array.isArray(x.journal)?x.journal:[],events:Array.isArray(x.events)?x.events:[]}}catch(_){return {vision:'',goals:[],habits:[],plan:[],journal:[],events:[]}}})();
   let lyfTab='today',lyfPlanDate=todayStr();
   const lyfSave=()=>scopedStorage.setItem(LYF_KEY,JSON.stringify(lyfData));
   const lyfEvent=(type,title,detail='')=>{lyfData.events.unshift({id:uid(),type,title,detail,at:Date.now()});lyfData.events=lyfData.events.slice(0,250);lyfSave()};
@@ -837,7 +835,8 @@
     panel.querySelector('[data-lyf-action="save-journal"]')?.addEventListener('click',()=>{const text=panel.querySelector('#lyfJournalInput').value.trim();const old=lyfData.journal.find(x=>x.date===today);if(old)old.text=text;else lyfData.journal.unshift({id:uid(),date:today,text});lyfEvent('journal','Saved a journal entry');lyfSave();renderShytLyf()});
   }
   function renderLyfGoals(panel){
-    panel.innerHTML='<div class="lyf-section-head"><h3>Your goals</h3><button data-lyf-action="add-goal">＋ New goal</button></div>'+lyfData.goals.map(g=>'<article class="lyf-goal-card"><div class="lyf-goal-top"><div><span class="lyf-area">'+escapeHtml(g.area||'Personal')}</span><h3>'+escapeHtml(g.title)+'</h3><p>'+escapeHtml(g.why||'')+'</p></div><button data-goal-done="'+g.id+'">'+(g.done?'↺':'✓')+'</button></div><div class="lyf-progress"><i style="width:'+Math.min(100,Math.max(0,Number(g.progress)||0))+'%"></i></div><div class="lyf-goal-foot"><span>'+Math.round(Number(g.progress)||0)+'% complete</span><span>'+((g.targetDate&&lyfDate(g.targetDate))||'No deadline')+'</span></div><div class="lyf-goal-actions"><button data-goal-progress="'+g.id+'">Update progress</button><button data-goal-milestone="'+g.id+'">＋ Milestone</button><button data-goal-subgoal="'+g.id+'">＋ Subgoal</button></div><div class="lyf-milestones">'+(g.milestones||[]).map(m=>'<label><input type="checkbox" data-milestone="'+g.id+'" data-mid="'+m.id+'" '+(m.done?'checked':'')+'><span>'+escapeHtml(m.title)+'</span></label>').join('')+'</div><div class="lyf-subgoals">'+(g.subgoals||[]).map(x=>'<div>↳ '+escapeHtml(x)+'</div>').join('')+'</div></article>').join('')+(lyfData.goals.length?'':'<div class="lyf-empty"><strong>Start with a direction.</strong><p>Turn something you want into a goal, then break it into milestones and smaller steps.</p></div>');
+    panel.innerHTML='<section class="lyf-section lyf-vision"><div class="lyf-section-head"><h3>Life vision</h3><button data-lyf-action="edit-vision">Edit</button></div><p>'+escapeHtml(lyfData.vision||'Describe the kind of life you are building.')+'</p></section><div class="lyf-section-head"><h3>Your goals</h3><button data-lyf-action="add-goal">＋ New goal</button></div>'+lyfData.goals.map(g=>'<article class="lyf-goal-card"><div class="lyf-goal-top"><div><span class="lyf-area">'+escapeHtml(g.area||'Personal')}</span><h3>'+escapeHtml(g.title)+'</h3><p>'+escapeHtml(g.why||'')+'</p></div><button data-goal-done="'+g.id+'">'+(g.done?'↺':'✓')+'</button></div><div class="lyf-progress"><i style="width:'+Math.min(100,Math.max(0,Number(g.progress)||0))+'%"></i></div><div class="lyf-goal-foot"><span>'+Math.round(Number(g.progress)||0)+'% complete</span><span>'+((g.targetDate&&lyfDate(g.targetDate))||'No deadline')+'</span></div><div class="lyf-goal-actions"><button data-goal-progress="'+g.id+'">Update progress</button><button data-goal-milestone="'+g.id+'">＋ Milestone</button><button data-goal-subgoal="'+g.id+'">＋ Subgoal</button></div><div class="lyf-milestones">'+(g.milestones||[]).map(m=>'<label><input type="checkbox" data-milestone="'+g.id+'" data-mid="'+m.id+'" '+(m.done?'checked':'')+'><span>'+escapeHtml(m.title)+'</span></label>').join('')+'</div><div class="lyf-subgoals">'+(g.subgoals||[]).map(x=>'<div>↳ '+escapeHtml(x)+'</div>').join('')+'</div></article>').join('')+(lyfData.goals.length?'':'<div class="lyf-empty"><strong>Start with a direction.</strong><p>Turn something you want into a goal, then break it into milestones and smaller steps.</p></div>');
+    panel.querySelector('[data-lyf-action="edit-vision"]')?.addEventListener('click',()=>{const v=prompt('Your life vision',lyfData.vision||'');if(v===null)return;lyfData.vision=v.trim();lyfEvent('vision','Updated life vision');lyfSave();renderShytLyf()});
     panel.querySelector('[data-lyf-action="add-goal"]')?.addEventListener('click',()=>{const title=prompt('Goal name');if(!title?.trim())return;const why=prompt('Why does this matter?')||'';const area=prompt('Life area (Study, Health, Personal, etc.)','Personal')||'Personal';const targetDate=prompt('Target date (YYYY-MM-DD), optional','')||'';lyfData.goals.unshift({id:uid(),title:title.trim(),why,area,targetDate,progress:0,done:false,created:Date.now(),milestones:[],subgoals:[]});lyfEvent('goal','Created goal',title.trim());lyfSave();renderShytLyf()});
     panel.querySelectorAll('[data-goal-progress]').forEach(b=>b.addEventListener('click',()=>{const g=lyfData.goals.find(x=>x.id===b.dataset.goalProgress);if(!g)return;const n=prompt('Progress percentage (0–100)',String(g.progress||0));if(n===null)return;g.progress=Math.min(100,Math.max(0,Number(n)||0));if(g.progress===100)g.done=true;lyfEvent('progress','Updated goal progress',g.title+' · '+g.progress+'%');lyfSave();renderShytLyf()}));
     panel.querySelectorAll('[data-goal-done]').forEach(b=>b.addEventListener('click',()=>{const g=lyfData.goals.find(x=>x.id===b.dataset.goalDone);if(!g)return;g.done=!g.done;g.progress=g.done?100:Math.min(99,g.progress||0);lyfEvent(g.done?'achievement':'goal',g.done?'Achieved a goal':'Reopened a goal',g.title);lyfSave();renderShytLyf()}));
@@ -853,7 +852,10 @@
   }
   function renderLyfPlan(panel){
     const items=lyfData.plan.filter(x=>x.date===lyfPlanDate);
-    panel.innerHTML='<section class="lyf-section"><div class="lyf-section-head"><h3>Daily roadmap</h3><button data-lyf-action="add-plan">＋ Add step</button></div><input class="lyf-date-input" type="date" id="lyfPlanDate" value="'+lyfPlanDate+'">'+(items.map(x=>'<label class="lyf-plan-row '+(x.done?'done':'')+'"><input type="checkbox" data-plan-check="'+x.id+'" '+(x.done?'checked':'')+'><span>'+escapeHtml(x.title)+'</span><button type="button" data-plan-delete="'+x.id+'">×</button></label>').join('')||'<p class="lyf-muted">Nothing planned for this date.</p>')+'</section><section class="lyf-section"><h3>Journey journal</h3><p class="lyf-muted">Your entries are kept by date in your personal Shytphone space.</p><button data-lyf-tab-link="today">Open today</button></section>';
+    const inbox=lyfData.plan.filter(x=>!x.date&&!x.done);
+    panel.innerHTML='<section class="lyf-section"><div class="lyf-section-head"><h3>Task inbox</h3><button data-lyf-action="add-inbox">＋ Capture</button></div>'+(inbox.map(x=>'<label class="lyf-plan-row"><input type="checkbox" data-inbox-check="'+x.id+'"><span>'+escapeHtml(x.title)+'</span></label>').join('')||'<p class="lyf-muted">Capture ideas and tasks here before scheduling them.</p>')+'</section><section class="lyf-section"><div class="lyf-section-head"><h3>Daily roadmap</h3><button data-lyf-action="add-plan">＋ Add step</button></div><input class="lyf-date-input" type="date" id="lyfPlanDate" value="'+lyfPlanDate+'">'+(items.map(x=>'<label class="lyf-plan-row '+(x.done?'done':'')+'"><input type="checkbox" data-plan-check="'+x.id+'" '+(x.done?'checked':'')+'><span>'+escapeHtml(x.title)+'</span><button type="button" data-plan-delete="'+x.id+'">×</button></label>').join('')||'<p class="lyf-muted">Nothing planned for this date.</p>')+'</section><section class="lyf-section"><h3>Journey journal</h3><p class="lyf-muted">Your entries are kept by date in your personal Shytphone space.</p><button data-lyf-tab-link="today">Open today</button></section>';
+    panel.querySelector('[data-lyf-action="add-inbox"]')?.addEventListener('click',()=>{const title=prompt('Capture a task or idea');if(!title?.trim())return;lyfData.plan.unshift({id:uid(),title:title.trim(),date:'',done:false});lyfEvent('inbox','Captured an idea',title.trim());lyfSave();renderShytLyf()});
+    panel.querySelectorAll('[data-inbox-check]').forEach(el=>el.addEventListener('change',()=>{const x=lyfData.plan.find(i=>i.id===el.dataset.inboxCheck);if(x){x.date=lyfPlanDate;lyfSave();renderShytLyf()}}));
     panel.querySelector('#lyfPlanDate')?.addEventListener('change',e=>{lyfPlanDate=e.target.value||todayStr();renderShytLyf()});
     panel.querySelector('[data-lyf-action="add-plan"]')?.addEventListener('click',()=>{const title=prompt('Plan step for '+lyfPlanDate);if(!title?.trim())return;lyfData.plan.unshift({id:uid(),title:title.trim(),date:lyfPlanDate,done:false});lyfEvent('plan','Added a planned step',title.trim());lyfSave();renderShytLyf()});
     panel.querySelectorAll('[data-plan-check]').forEach(el=>el.addEventListener('change',()=>{const x=lyfData.plan.find(i=>i.id===el.dataset.planCheck);if(x){x.done=el.checked;lyfSave();if(x.done)lyfEvent('achievement','Completed a planned step',x.title);renderShytLyf()}}));
