@@ -402,7 +402,6 @@
       if(currentNoteId)saveCurrentNote();
       closeSecretNotes();
       flushNotesToCloud();
-    flushLyfToCloud();
       flushLyfToCloud();
     }
   });
@@ -410,6 +409,7 @@
     if(currentNoteId)saveCurrentNote();
     closeSecretNotes();
     flushNotesToCloud();
+    flushLyfToCloud();
   });
   notesTitleLongPress?.addEventListener('pointerdown',e=>{
     secretTitleTriggered=false;
