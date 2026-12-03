@@ -783,7 +783,8 @@
 
 
   // Shytphone in-app browser. Pages that prohibit iframe embedding can still be opened externally.
-  const browserHistory=[];let browserHistoryIndex=-1;
+  const browserHistory=(()=>{try{return JSON.parse(scopedStorage.getItem('shytphone-browser-history-v1')||'[]')}catch(_){return []}})();let browserHistoryIndex=browserHistory.length-1;
+  const browserBookmarks=(()=>{try{return JSON.parse(scopedStorage.getItem('shytphone-browser-bookmarks-v1')||'[]')}catch(_){return []}})();
   function normalizeBrowserUrl(raw){
     let value=String(raw||'').trim();if(!value)return '';
     if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(value)){
@@ -796,16 +797,17 @@
     const input=document.getElementById('browserAddress');if(input){input.setCustomValidity('');input.value=url}
     const frame=document.getElementById('browserFrame');if(frame)frame.src=url;
     const label=document.getElementById('browserPageLabel');if(label)label.textContent=new URL(url).hostname;
-    if(push){browserHistory.splice(browserHistoryIndex+1);browserHistory.push(url);browserHistoryIndex=browserHistory.length-1}
+    if(push){browserHistory.splice(browserHistoryIndex+1);browserHistory.push(url);if(browserHistory.length>60)browserHistory.shift();browserHistoryIndex=browserHistory.length-1;scopedStorage.setItem('shytphone-browser-history-v1',JSON.stringify(browserHistory))}
   }
-  function openBrowser(){if(browserHistoryIndex<0)navigateBrowser('https://www.google.com',true)}
+  function openBrowser(){if(browserHistoryIndex>=0&&browserHistory[browserHistoryIndex])navigateBrowser(browserHistory[browserHistoryIndex],false);else{const frame=document.getElementById('browserFrame');if(frame)frame.src='about:blank';const label=document.getElementById('browserPageLabel');if(label)label.textContent='New tab';renderBrowserBookmarks()}}
+  function renderBrowserBookmarks(){const rail=document.getElementById('browserQuicklinks');if(!rail)return;const defaults=[['Google','https://www.google.com'],['Wikipedia','https://www.wikipedia.org'],['YouTube','https://www.youtube.com']];rail.innerHTML=defaults.map(([name,url])=>'<button data-url="'+url+'">'+name+'</button>').join('')+browserBookmarks.map(b=>'<button data-url="'+escapeHtml(b.url)+'">'+escapeHtml(b.title||new URL(b.url).hostname)+'</button>').join('')+'<button id="browserBookmarkCurrent">＋ Bookmark current</button>';rail.querySelector('#browserBookmarkCurrent')?.addEventListener('click',()=>{const url=browserHistory[browserHistoryIndex];if(!url)return;const title=prompt('Bookmark name',new URL(url).hostname);if(!title?.trim())return;if(!browserBookmarks.some(b=>b.url===url)){browserBookmarks.push({url,title:title.trim()});scopedStorage.setItem('shytphone-browser-bookmarks-v1',JSON.stringify(browserBookmarks))}renderBrowserBookmarks()})}
   document.getElementById('browserGo')?.addEventListener('click',()=>navigateBrowser(document.getElementById('browserAddress')?.value));
   document.getElementById('browserAddress')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();navigateBrowser(e.currentTarget.value)}});
   document.getElementById('browserQuicklinks')?.addEventListener('click',e=>{const b=e.target.closest('[data-url]');if(b)navigateBrowser(b.dataset.url)});
   document.getElementById('browserReload')?.addEventListener('click',()=>{const f=document.getElementById('browserFrame');if(f&&f.src)f.src=f.src});
   document.getElementById('browserBack')?.addEventListener('click',()=>{if(browserHistoryIndex>0){browserHistoryIndex--;navigateBrowser(browserHistory[browserHistoryIndex],false)}});
   document.getElementById('browserForward')?.addEventListener('click',()=>{if(browserHistoryIndex<browserHistory.length-1){browserHistoryIndex++;navigateBrowser(browserHistory[browserHistoryIndex],false)}});
-  document.getElementById('browserHome')?.addEventListener('click',()=>navigateBrowser('https://www.google.com'));
+  document.getElementById('browserHome')?.addEventListener('click',()=>{browserHistoryIndex=-1;const frame=document.getElementById('browserFrame');if(frame)frame.src='about:blank';const input=document.getElementById('browserAddress');if(input)input.value='';const label=document.getElementById('browserPageLabel');if(label)label.textContent='New tab';renderBrowserBookmarks()});
   document.getElementById('browserOpenExternal')?.addEventListener('click',()=>{const url=browserHistory[browserHistoryIndex];if(!url)return;try{if(tg?.openLink)tg.openLink(url);else window.open(url,'_blank','noopener')}catch(_){window.open(url,'_blank','noopener')}});
 
   // Shyt Lyf: private, account-scoped life journey data.
@@ -878,7 +880,8 @@
     if(!shytLyfView)return;
     const d=new Date();const date=document.getElementById('lyfDateLabel');if(date)date.textContent=d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}).toUpperCase();
     const stats=lyfStats();const stat=document.getElementById('lyfStats');
-    if(stat)stat.innerHTML='<div><strong>'+stats.active+'</strong><span>Active goals</span></div><div><strong>'+stats.milestones+'</strong><span>Milestones</span></div><div><strong>'+stats.habitPct+'%</strong><span>Habit check-in</span></div>';
+    if(stat)stat.innerHTML='<div><strong>'+stats.active+'</strong><span>Active goals</span></div><div><strong>'+stats.milestones+'</strong><span>Milestones</span></div><div><strong>'+stats.habitPct+'%</strong><span>'+(lyfData.settings.habitLabel||'Habits')+' today</span></div>';
+    const greeting=document.getElementById('lyfGreeting');if(greeting)greeting.textContent='Welcome to '+(lyfData.settings.agentName||'Shyt Lyf')+'.';
     document.getElementById('lyfTabs')?.querySelectorAll('[data-lyf-tab]').forEach(b=>b.classList.toggle('active',b.dataset.lyfTab===lyfTab));
     const panel=document.getElementById('lyfPanel');if(!panel)return;
     if(lyfTab==='today')renderLyfToday(panel);
@@ -910,7 +913,7 @@
   }
   function renderLyfHabits(panel){
     const today=lyfToday();
-    panel.innerHTML='<div class="lyf-section-head"><h3>Habit system</h3><button data-lyf-action="add-habit">＋ New habit</button></div>'+lyfData.habits.map(h=>{const checked=(h.checkins||[]).includes(today);const streak=(h.checkins||[]).slice().sort().reverse().reduce((n,d,i,arr)=>{if(i===0&&d===today)return n+1;if(i===0)return n;const prev=new Date(arr[i-1]+'T12:00:00'),cur=new Date(d+'T12:00:00');return prev-cur===86400000*n?n+1:n},0);return '<article class="lyf-habit-card"><div><h3>'+escapeHtml(h.title)+'</h3><p>'+escapeHtml(h.frequency||'Daily')+' · '+streak+' day streak'+(h.goalId?' · '+escapeHtml(lyfData.goals.find(g=>g.id===h.goalId)?.title||''):'')+'</p></div><button class="'+(checked?'checked':'')+'" data-habit-check="'+h.id+'">'+(checked?'✓':'○')+'</button></article>'}).join('')+(lyfData.habits.length?'':'<div class="lyf-empty"><strong>Build consistency, one habit at a time.</strong><p>Add a habit and check it off each day.</p></div>');
+    panel.innerHTML='<div class="lyf-section-head"><h3>'+escapeHtml(lyfData.settings.habitLabel||'Habits')+'</h3><button data-lyf-action="add-habit">＋ New habit</button></div>'+lyfData.habits.map(h=>{const checked=(h.checkins||[]).includes(today);const streak=(h.checkins||[]).slice().sort().reverse().reduce((n,d,i,arr)=>{if(i===0&&d===today)return n+1;if(i===0)return n;const prev=new Date(arr[i-1]+'T12:00:00'),cur=new Date(d+'T12:00:00');return prev-cur===86400000*n?n+1:n},0);return '<article class="lyf-habit-card"><div><h3>'+escapeHtml(h.title)+'</h3><p>'+escapeHtml(h.frequency||'Daily')+' · '+streak+' day streak'+(h.goalId?' · '+escapeHtml(lyfData.goals.find(g=>g.id===h.goalId)?.title||''):'')+'</p></div><button class="'+(checked?'checked':'')+'" data-habit-check="'+h.id+'">'+(checked?'✓':'○')+'</button></article>'}).join('')+(lyfData.habits.length?'':'<div class="lyf-empty"><strong>Build consistency, one habit at a time.</strong><p>Add a habit and check it off each day.</p></div>');
     panel.querySelector('[data-lyf-action="add-habit"]')?.addEventListener('click',()=>{const title=prompt('Habit name');if(!title?.trim())return;const frequency=prompt('Schedule (Daily, Weekdays, 3× weekly, etc.)','Daily')||'Daily';const goalName=prompt('Link to a goal (optional): '+lyfData.goals.map(g=>g.title).join(', '),'')||'';const linked=lyfData.goals.find(g=>g.title.toLowerCase()===goalName.toLowerCase());lyfData.habits.push({id:uid(),title:title.trim(),frequency,goalId:linked?.id||'',created:Date.now(),checkins:[]});lyfEvent('habit','Started a habit',title.trim());lyfSave();renderShytLyf()});
     panel.querySelectorAll('[data-habit-check]').forEach(b=>b.addEventListener('click',()=>{const h=lyfData.habits.find(x=>x.id===b.dataset.habitCheck);if(!h)return;h.checkins=h.checkins||[];h.checkins=h.checkins.includes(today)?h.checkins.filter(x=>x!==today):[...h.checkins,today];lyfEvent('habit',h.checkins.includes(today)?'Checked off habit':'Changed habit check-in',h.title);lyfSave();renderShytLyf()}));
   }
