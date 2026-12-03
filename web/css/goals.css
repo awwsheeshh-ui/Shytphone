@@ -29,3 +29,5 @@
 #goalsView .lg-history i{display:block;width:100%;max-width:20px;min-height:4px;border-radius:5px 5px 2px 2px;background:#8b7cf6}
 #goalsView .lg-history small{font-size:8px;color:#8f899f;writing-mode:vertical-rl}
 @media(max-width:360px){#goalsView .lg-field-grid{grid-template-columns:1fr}}
+
+.goals-art{background:linear-gradient(145deg,#a99aff,#6755d9)!important;color:#fff}
