@@ -21,8 +21,8 @@
     goals=Array.isArray(legacy.goals)?legacy.goals.map(g=>({...g,progressHistory:Array.isArray(g.progressHistory)?g.progressHistory:[]})):[];
     localStorage.setItem(key,JSON.stringify(goals));
   }
-  let tasks=read(prefix+'shytphone-goal-tasks-v1',[]);
-  if(!Array.isArray(tasks))tasks=[];
+  let tasks=read(prefix+'shytphone-goal-tasks-v1',null);
+  if(!Array.isArray(tasks)){tasks=Array.isArray(legacy.plan)?legacy.plan.filter(t=>t.goalId).map(t=>({id:t.id||uid(),title:t.title||'Untitled task',date:t.date||'',done:!!t.done,goalId:t.goalId})):[];localStorage.setItem(prefix+'shytphone-goal-tasks-v1',JSON.stringify(tasks));}
   let selectedArea='';
   let currentGoal=null;
   let currentTab='overview';
