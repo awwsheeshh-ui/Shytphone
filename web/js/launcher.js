@@ -222,7 +222,6 @@
     if(type==='todo'){
       panel.innerHTML='<div class="inline-settings-title">To-Do appearance</div><label>Size <select data-prop="size"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label><label>Background <input type="color" data-prop="bg" value="'+todoStyle.bg+'"></label><label>Transparency <output>'+Math.round(todoStyle.alpha*100)+'%</output><input type="range" min="20" max="100" value="'+Math.round(todoStyle.alpha*100)+'" data-prop="alpha"></label><label>Corner radius <output>'+todoStyle.radius+' px</output><input type="range" min="8" max="36" value="'+todoStyle.radius+'" data-prop="radius"></label>';
       panel.querySelector('[data-prop="size"]').value=todoStyle.size||'medium';
-      panel.querySelector('[data-face-carousel]')?.addEventListener('click',e=>{const card=e.target.closest('[data-face]');if(!card)return;clockCfg.style=card.dataset.face;apply()});
       panel.addEventListener('input',e=>{const p=e.target.dataset.prop;if(!p)return;todoStyle[p]=p==='bg'||p==='size'?e.target.value:(p==='alpha'?Number(e.target.value)/100:Number(e.target.value));const out=e.target.parentElement.querySelector('output');if(out)out.textContent=p==='alpha'?e.target.value+'%':e.target.value+' px';write(TODO_STYLE_KEY,todoStyle);styleTodo();refreshWidgetEditorPreview()});
     }else if(type==='countdown'){
       panel.innerHTML='<div class="inline-settings-title">Countdown settings</div><label>Size <select data-count="size"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label><label>Title <input type="text" data-count="title" value="'+String(countdown.title||'').replace(/"/g,'&quot;')+'"></label><label>Date & time <input type="datetime-local" data-count="date" value="'+countdown.date+'"></label>';
@@ -239,14 +238,13 @@
         '<label><input type="checkbox" data-clock="showDate" '+(clockCfg.showDate!==false?'checked':'')+'> Show date</label>';
       panel.querySelector('[data-clock="type"]').value=clockCfg.type||'digital';
       panel.querySelector('[data-clock="size"]').value=clockCfg.size||'medium';
-      panel.querySelector('[data-clock="style"]').value=clockCfg.style||'classic';
       panel.querySelector('[data-clock="font"]').value=clockCfg.font||'sans';
       const preview=panel.querySelector('[data-clock-preview]');
       const updatePreview=()=>{
         panel.querySelectorAll('[data-face]').forEach(card=>card.classList.toggle('selected',card.dataset.face===(clockCfg.style||'classic-wall')));
         if(preview){
           preview.dataset.type=clockCfg.type||'digital';
-          preview.dataset.style=clockCfg.style||'classic';
+          preview.dataset.style=clockCfg.style||'classic-wall';
           preview.dataset.font=clockCfg.font||'sans';
           preview.style.color=clockCfg.color||'#eef0f6';
           const now=new Date();
@@ -259,6 +257,7 @@
       const apply=()=>{
         write(CLOCK_KEY,clockCfg);applyClockStyle(el);applyPresetSize(el,clockCfg.size||'medium');updateClock(el);updatePreview();refreshWidgetEditorPreview();
       };
+      panel.querySelector('[data-face-carousel]')?.addEventListener('click',e=>{const card=e.target.closest('[data-face]');if(!card)return;clockCfg.style=card.dataset.face;apply()});
       panel.addEventListener('input',e=>{
         const p=e.target.dataset.clock;if(!p)return;
         if(p==='showDate')clockCfg.showDate=e.target.checked;
