@@ -601,3 +601,5 @@ h2{margin:2px 0 0;font-size:22px}
 .recent-card-label{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:650;padding:0 4px 3px}
 .recent-icon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center}
 .recent-card-close{position:absolute;top:16px;right:16px;width:29px;height:29px;border-radius:50%;background:#080a10b8!important;color:white!important;font-size:21px!important;display:grid!important;place-items:center;padding:0!important;z-index:2}
+
+.recent-empty{flex:1;min-width:75vw;min-height:190px;display:grid;place-items:center;border:1px dashed #ffffff25;border-radius:22px;color:var(--muted);font-size:14px}
