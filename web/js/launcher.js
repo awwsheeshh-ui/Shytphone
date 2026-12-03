@@ -28,7 +28,9 @@
   const defaultTodoStyle={bg:'#e889b0',alpha:1,size:'medium',radius:20};
   let todoStyle={...defaultTodoStyle,...read(TODO_STYLE_KEY,{})};
   let countdown=read(COUNTDOWN_KEY,{title:'My countdown',date:'2027-01-01T00:00'});
-  let clockCfg=read(CLOCK_KEY,{type:'digital',style:'default',font:'sans',color:'#eef0f6',showDate:true,size:'medium'});
+  let clockCfg=read(CLOCK_KEY,{type:'digital',style:'classic',font:'sans',color:'#eef0f6',showDate:true,size:'medium'});
+  if(!['classic','midnight','chronograph','racing','skeleton','neon','minimal','bold','default'].includes(clockCfg.style))clockCfg.style='classic';
+  if(clockCfg.style==='default')clockCfg.style='classic';
   const setPage=n=>{activePage=Math.max(0,Math.min(pages.length-1,n));document.getElementById('pages').style.transform='translateX(-'+activePage*100+'%)';window.__launcherPageIndex=activePage};
   const itemId=(el)=>el.dataset.launcherId||(el.dataset.launcherId=el.id||'widget-item');
   grids.forEach((g,gi)=>[...g.children].forEach((el,i)=>{if(!el.dataset.launcherId)el.dataset.launcherId=el.id||((el.dataset.open||'item')+'-'+gi+'-'+i)}));
@@ -88,6 +90,8 @@
     w.dataset.font=clockCfg.font||'sans';
     const dateEl=w.querySelector('.hcw-date');
     if(dateEl)dateEl.style.display=clockCfg.showDate===false?'none':'';
+    const watchDate=w.querySelector('.hcw-watch-date');
+    if(watchDate)watchDate.style.display=clockCfg.showDate===false?'none':'';
   }
   function updateClock(w){
     w=w||document.getElementById('homeClockWidget');
@@ -354,7 +358,7 @@
     drag={pending:state};
     pressTimer=setTimeout(()=>{
       if(drag?.pending===state){
-        beginDrag(item,state);
+        beginDrag(item,{clientX:state.x,clientY:state.y,pointerId:state.pointerId});
         if(drag){drag.startX=state.x;drag.startY=state.y;drag.moved=false}
       }
     },360);
