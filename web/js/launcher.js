@@ -29,8 +29,7 @@
   let todoStyle={...defaultTodoStyle,...read(TODO_STYLE_KEY,{})};
   let countdown=read(COUNTDOWN_KEY,{title:'My countdown',date:'2027-01-01T00:00'});
   let clockCfg=read(CLOCK_KEY,{type:'digital',style:'classic',font:'sans',color:'#eef0f6',showDate:true,size:'medium'});
-  if(!['classic','midnight','chronograph','racing','skeleton','neon','minimal','bold','default'].includes(clockCfg.style))clockCfg.style='classic';
-  if(clockCfg.style==='default')clockCfg.style='classic';
+  if(!['classic-wall','modern-wall','ornate-wall','station-wall','minimal-wall'].includes(clockCfg.style))clockCfg.style='classic-wall';
   const setPage=n=>{activePage=Math.max(0,Math.min(pages.length-1,n));document.getElementById('pages').style.transform='translateX(-'+activePage*100+'%)';window.__launcherPageIndex=activePage};
   const itemId=(el)=>el.dataset.launcherId||(el.dataset.launcherId=el.id||'widget-item');
   grids.forEach((g,gi)=>[...g.children].forEach((el,i)=>{if(!el.dataset.launcherId)el.dataset.launcherId=el.id||((el.dataset.open||'item')+'-'+gi+'-'+i)}));
@@ -76,9 +75,9 @@
           const major=i%5===0;
           return '<line class="dial-tick '+(major?'major':'')+'" x1="100" y1="'+(major?10:13)+'" x2="100" y2="'+(major?23:17)+'" transform="rotate('+(i*6)+' 100 100)"/>';
         }).join('');
-        const labels='<text x="100" y="37">12</text><text x="163" y="104">3</text><text x="100" y="174">6</text><text x="37" y="104">9</text>';
-        const extras=clockCfg.style==='chronograph'?'<circle class="subdial" cx="100" cy="65" r="16"/><circle class="subdial" cx="65" cy="112" r="13"/><circle class="subdial" cx="135" cy="112" r="13"/>':clockCfg.style==='racing'?'<path class="tachy-ring" d="M100 5 A95 95 0 1 1 99.9 5"/>':clockCfg.style==='skeleton'?'<circle class="skeleton-ring" cx="100" cy="100" r="51"/><path class="skeleton-bridge" d="M100 49V151M49 100H151"/>':'';
-        face='<div class="hcw-analog-face" aria-label="Analog watch"><svg class="hcw-dial-svg" viewBox="0 0 200 200" aria-hidden="true"><circle class="dial-bezel" cx="100" cy="100" r="97"/><circle class="dial-track" cx="100" cy="100" r="88"/>'+extras+ticks+labels+'</svg><span class="hcw-watch-brand">SHYTPHONE</span><span class="hcw-watch-date"></span><span class="hcw-hand h-hour"></span><span class="hcw-hand h-minute"></span><span class="hcw-hand h-second"></span><span class="hcw-pin"></span></div>';
+        const labels=Array.from({length:12},(_,i)=>{const n=i===0?12:i;const a=(i*30-90)*Math.PI/180;const x=100+Math.cos(a)*70,y=100+Math.sin(a)*70;return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'">'+n+'</text>'}).join('');
+        const extras=clockCfg.style==='ornate-wall'?'<circle class="wall-ornament" cx="100" cy="100" r="78"/><circle class="wall-ornament" cx="100" cy="100" r="72"/>':clockCfg.style==='station-wall'?'<circle class="wall-rail" cx="100" cy="100" r="79"/>':clockCfg.style==='modern-wall'?'<circle class="wall-inner-ring" cx="100" cy="100" r="76"/>':'';
+        face='<div class="hcw-analog-face wall-clock-face" aria-label="Analog wall clock"><svg class="hcw-dial-svg" viewBox="0 0 200 200" aria-hidden="true"><circle class="dial-bezel" cx="100" cy="100" r="97"/><circle class="dial-track" cx="100" cy="100" r="88"/>'+extras+ticks+labels+'</svg><span class="hcw-watch-brand">SHYTPHONE</span><span class="hcw-watch-date"></span><span class="hcw-hand h-hour"></span><span class="hcw-hand h-minute"></span><span class="hcw-hand h-second"></span><span class="hcw-pin"></span></div>';
       }
       else if(type==='flip')face='<div class="hcw-flip"><span class="flip-hour">--</span><i>:</i><span class="flip-minute">--</span></div>';
       else if(type==='text')face='<div class="hcw-text-time">It is <strong class="hcw-time">--:--</strong></div>';
@@ -223,6 +222,7 @@
     if(type==='todo'){
       panel.innerHTML='<div class="inline-settings-title">To-Do appearance</div><label>Size <select data-prop="size"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label><label>Background <input type="color" data-prop="bg" value="'+todoStyle.bg+'"></label><label>Transparency <output>'+Math.round(todoStyle.alpha*100)+'%</output><input type="range" min="20" max="100" value="'+Math.round(todoStyle.alpha*100)+'" data-prop="alpha"></label><label>Corner radius <output>'+todoStyle.radius+' px</output><input type="range" min="8" max="36" value="'+todoStyle.radius+'" data-prop="radius"></label>';
       panel.querySelector('[data-prop="size"]').value=todoStyle.size||'medium';
+      panel.querySelector('[data-face-carousel]')?.addEventListener('click',e=>{const card=e.target.closest('[data-face]');if(!card)return;clockCfg.style=card.dataset.face;apply()});
       panel.addEventListener('input',e=>{const p=e.target.dataset.prop;if(!p)return;todoStyle[p]=p==='bg'||p==='size'?e.target.value:(p==='alpha'?Number(e.target.value)/100:Number(e.target.value));const out=e.target.parentElement.querySelector('output');if(out)out.textContent=p==='alpha'?e.target.value+'%':e.target.value+' px';write(TODO_STYLE_KEY,todoStyle);styleTodo();refreshWidgetEditorPreview()});
     }else if(type==='countdown'){
       panel.innerHTML='<div class="inline-settings-title">Countdown settings</div><label>Size <select data-count="size"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label><label>Title <input type="text" data-count="title" value="'+String(countdown.title||'').replace(/"/g,'&quot;')+'"></label><label>Date & time <input type="datetime-local" data-count="date" value="'+countdown.date+'"></label>';
@@ -233,7 +233,7 @@
         '<div class="clock-settings-preview" data-clock-preview><span class="preview-time">12:45</span><small>LIVE PREVIEW</small></div>'+
         '<label>Clock type <select data-clock="type"><option value="digital">Digital</option><option value="analog">Analog</option><option value="text">Text clock</option><option value="flip">Flip clock</option></select></label>'+
         '<label>Size <select data-clock="size"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>'+
-        '<label>Watch face <select data-clock="style"><option value="classic">Classic ivory</option><option value="midnight">Midnight steel</option><option value="chronograph">Chronograph</option><option value="racing">Racing tachymeter</option><option value="skeleton">Skeleton</option></select></label>'+
+        '<div class="clock-face-picker-label">Choose a wall-clock face <span>Swipe to explore</span></div><div class="clock-face-carousel" data-face-carousel><button type="button" class="clock-face-card" data-face="classic-wall"><span class="face-thumb face-classic-wall"><i></i><b>12</b><em>6</em></span><strong>Classic</strong></button><button type="button" class="clock-face-card" data-face="modern-wall"><span class="face-thumb face-modern-wall"><i></i><b>12</b><em>6</em></span><strong>Modern</strong></button><button type="button" class="clock-face-card" data-face="ornate-wall"><span class="face-thumb face-ornate-wall"><i></i><b>12</b><em>6</em></span><strong>Ornate</strong></button><button type="button" class="clock-face-card" data-face="station-wall"><span class="face-thumb face-station-wall"><i></i><b>12</b><em>6</em></span><strong>Station</strong></button><button type="button" class="clock-face-card" data-face="minimal-wall"><span class="face-thumb face-minimal-wall"><i></i><b>12</b><em>6</em></span><strong>Minimal</strong></button></div>'+
         '<label>Font <select data-clock="font"><option value="sans">Sans</option><option value="mono">Mono</option><option value="serif">Serif</option></select></label>'+
         '<label>Colour <input type="color" data-clock="color" value="'+(clockCfg.color||'#eef0f6')+'"></label>'+
         '<label><input type="checkbox" data-clock="showDate" '+(clockCfg.showDate!==false?'checked':'')+'> Show date</label>';
@@ -243,6 +243,7 @@
       panel.querySelector('[data-clock="font"]').value=clockCfg.font||'sans';
       const preview=panel.querySelector('[data-clock-preview]');
       const updatePreview=()=>{
+        panel.querySelectorAll('[data-face]').forEach(card=>card.classList.toggle('selected',card.dataset.face===(clockCfg.style||'classic-wall')));
         if(preview){
           preview.dataset.type=clockCfg.type||'digital';
           preview.dataset.style=clockCfg.style||'classic';
