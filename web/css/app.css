@@ -789,3 +789,16 @@ h2{margin:2px 0 0;font-size:22px}
 .journal-editor-actions{display:flex;justify-content:space-between;gap:10px;padding-top:10px}.journal-editor-actions button{padding:11px 15px;border-radius:11px;background:#ffffff12}.journal-editor-actions button:last-child{background:#c7b8f3;color:#211d32;font-weight:800}
 .journal-reminder-toast{position:fixed;z-index:100300;left:14px;right:14px;bottom:92px;padding:14px 16px;border-radius:15px;background:#292d3b;border:1px solid #e6a8c555;color:#fff;box-shadow:0 12px 30px #0008;font-size:12px}
 @media(max-width:380px){.journal-controls{grid-template-columns:1fr}.journal-paper{padding:13px}.journal-meta-row{grid-template-columns:1fr 1fr}}
+
+.countdown-live-carousel{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 4px;scrollbar-width:none}
+.countdown-live-carousel::-webkit-scrollbar{display:none}
+.countdown-live-carousel>button{flex:0 0 104px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #ffffff16;border-radius:14px;background:#ffffff08;scroll-snap-align:center}
+.countdown-live-carousel>button.selected{border-color:#c7b8f3;background:#c7b8f31a;box-shadow:0 0 0 1px #c7b8f355}
+.countdown-live-carousel>button>b{font-size:10px}
+.countdown-live-carousel>button>span{width:78px;height:58px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:23px;font-weight:800}
+.count-style-classic{background:linear-gradient(145deg,#a9c9ff,#7466b7);color:#171d3c;flex-direction:column}.count-style-classic small{font-size:6px;letter-spacing:1px}
+.count-style-ring{border:4px solid #aabaff;background:#222d46;color:#fff;border-radius:50%!important;width:58px!important;height:58px!important}
+.count-style-ticket{background:#e889b0;color:#48233a;clip-path:polygon(0 0,100% 0,100% 42%,93% 50%,100% 58%,100% 100%,0 100%,0 58%,7% 50%,0 42%);font-size:17px!important}
+.count-style-glass{background:#ffffff18;border:1px solid #ffffff30;color:#fff;backdrop-filter:blur(8px)}
+.count-style-minimal{background:transparent;color:#fff;font-size:34px!important}
+.home-countdown-widget.move-armed{outline:0!important;outline-offset:0!important}
