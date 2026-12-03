@@ -1132,10 +1132,12 @@
     journalEl('journalMood').value=entry.mood||'🙂';
     journalEl('journalEntryNotebook').value=entry.notebook||'daily';
     journalEl('journalTemplate').value=entry.template||'lined';
+    journalEl('journalPaper').dataset.template=entry.template||'lined';
     journalEl('journalContent').value=entry.content||'';
     journalEl('journalTags').value=(entry.tags||[]).join(', ');
     journalEl('journalReminder').value=entry.reminder||'';
-    journalEl('journalAttachmentName').textContent=entry.attachment?.name||'';
+    const attachmentLabel=journalEl('journalAttachmentName');attachmentLabel.replaceChildren();
+    if(entry.attachment?.dataUrl){const link=document.createElement('a');link.href=entry.attachment.dataUrl;link.target='_blank';link.rel='noopener';link.textContent='Open attachment · '+entry.attachment.name;attachmentLabel.appendChild(link)}
     journalEl('journalDelete').style.display=id?'':'none';
     clearJournalSketch();journalSketchDirty=false;
     if(entry.sketch){const img=new Image();img.onload=()=>{const c=journalEl('journalSketch');c.getContext('2d').drawImage(img,0,0,c.width,c.height)};img.src=entry.sketch}
@@ -1173,7 +1175,7 @@
   journalEl('journalAttachment')?.addEventListener('change',e=>{
     const file=e.target.files?.[0];if(!file)return;
     if(file.size>350000){journalEl('journalAttachmentName').textContent='File too large (max 350 KB)';e.target.value='';return}
-    const reader=new FileReader();reader.onload=()=>{journalAttachmentData={name:file.name,type:file.type,dataUrl:String(reader.result)};journalEl('journalAttachmentName').textContent=file.name};reader.readAsDataURL(file);
+    const reader=new FileReader();reader.onload=()=>{journalAttachmentData={name:file.name,type:file.type,dataUrl:String(reader.result)};const host=journalEl('journalAttachmentName');host.replaceChildren();const link=document.createElement('a');link.href=journalAttachmentData.dataUrl;link.target='_blank';link.rel='noopener';link.textContent='Open attachment · '+file.name;host.appendChild(link)};reader.readAsDataURL(file);
   });
   journalEl('journalClearSketch')?.addEventListener('click',clearJournalSketch);
   journalEl('journalSketch')?.addEventListener('pointerdown',e=>{const c=e.currentTarget,r=c.getBoundingClientRect(),ctx=c.getContext('2d');c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height);ctx.strokeStyle='#303849';ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';journalSketchDirty=true});
