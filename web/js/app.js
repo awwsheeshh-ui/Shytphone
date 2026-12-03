@@ -1129,6 +1129,7 @@
     journalEl('journalTitle').value=entry.title||'';
     journalEl('journalEntryDate').value=entry.date||new Date().toISOString().slice(0,10);
     journalEl('journalMood').value=entry.mood||'🙂';
+    journalEl('journalEntryNotebook').value=entry.notebook||'daily';
     journalEl('journalTemplate').value=entry.template||'lined';
     journalEl('journalContent').value=entry.content||'';
     journalEl('journalTags').value=(entry.tags||[]).join(', ');
@@ -1148,7 +1149,7 @@
     const old=journalEntries.find(e=>e.id===currentJournalId);
     const canvas=journalEl('journalSketch');
     const sketch=journalSketchDirty?canvas.toDataURL('image/png'):old?.sketch||'';
-    const entry={id:currentJournalId||uid(),title,content,date:journalEl('journalEntryDate').value||new Date().toISOString().slice(0,10),mood:journalEl('journalMood').value,template:journalEl('journalTemplate').value,notebook:old?.notebook||'daily',tags:journalEl('journalTags').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,20),reminder:journalEl('journalReminder').value,attachment:journalAttachmentData,sketch,updatedAt:Date.now(),remindedAt:old?.remindedAt||0};
+    const entry={id:currentJournalId||uid(),title,content,date:journalEl('journalEntryDate').value||new Date().toISOString().slice(0,10),mood:journalEl('journalMood').value,template:journalEl('journalTemplate').value,notebook:journalEl('journalEntryNotebook').value||'daily',tags:journalEl('journalTags').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,20),reminder:journalEl('journalReminder').value,attachment:journalAttachmentData,sketch,updatedAt:Date.now(),remindedAt:old?.remindedAt||0};
     const index=journalEntries.findIndex(e=>e.id===entry.id);if(index>=0)journalEntries[index]=entry;else journalEntries.push(entry);
     persistJournal();renderJournal();journalEditor?.classList.add('hidden');currentJournalId=null;journalSketchDirty=false;
   }
