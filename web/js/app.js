@@ -1032,9 +1032,10 @@
     const list = getTodayTasks();
     if (htwEmpty) htwEmpty.style.display = list.length ? 'none' : '';
     htwList.innerHTML = list.map(t => {
-      const subs = (t.subtasks || []).filter(s => s.text).slice(0, 3);
-      const subLine = subs.length ? `<div class="htw-item-subs">${subs.map(s => (s.done ? '✓ ' : '— ') + escapeHtml(s.text)).join('<br>')}</div>` : '';
-      return `<div class="htw-item ${t.completed ? 'done' : ''}" data-id="${t.id}"><button class="htw-check ${t.completed ? 'checked' : ''}" aria-label="Toggle"></button><div><div class="htw-item-title">${escapeHtml(t.title || 'Untitled')}</div>${subLine}</div></div>`;
+      const subs = (t.subtasks || []).filter(s => s.text).slice(0, 4);
+      const completedSubs=subs.filter(s=>s.done).length;
+      const subLine = subs.length ? `<div class="htw-subtask-block"><div class="htw-subtask-progress"><span>${completedSubs}/${subs.length} steps</span><i><b style="width:${Math.round(completedSubs/subs.length*100)}%"></b></i></div><div class="htw-item-subs">${subs.map(s => `<div class="htw-subtask-row ${s.done?'done':''}"><span class="htw-subtask-dot">${s.done?'✓':''}</span><span>${escapeHtml(s.text)}</span></div>`).join('')}</div></div>` : '';
+      return `<div class="htw-item ${t.completed ? 'done' : ''}" data-id="${t.id}"><button class="htw-check ${t.completed ? 'checked' : ''}" aria-label="Toggle"></button><div class="htw-item-content"><div class="htw-item-title">${escapeHtml(t.title || 'Untitled')}</div>${subLine}</div></div>`;
     }).join('');
     htwList.querySelectorAll('.htw-check').forEach(btn => {
       btn.addEventListener('click', e => {
