@@ -20,7 +20,7 @@ export default async function (input, ctx) {
     }
     const serialized = JSON.stringify(data);
     if (serialized.length > 700000) throw new EndpointError('Shyt Lyf data is too large to sync.');
-    for (const key of ['goals','habits','plan','journal','events']) {
+    for (const key of ['goals','habits','plan','journal','events','checkins']) {
       if (!Array.isArray(data[key]) || data[key].length > 2000) {
         throw new EndpointError('Invalid Shyt Lyf ' + key + ' data.');
       }
