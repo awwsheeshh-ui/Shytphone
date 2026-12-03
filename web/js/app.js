@@ -155,6 +155,7 @@
   }
   function closeApp() {
     closeSecretNotes();
+    if (journalEditor && !journalEditor.classList.contains('hidden')) { try { saveJournalEntry(); } catch (_) {} }
     if (currentNoteId && !noteEditor?.classList.contains('hidden')) { saveCurrentNote(); noteEditor?.classList.add('hidden'); currentNoteId = null; }
     [galleryView, aboutView, notesView, journalView, todoView, widgetsView, calculatorView, clockView, shytLyfView, browserView, noteEditor, taskEditor, recentApps, listSheet].forEach(v => v && v.classList.add('hidden'));
     try { tg?.BackButton?.hide(); } catch (_) {}
