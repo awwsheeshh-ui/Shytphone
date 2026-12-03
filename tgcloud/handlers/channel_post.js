@@ -55,7 +55,17 @@ export default async function (message) {
 
   for (const record of records) {
     await db.insert(galleryItems).values(record)
-      .onConflictDoNothing({ target: [galleryItems.channelId, galleryItems.messageId, galleryItems.fileUniqueId] })
+      .onConflictDoUpdate({
+        target: [galleryItems.channelId, galleryItems.messageId, galleryItems.fileUniqueId],
+        set: {
+          fileId: record.fileId,
+          userId: record.userId,
+          mediaType: record.mediaType,
+          mimeType: record.mimeType,
+          caption: record.caption,
+          createdAt: record.createdAt,
+        },
+      })
       .run();
   }
 }
