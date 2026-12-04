@@ -18,7 +18,8 @@ function render(){if(page==='home')homeRender();else if(page==='tracker')tracker
 function homeRender(){
 const syllabusRows=db.syllabi.map(x=>({id:x.id,type:'syllabus',name:x.name,icon:'📚',meta:(x.mode==='subjects'?x.subjects.length+' subjects':'All chapters')+' · '+syllabusCounts(x).done+'/'+syllabusCounts(x).total+' complete'}));
 const customRows=db.trackers.map(x=>({id:x.id,type:'custom',name:x.name,icon:x.icon||'📈',meta:x.records.length+' records'}));
-const marksRows=db.marksTests.length?[{id:'marks',type:'marks',name:'Marks Tracker',icon:'📊',meta:db.marksTests.length+' tests'}]:[];\nconst rows=[...syllabusRows,...customRows,...marksRows];
+const marksRows=db.marksTests.length?[{id:'marks',type:'marks',name:'Marks Tracker',icon:'📊',meta:db.marksTests.length+' tests'}]:[];
+const rows=[...syllabusRows,...customRows,...marksRows];
 if(db.revisionItems.length)rows.push({id:'revision',type:'revision',name:'Revision Backlog',icon:'↻',meta:db.revisionItems.filter(q=>q.status!=='revised').length+' topics to revise'});
 root.innerHTML=head('Records','Your trackers','<button class="rc-create-icon" data-create-type aria-label="Create tracker" title="Create tracker">＋</button>')+
 (rows.length?'<div class="rc-tracker-list">'+rows.map(x=>'<button class="rc-tracker-row" data-kind="'+x.type+'" data-id="'+esc(x.id)+'"><span class="rc-tracker-icon">'+esc(x.icon)+'</span><span class="rc-tracker-copy"><strong>'+esc(x.name)+'</strong><small>'+esc(x.meta)+'</small></span><span class="rc-tracker-arrow">›</span></button>').join('')+'</div>':'<div class="rc-home-empty"><div class="rc-home-empty-icon">＋</div><strong>No trackers added yet</strong><p>Tap + to choose a tracker and set it up.</p></div>');
@@ -162,7 +163,8 @@ const chart=marksChart(tests,'total');
 root.innerHTML=head('Marks Tracker','NEET score history','<button class="rc-primary" data-add-mark>＋ Add test</button>')+
 '<div class="rc-statrow"><div class="rc-stat"><b>'+tests.length+'</b><small>Tests</small></div><div class="rc-stat"><b>'+avg+'</b><small>Average / 720</small></div><div class="rc-stat"><b>'+best+'</b><small>Best / 720</small></div></div>'+
 '<div class="rc-panel"><div class="rc-section"><strong>Overall score trend</strong><small class="rc-muted">Out of 720</small></div>'+chart+'</div>'+
-markSubjects.map(a=>'<div class="rc-panel"><div class="rc-section"><strong>'+a.name+' trend</strong><small class="rc-muted">Across tests</small></div>'+marksChart(tests,a.id)+'</div>').join('')+\n'<div class="rc-section"><strong>Test history</strong><button class="rc-action" data-add-mark>＋ Add test</button></div>'+
+markSubjects.map(a=>'<div class="rc-panel"><div class="rc-section"><strong>'+a.name+' trend</strong><small class="rc-muted">Across tests</small></div>'+marksChart(tests,a.id)+'</div>').join('')+
+'<div class="rc-section"><strong>Test history</strong><button class="rc-action" data-add-mark>＋ Add test</button></div>'+
 (tests.length?'<div class="rc-panel">'+tests.map(q=>'<button class="rc-mark-row" data-mark="'+esc(q.id)+'"><span class="rc-mark-row-main"><strong>'+esc(q.name)+'</strong><small>'+markDate(q)+'</small></span><span class="rc-mark-score"><b>'+markTotal(q)+'</b><small>/ '+markMax(q)+'</small></span><span>›</span></button>').join('')+'</div>':'<div class="rc-panel rc-empty"><strong>No tests added yet</strong><p>Add your first test to start tracking scores and subject-wise progress.</p></div>');
 root.querySelector('[data-back]').onclick=home;root.querySelectorAll('[data-add-mark]').forEach(b=>b.onclick=()=>editMarkTest());root.querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>{markId=b.dataset.mark;page='marksTest';render()});
 }
