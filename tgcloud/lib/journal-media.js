@@ -2,7 +2,7 @@ const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 export const JOURNAL_MEDIA_MAX_BYTES = 900 * 1024;
 
 export function decodeJournalImage(value) {
-  const match = /^data:(image\/(?:jpeg|png|webp));base64,([\\s\\S]+)$/.exec(String(value || ''));
+  const match = /^data:(image\/(?:jpeg|png|webp));base64,([\s\S]+)$/.exec(String(value || ''));
   if (!match) throw new Error('Only JPEG, PNG or WebP journal images are supported.');
   const raw = match[2];
   if (raw.length > Math.ceil(JOURNAL_MEDIA_MAX_BYTES * 4 / 3) + 8) throw new Error('Image is too large.');
