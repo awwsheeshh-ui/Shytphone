@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Shytphone" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:statusBarColor">#11131B</item>
+        <item name="android:navigationBarColor">#0E1016</item>
+        <item name="android:windowBackground">#11131B</item>
+        <item name="android:colorPrimary">#C7B8F3</item>
+    </style>
+</resources>
