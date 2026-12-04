@@ -1469,7 +1469,9 @@
   });
   document.getElementById('htwRefresh')?.addEventListener('click', e => { e.stopPropagation(); renderHomeWidget(); });
 
-  // Journal is implemented by the dedicated Notebook Studio module.\n\n  function syncKeyboardNav(){
+  // Journal is implemented by the dedicated Notebook Studio module.
+
+  function syncKeyboardNav(){
     const active=document.activeElement;
     const typing=!!active?.matches?.('input:not([type="hidden"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),textarea,[contenteditable="true"]');
     document.body.classList.toggle('keyboard-open',typing);
