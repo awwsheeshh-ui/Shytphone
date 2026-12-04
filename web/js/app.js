@@ -539,7 +539,7 @@
     const count=selectedNoteIds.size;if(!confirm('Delete '+count+' selected note'+(count===1?'':'s')+'? This cannot be undone.'))return;
     notes=notes.filter(n=>!selectedNoteIds.has(n.id));clearNoteSelection();saveNotes();renderNotes();
   });
-  document.getElementById('notesArchiveToggle')?.addEventListener('click',()=>{notesArchiveMode=!notesArchiveMode;clearNoteSelection();renderNotes()});
+  document.getElementById('notesArchiveToggle')?.addEventListener('click',e=>{notesArchiveMode=!notesArchiveMode;clearNoteSelection();e.currentTarget.setAttribute('aria-label',notesArchiveMode?'Show active notes':'Show archived notes');e.currentTarget.title=notesArchiveMode?'Back to Notes':'Archive';renderNotes()});
   function renderNotes() {
     const grid = document.getElementById('notesGrid');
     const empty = document.getElementById('notesEmpty');
