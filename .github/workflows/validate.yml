@@ -1,5 +1,13 @@
 name: Validate Shytphone
 on:
+  push:
+    branches: [feat/journal-notebook-studio]
+    paths:
+      - "tgcloud/**"
+      - "web/**"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/validate.yml"
   pull_request:
     branches: [main]
     paths:
