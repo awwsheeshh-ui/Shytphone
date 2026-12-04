@@ -144,7 +144,7 @@ function editTask(c,id){const q=c.subtasks.find(z=>z.id===id);if(!q)return;sheet
 function revisionBacklog(){
 const items=db.revisionItems||[],pending=items.filter(q=>q.status!=='revised'),done=items.length-pending.length;
 const subjects=['Biology','Physics','Chemistry','Other'];
-root.innerHTML=head('Revision Backlog','Topics collected for another review','<button class="rc-action" data-demo-revision>Demo mode</button><button class="rc-primary" data-add-revision>＋ Add topic</button>')+
+root.innerHTML=head('Revision Backlog','Topics collected for another review','<button class="rc-action" data-demo-revision>'+(db.revisionItems.some(q=>q.demo)?'Clear demo':'Demo mode')+'</button><button class="rc-primary" data-add-revision>＋ Add topic</button>')+
 '<div class="rc-statrow"><div class="rc-stat"><b>'+pending.length+'</b><small>To revise</small></div><div class="rc-stat"><b>'+done+'</b><small>Revised</small></div><div class="rc-stat"><b>'+items.length+'</b><small>Total topics</small></div></div>'+
 '<div class="rc-panel rc-backlog-tools"><label>Subject<select data-filter-subject><option value="all">All subjects</option>'+subjects.map(s=>'<option>'+s+'</option>').join('')+'</select></label><label>Status<select data-filter-status><option value="all">All statuses</option><option value="pending">To revise</option><option value="revising">In progress</option><option value="revised">Revised</option></select></label></div>'+
 '<div data-revision-list></div>';
