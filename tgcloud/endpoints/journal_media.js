@@ -20,6 +20,8 @@ export default async function (input, ctx) {
     try { decoded = decodeJournalImage(input.dataUrl); }
     catch (error) { throw new EndpointError(String(error?.message || 'Invalid image.')); }
     const { bytes, mimeType } = decoded;
+    const existingCount = await db.$count(journalMedia, eq(journalMedia.userId, user.id));
+    if (existingCount >= 300) throw new EndpointError('Journal image limit reached. Remove unused images before adding more.');
     const ext = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
     const message = await api.sendPhoto({
       chat_id: STORAGE_CHANNEL_ID,
