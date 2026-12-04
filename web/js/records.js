@@ -189,7 +189,6 @@ const markDate=q=>date(q.date);
 function marksHome(){
 const tests=[...db.marksTests].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
 const scores=tests.map(markTotal),avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):'—',best=scores.length?Math.max(...scores):'—';
-const activeTab='total';
 root.innerHTML=head('Marks Tracker','NEET score history','<button class="rc-action" data-demo-marks>'+(db.marksTests.some(q=>q.demo)?'Clear demo':'Demo mode')+'</button><button class="rc-primary" data-add-mark>＋ Add test</button>')+
 '<div class="rc-statrow rc-mark-statrow"><div class="rc-stat"><b>'+tests.length+'</b><small>Tests</small></div><div class="rc-stat"><b>'+avg+'</b><small>Average / 720</small></div><div class="rc-stat"><b>'+best+'</b><small>Best / 720</small></div></div>'+
 '<section class="rc-panel rc-mark-graph-card"><div class="rc-mark-tabs" role="tablist"><button type="button" class="rc-mark-tab is-active" data-mark-tab="total" role="tab" aria-selected="true">Test trend</button><button type="button" class="rc-mark-tab" data-mark-tab="subjects" role="tab" aria-selected="false">Subject-wise</button></div><div class="rc-mark-chart-heading"><div><strong data-chart-title>Test trend</strong><small data-chart-subtitle>Overall marks · Out of 720</small></div><span class="rc-mark-chart-hint">Tap a point for details</span></div><div class="rc-mark-chart-scroll"><div class="rc-mark-chart-wrap">'+marksChart(tests,'total')+'</div></div></section>'+
@@ -210,7 +209,7 @@ root.querySelector('.rc-mark-chart-wrap').addEventListener('click',e=>{
  const point=e.target.closest('[data-chart-point]');if(!point)return;
  const idx=Number(point.dataset.chartPoint),q=tests[idx];if(!q)return;
  root.querySelector('.rc-mark-point-popover')?.remove();
- const box=root.querySelector('.rc-mark-chart-wrap'),svg=point.ownerSVGElement,boxRect=box.getBoundingClientRect(),ptRect=point.getBoundingClientRect();
+ const box=root.querySelector('.rc-mark-chart-wrap'),boxRect=box.getBoundingClientRect(),ptRect=point.getBoundingClientRect();
  const left=Math.max(8,Math.min(box.clientWidth-224,ptRect.left+ptRect.width/2-boxRect.left-112));
  const top=Math.max(8,ptRect.top-boxRect.top-132);
  const details='<div class="rc-mark-popover-top"><strong>'+esc(q.name)+'</strong><button type="button" data-close-mark-popover aria-label="Close">×</button></div><b class="rc-mark-popover-total">'+markTotal(q)+' <small>/ '+markMax(q)+'</small></b><small class="rc-mark-popover-date">'+esc(markDate(q))+' · '+markPct(q)+'%</small><div class="rc-mark-popover-subjects">'+markSubjects.map(a=>'<span><i class="rc-mark-dot '+a.id+'"></i>'+a.name+' <b>'+Number(q.scores?.[a.id]||0)+'/'+Number(q.maxima?.[a.id]??a.max)+'</b></span>').join('')+'</div><button type="button" class="rc-mark-popover-open" data-open-mark="'+esc(q.id)+'">View test details →</button>';
@@ -218,7 +217,7 @@ root.querySelector('.rc-mark-chart-wrap').addEventListener('click',e=>{
  pop.querySelector('[data-close-mark-popover]').onclick=()=>pop.remove();
  pop.querySelector('[data-open-mark]').onclick=()=>{markId=q.id;page='marksTest';render()};
 });
-root.addEventListener('click',e=>{if(!e.target.closest('.rc-mark-chart-wrap'))root.querySelector('.rc-mark-point-popover')?.remove()},{once:true});
+if(root._marksPopoverCloser)root.removeEventListener('click',root._marksPopoverCloser);root._marksPopoverCloser=e=>{if(!e.target.closest('.rc-mark-chart-wrap'))root.querySelector('.rc-mark-point-popover')?.remove()};root.addEventListener('click',root._marksPopoverCloser);
 }
 function toggleMarksDemo(){
 if(db.marksTests.some(q=>q.demo)){db.marksTests=db.marksTests.filter(q=>!q.demo);save();render();return}
