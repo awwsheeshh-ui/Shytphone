@@ -1462,3 +1462,8 @@ body[data-theme="light"] #recordsView .rc-mark-subject{border-color:#e8e3ef}
 body[data-theme="light"] #recordsView .rc-mark-history{background:#fff;border-color:#e7def1}
 body[data-theme="light"] #recordsView .rc-mark-history .rc-mark-row{border-color:#eee7f5}
 @media(max-width:380px){#recordsView .rc-mark-chart-hint{max-width:90px;text-align:right}#recordsView .rc-mark-graph-card{padding:13px 10px}}
+
+#recordsView .rc-mark-history{padding:6px 15px;background:linear-gradient(145deg,#f8f1ff,#eee2ff);border:1px solid #ddc9f7;border-radius:20px;color:#38234f}
+#recordsView .rc-mark-history .rc-mark-row{border-color:#e2d5ef;color:#38234f}
+#recordsView .rc-mark-history .rc-mark-row-main strong,#recordsView .rc-mark-history .rc-mark-score b{color:#38234f}
+#recordsView .rc-mark-history .rc-mark-row-main small,#recordsView .rc-mark-history .rc-mark-score small{color:#806f94}
