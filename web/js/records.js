@@ -221,7 +221,7 @@ function draw(){
 const wrap=root.querySelector('.rc-mark-chart-wrap'),axis=root.querySelector('.rc-mark-yaxis'),filters=root.querySelector('.rc-mark-subject-filter');
 if(!wrap||!axis||!filters)return;
 wrap.innerHTML=marksChart(tests,mode,markGraphZoom,markSubjectFilter);
-axis.innerHTML=marksYAxis(mode,markSubjectFilter);
+axis.innerHTML=marksYAxis(mode,markSubjectFilter,markGraphZoom);
 filters.hidden=mode!=='subjects';
 const label=root.querySelector('[data-zoom-label]');if(label)label.textContent=markGraphZoom==='out'?'70%':markGraphZoom==='in'?'130%':'100%';
 }
@@ -256,7 +256,7 @@ chart.append(pop);pop.querySelector('[data-close]').onclick=()=>pop.remove();pop
 draw();
 }
 function marksYValue(v,mode,maxScale=360){const max=mode==='total'?720:maxScale;return 222-(Math.max(0,Math.min(max,Number(v)||0))/max)*204}
-function marksYAxis(mode,filter=markSubjectFilter){const selected=markSubjects.filter(a=>filter.includes(a.id)),maxScale=selected.length===1?selected[0].max:360,ticks=mode==='total'?[0,100,200,300,400,500,600,700,720]:Array.from(new Set([0,50,100,150,200,250,300,350,maxScale])).filter(v=>v<=maxScale).sort((x,y)=>x-y);return '<div class="rc-mark-yaxis-inner">'+ticks.map(v=>'<span style="top:'+marksYValue(v,mode,maxScale)+'px">'+v+'</span>').join('')+'</div>'}
+function marksYAxis(mode,filter=markSubjectFilter,zoom=markGraphZoom){const selected=markSubjects.filter(a=>filter.includes(a.id)),maxScale=selected.length===1?selected[0].max:360,ticks=mode==='total'?[0,100,200,300,400,500,600,700,720]:Array.from(new Set([0,50,100,150,200,250,300,350,maxScale])).filter(v=>v<=maxScale).sort((x,y)=>x-y),zoomY=zoom==='out'?.7:zoom==='in'?1.2:1;return '<div class="rc-mark-yaxis-inner">'+ticks.map(v=>'<span style="top:'+(222-(222-marksYValue(v,mode,maxScale))*zoomY)+'px">'+v+'</span>').join('')+'</div>'}
 function marksChart(tests,mode,zoom='normal',filter=markSubjectFilter){
 if(!tests.length)return '<div class="rc-chart-empty">Add tests to see your progress graph.</div>';
 const subjects=mode==='subjects',step=zoom==='out'?22:zoom==='in'?68:48,W=Math.max(300,tests.length*step+28),H=260,left=8,right=14,top=18,bottom=222,plotW=W-left-right;
