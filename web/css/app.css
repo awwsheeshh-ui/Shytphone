@@ -1524,3 +1524,7 @@ body[data-theme="light"] #recordsView .rc-mark-history .rc-mark-row{border-color
 #recordsView .rc-syllabus-chapter-hero .rc-progress{background:#d9c9ed}
 #recordsView .rc-syllabus-all-list{padding:4px 14px}
 @media(max-width:380px){#recordsView .rc-create-fab{right:16px;bottom:calc(72px + env(safe-area-inset-bottom));width:56px;height:56px}}
+
+#recordsView .rc-mark-yaxis-inner{height:260px;position:relative;display:block;padding:0;box-sizing:border-box;color:#79688c;font-size:10px;font-weight:650}
+#recordsView .rc-mark-yaxis-inner>span{position:absolute;right:5px;transform:translateY(-50%);white-space:nowrap;line-height:1}
+#recordsView .rc-mark-axis-break-fixed{position:absolute;right:4px;top:159px;width:13px;height:10px;border-top:2px solid #9276b3;border-bottom:2px solid #9276b3;transform:skewY(-28deg)}
