@@ -21,7 +21,6 @@
   const aboutView = document.getElementById('aboutView');
   const notesView = document.getElementById('notesView');
   const journalView = document.getElementById('journalView');
-  const journalEditor = document.getElementById('journalEditor');
   const todoView = document.getElementById('todoView');
   const widgetsView = document.getElementById('widgetsView');
   const calculatorView = document.getElementById('calculatorView');
@@ -679,8 +678,7 @@
       closeSecretNotes();
       flushNotesToCloud();
       flushLyfToCloud();
-      if(journalEditor && !journalEditor.classList.contains('hidden')) saveJournalEntry();
-      if(journalSaveTimer) flushJournal();
+      window.ShytphoneJournalStudio?.save();
     }
   });
   window.addEventListener('pagehide',()=>{
