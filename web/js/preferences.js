@@ -52,8 +52,6 @@
       if(result.data===null){revision=result.revision;if(Object.keys(local).length){dirty=true;saveMeta();flush()}else saveMeta();return}
       if(!result.data||typeof result.data!=='object'||Array.isArray(result.data)||Object.keys(result.data).some(key=>!keys.includes(key)||typeof result.data[key]!=='string')){loaded=false;console.warn('Invalid preferences data');return}
       if(JSON.stringify(local)===JSON.stringify(result.data)){revision=result.revision;saveMeta();return}
-      // Launcher components cache settings at initialization. Ask before
-      // replacing local settings and reload so every component sees one state.
       if(confirm('Apply synced preferences from your Telegram account? Current device settings will be backed up and Shytphone will reload.')){
         localStorage.setItem(backupKey,JSON.stringify(local));
         for(const key of keys){if(Object.hasOwn(result.data,key))localStorage.setItem(prefix+key,result.data[key]);else localStorage.removeItem(prefix+key)}
@@ -90,4 +88,10 @@
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else if(!loaded)load()});
   window.addEventListener('pagehide',flush);
   load();
+
+  // Journal Grok bootstrap (loads shell + core + hook without index.html edits)
+  ;['/js/journal-grok-shell.js','/js/journal-grok.js','/js/journal-grok-hook.js'].forEach(function(src){
+    if (document.querySelector('script[src="'+src+'"]')) return;
+    var s=document.createElement('script');s.src=src;s.async=false;document.body.appendChild(s);
+  });
 })();
