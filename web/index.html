@@ -160,6 +160,11 @@
         <div><p class="js-eyebrow">YOUR NOTEBOOK SPACE</p><h1>Journal</h1><p class="js-subtitle">A place for pages, plans and ideas.</p></div>
         <button class="js-round-btn" id="jsNewBook" aria-label="New notebook" title="New notebook">＋</button>
       </header>
+      <section class="js-sync-conflict hidden" id="jsSyncConflict" aria-live="polite">
+        <strong>Two versions of your Journal</strong>
+        <p>Your device and cloud copies differ. Back up one before choosing which copy to continue with.</p>
+        <div><button id="jsKeepLocal" type="button">Keep this device</button><button id="jsUseCloud" type="button">Use cloud copy</button></div>
+      </section>
       <div class="js-home-tools"><label class="js-search"><span>⌕</span><input id="jsSearch" placeholder="Search pages and notebooks"></label><button class="js-soft-btn" id="jsImport">Import</button><button class="js-soft-btn" id="jsExport">Export</button></div>
       <div class="js-section-head"><h2>My notebooks</h2><button id="jsNewPageFromHome">＋ New page</button></div>
       <div class="js-books-grid" id="jsBooks"></div>
