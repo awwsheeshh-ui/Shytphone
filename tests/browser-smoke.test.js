@@ -105,7 +105,7 @@ test('real DOM: Journal opens the new notebook studio and loads cloud pages',()=
   assert.equal(errors.length,0);dom.window.close();
 });
 
-test('real DOM: Journal keeps a mismatched local notebook copy without overwriting cloud',()=>{
+test('real DOM: Journal conflict keeps a backup before syncing this device copy',()=>{
   const prefix='shytphone:user:123:';const key=prefix+'shytphone-journal-studio-local-v1';const calls=[];
   const local={pages:[{id:'local-page',title:'Local page',content:'Local text',date:'2026-12-03',bookId:'default',bookName:'My Journal',design:{style:'lined',color:'#fffdf8'},objects:[],strokes:[]}],books:[],version:29};
   const remote=[{id:'cloud-page',title:'Cloud page',content:'Cloud text',date:'2026-12-03',bookId:'default',bookName:'My Journal',design:{style:'lined',color:'#fffdf8'},objects:[],strokes:[]}];
@@ -116,9 +116,24 @@ test('real DOM: Journal keeps a mismatched local notebook copy without overwriti
     else if(name==='preferences')cb(null,{data:null,revision:0});else cb(null,{ok:true});
   }});
   const d=window.document;d.querySelector('[data-open="journal"]').click();
-  assert.match(d.getElementById('jsRecent').textContent,/Local page/);
-  assert.equal(calls.some(c=>c.name==='journal'&&c.input.action==='save'),false);
-  assert.equal(JSON.parse(window.localStorage.getItem(key)).pages[0].title,'Local page');
+  assert.equal(d.getElementById('jsSyncConflict').classList.contains('hidden'),false);
+  d.getElementById('jsKeepLocal').click();
+  const backup=JSON.parse(window.localStorage.getItem(key+'-cloud-backup-v1'));
+  assert.equal(backup.entries[0].title,'Cloud page');
+  const save=calls.find(c=>c.name==='journal'&&c.input.action==='save');
+  assert.equal(save.input.expectedUpdatedAt,30);assert.equal(save.input.entries[0].title,'Local page');
+  assert.equal(errors.length,0);dom.window.close();
+});
+
+test('real DOM: Journal can choose cloud after backing up the local notebook copy',()=>{
+  const prefix='shytphone:user:123:';const key=prefix+'shytphone-journal-studio-local-v1';
+  const local={pages:[{id:'local-page',title:'Local page',content:'Local text',date:'2026-12-03',bookId:'default',bookName:'My Journal',design:{style:'lined',color:'#fffdf8'},objects:[],strokes:[]}],books:[],version:29};
+  const remote=[{id:'cloud-page',title:'Cloud page',content:'Cloud text',date:'2026-12-03',bookId:'default',bookName:'My Journal',design:{style:'lined',color:'#fffdf8'},objects:[],strokes:[]}];
+  const {dom,window,errors}=makeApp({initial:{[key]:JSON.stringify(local)},call(name,input,cb){if(name==='journal'&&input.action==='load')cb(null,{entries:remote,updatedAt:30});else if(name==='preferences')cb(null,{data:null,revision:0});else cb(null,{ok:true})}});
+  const d=window.document;d.querySelector('[data-open="journal"]').click();d.getElementById('jsUseCloud').click();
+  const backup=JSON.parse(window.localStorage.getItem(key+'-local-backup-v1'));
+  assert.equal(backup.pages[0].title,'Local page');
+  assert.match(d.getElementById('jsRecent').textContent,/Cloud page/);
   assert.equal(errors.length,0);dom.window.close();
 });
 test('real DOM: Shyt Lyf conflict keeps a backup before using cloud data',()=>{
