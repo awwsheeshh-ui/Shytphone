@@ -686,8 +686,7 @@
     closeSecretNotes();
     flushNotesToCloud();
     flushLyfToCloud();
-    if(journalEditor && !journalEditor.classList.contains('hidden')) saveJournalEntry();
-    if(journalSaveTimer) flushJournal();
+    window.ShytphoneJournalStudio?.save();
   });
   notesTitleLongPress?.addEventListener('pointerdown',e=>{
     secretTitleTriggered=false;
