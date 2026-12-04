@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { decodeJournalImage, encodeJournalImage } from '../tgcloud/lib/journal-media.js';
+import { decodeJournalImage, encodeJournalImage, JOURNAL_MEDIA_MAX_BYTES } from '../tgcloud/lib/journal-media.js';
 
 const source = readFileSync('tgcloud/endpoints/journal_media.js', 'utf8')
   .replace(/^import .*;\n/gm, '')
@@ -33,7 +33,7 @@ function makeEndpoint({ row = null, userId = 22 } = {}) {
     api, db, EndpointError, InputFile, journalMedia,
     and: (...conditions) => conditions,
     eq: (column, value) => ({ column, value }),
-    decodeJournalImage, encodeJournalImage,
+    decodeJournalImage, encodeJournalImage, JOURNAL_MEDIA_MAX_BYTES, Uint8Array,
     STORAGE_CHANNEL_ID: -1006010068271,
     console,
   });
@@ -60,7 +60,7 @@ test('Journal media reads are scoped to the verified owner', async () => {
   const row = { id: 7, userId: 22, fileId: 'tg-file', mimeType: 'image/jpeg' };
   const { endpoint } = makeEndpoint({ row });
   const denied = await endpoint({ action: 'get', ids: [7] }, { initData: { user: { id: 33 } } });
-  assert.deepEqual(denied.items, []);
+  assert.equal(denied.items.length, 0);
   const allowed = await endpoint({ action: 'get', ids: [7] }, { initData: { user: { id: 22 } } });
   assert.equal(decodeJournalImage(allowed.items[0].dataUrl).bytes.length, 4);
 });
