@@ -162,7 +162,7 @@ const chart=marksChart(tests,'total');
 root.innerHTML=head('Marks Tracker','NEET score history','<button class="rc-primary" data-add-mark>＋ Add test</button>')+
 '<div class="rc-statrow"><div class="rc-stat"><b>'+tests.length+'</b><small>Tests</small></div><div class="rc-stat"><b>'+avg+'</b><small>Average / 720</small></div><div class="rc-stat"><b>'+best+'</b><small>Best / 720</small></div></div>'+
 '<div class="rc-panel"><div class="rc-section"><strong>Overall score trend</strong><small class="rc-muted">Out of 720</small></div>'+chart+'</div>'+
-'<div class="rc-section"><strong>Test history</strong><button class="rc-action" data-add-mark>＋ Add test</button></div>'+
+markSubjects.map(a=>'<div class="rc-panel"><div class="rc-section"><strong>'+a.name+' trend</strong><small class="rc-muted">Across tests</small></div>'+marksChart(tests,a.id)+'</div>').join('')+\n'<div class="rc-section"><strong>Test history</strong><button class="rc-action" data-add-mark>＋ Add test</button></div>'+
 (tests.length?'<div class="rc-panel">'+tests.map(q=>'<button class="rc-mark-row" data-mark="'+esc(q.id)+'"><span class="rc-mark-row-main"><strong>'+esc(q.name)+'</strong><small>'+markDate(q)+'</small></span><span class="rc-mark-score"><b>'+markTotal(q)+'</b><small>/ '+markMax(q)+'</small></span><span>›</span></button>').join('')+'</div>':'<div class="rc-panel rc-empty"><strong>No tests added yet</strong><p>Add your first test to start tracking scores and subject-wise progress.</p></div>');
 root.querySelector('[data-back]').onclick=home;root.querySelectorAll('[data-add-mark]').forEach(b=>b.onclick=()=>editMarkTest());root.querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>{markId=b.dataset.mark;page='marksTest';render()});
 }
