@@ -27,7 +27,7 @@ const body='<form class="rc-form"><label>Name<input name="name" required placeho
 sheet('Create tracker',body,m=>{
 const f=m.querySelector('form'),name=f.elements.name.value.trim();if(!name)return;
 const fields=[...m.querySelectorAll('[data-field]')].map(q=>({id:uid(),name:q.querySelector('[name=fn]').value.trim(),type:q.querySelector('[name=ft]').value,options:q.querySelector('[name=fo]').value.split(',').map(x=>x.trim()).filter(Boolean)})).filter(x=>x.name);
-const finish=cover=>{const x={id:uid(),name,description:f.elements.desc.value,icon:f.elements.icon.value,cover,fields,metricId:'',records:[]};db.trackers.unshift(x);save();modal.remove();openTracker(x.id)};
+const finish=cover=>{const x={id:uid(),name,description:f.elements.desc.value,icon:f.elements.icon.value,cover,fields,metricId:fields.find(q=>q.type==='number'&&q.name===f.elements.metric.value)?.id||'',records:[]};db.trackers.unshift(x);save();modal.remove();openTracker(x.id)};
 const file=f.elements.cover.files[0];if(file){const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),w=1000;c.width=w;c.height=Math.round(im.height*w/im.width);c.getContext('2d').drawImage(im,0,0,c.width,c.height);finish(c.toDataURL('image/jpeg',.75))};im.src=rd.result};rd.readAsDataURL(file)}else finish('')
 });
 const f=modal.querySelector('form'),wrap=modal.querySelector('[data-fields]'),metric=f.elements.metric;
