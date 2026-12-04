@@ -344,7 +344,7 @@
     if (shytLyfView && !shytLyfView.classList.contains('hidden') && document.querySelector('#lyfPanel [data-goal-cancel]')) { document.querySelector('#lyfPanel [data-goal-cancel]').click(); return; }
     if (shytLyfView && !shytLyfView.classList.contains('hidden') && lyfTab !== 'todo') { lyfTab='todo'; renderShytLyf(); return; }
     if (!taskEditor?.classList.contains('hidden')) { try{saveCurrentTask()}catch(_){} closeTaskEditor(); return; }
-    if (!noteEditor?.classList.contains('hidden')) { try{saveCurrentNote()}catch(_){} noteEditor.classList.add('hidden'); return; }
+    if (!noteEditor?.classList.contains('hidden')) { try{saveCurrentNote()}catch(_){} noteEditor.classList.add('hidden');currentNoteId=null;formatToolbar?.classList.remove('open');return; }
     if (journalEditor && !journalEditor.classList.contains('hidden')) { saveJournalEntry(); journalEditor.classList.add('hidden'); return; }
     if (goalsView && !goalsView.classList.contains('hidden') && window.ShytphoneGoals?.back()) return;
     closeApp();
@@ -553,7 +553,7 @@
     grid.querySelectorAll('.note-card').forEach(card=>{
       card.addEventListener('pointerdown',()=>{noteLongPressTriggered=false;clearTimeout(noteSelectionTimer);noteSelectionTimer=setTimeout(()=>{noteLongPressTriggered=true;toggleNoteSelection(card.dataset.id);if(navigator.vibrate)navigator.vibrate(20)},430)});
       ['pointerup','pointercancel','pointerleave'].forEach(type=>card.addEventListener(type,()=>clearTimeout(noteSelectionTimer)));
-      card.addEventListener('contextmenu',e=>{e.preventDefault();clearTimeout(noteSelectionTimer);noteLongPressTriggered=true;toggleNoteSelection(card.dataset.id)});
+      card.addEventListener('contextmenu',e=>{e.preventDefault();clearTimeout(noteSelectionTimer);if(noteLongPressTriggered)return;noteLongPressTriggered=true;toggleNoteSelection(card.dataset.id)});
       card.addEventListener('click',()=>{if(noteLongPressTriggered){noteLongPressTriggered=false;return}if(selectedNoteIds.size){toggleNoteSelection(card.dataset.id);return}openNoteEditor(card.dataset.id)});
     });
     renderNoteSelection();
