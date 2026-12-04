@@ -296,6 +296,7 @@ test('Notes: long-press selection supports bulk deleting multiple notes',()=>{
   const d=window.document;d.querySelector('[data-open="notes"]').click();
   const first=d.querySelector('.note-card[data-id="one"]'),second=d.querySelector('.note-card[data-id="two"]');
   first.dispatchEvent(new window.MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
+  first.dispatchEvent(new window.MouseEvent('click',{bubbles:true}));
   second.dispatchEvent(new window.MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
   assert.equal(d.getElementById('notesSelectionBar').classList.contains('hidden'),false);
   assert.equal(d.getElementById('notesSelectionCount').textContent,'2 selected');
