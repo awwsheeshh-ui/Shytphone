@@ -337,14 +337,18 @@
       if(action==='info')alert((item.querySelector('b')?.textContent||'App')+'\\nShytphone app shortcut');
       if(action==='remove'){
         if(isWidget){item.remove();saveLayout()}
-        else{const id=itemId(item);removedHomeItems.add(id);write(REMOVED_KEY,[...removedHomeItems]);item.hidden=true;saveLayout()}
+        else window.ShytphoneLauncher?.remove(itemId(item));
       }
+      if(action==='uninstall'&&!isWidget){if(item.dataset.open==='appstore')return;if(confirm('Uninstall this app from Shytphone? Its saved data will be kept. You can install it again from Shyt Store.'))window.ShytphoneLauncher?.uninstall(itemId(item))}
     });
   }
   window.ShytphoneLauncher={
-    apps:()=>[...document.querySelectorAll('.app-grid>.app-icon[data-open]')].map(el=>({id:itemId(el),route:el.dataset.open,title:el.querySelector('b')?.textContent||el.dataset.open,installed:!el.hidden,protected:el.dataset.open==='appstore'})),
-    install(id){const el=[...document.querySelectorAll('.app-grid>.app-icon[data-open]')].find(node=>itemId(node)===id);if(!el)return false;el.hidden=false;removedHomeItems.delete(id);write(REMOVED_KEY,[...removedHomeItems]);saveLayout();return true},
-    remove(id){const el=[...document.querySelectorAll('.app-grid>.app-icon[data-open]')].find(node=>itemId(node)===id);if(!el||el.dataset.open==='appstore')return false;el.hidden=true;removedHomeItems.add(id);write(REMOVED_KEY,[...removedHomeItems]);saveLayout();return true}
+    const UNINSTALLED_KEY='shytphone-uninstalled-apps-v1';
+  const uninstalledApps=new Set(read(UNINSTALLED_KEY,[]));
+  apps:()=>[...document.querySelectorAll('.app-grid>.app-icon[data-open]')].map(el=>({id:itemId(el),route:el.dataset.open,title:el.querySelector('b')?.textContent||el.dataset.open,installed:!uninstalledApps.has(itemId(el)),onHome:!el.hidden&&!uninstalledApps.has(itemId(el)),protected:el.dataset.open==='appstore'})),
+    install(id){const el=[...document.querySelectorAll('.app-grid>.app-icon[data-open]')].find(node=>itemId(node)===id);if(!el)return false;uninstalledApps.delete(id);el.hidden=false;removedHomeItems.delete(id);write(UNINSTALLED_KEY,[...uninstalledApps]);write(REMOVED_KEY,[...removedHomeItems]);saveLayout();return true},
+    remove(id){const el=[...document.querySelectorAll('.app-grid>.app-icon[data-open]')].find(node=>itemId(node)===id);if(!el||el.dataset.open==='appstore')return false;el.hidden=true;removedHomeItems.add(id);write(REMOVED_KEY,[...removedHomeItems]);saveLayout();return true},
+    uninstall(id){const el=[...document.querySelectorAll('.app-grid>.app-icon[data-open]')].find(node=>itemId(node)===id);if(!el||el.dataset.open==='appstore')return false;el.hidden=true;removedHomeItems.add(id);uninstalledApps.add(id);write(REMOVED_KEY,[...removedHomeItems]);write(UNINSTALLED_KEY,[...uninstalledApps]);saveLayout();return true}
   };
   function beginDrag(item,e){
     const rect=item.getBoundingClientRect(), sourceGrid=item.parentElement;
@@ -406,10 +410,7 @@
     suppressClickUntil=Date.now()+650;drag=null;window.__shytphoneDragging=false;window.__launcherSuppressSwipeUntil=Date.now()+500;
   }
   document.addEventListener('pointerdown',e=>{
-    // Touch gestures belong to the launcher pager. Starting a long-press
-    // pointer drag on touch can trigger pointercancel during a swipe and
-    // interfere with normal taps on mobile. Keep drag/reorder for mouse.
-    if(e.pointerType==='touch'||e.button!==0)return;
+    if((e.pointerType==='mouse'&&e.button!==0)||e.target.closest('button,input,textarea,select,a'))return;
     const item=e.target.closest('.app-grid>.app-icon,.app-grid>.home-todo-widget,.app-grid>.home-countdown-widget,.app-grid>.home-clock-widget');
     if(!item||e.target.closest('.htw-actions button,input,textarea,select'))return;
     const state={item,x:e.clientX,y:e.clientY,pointerId:e.pointerId};
