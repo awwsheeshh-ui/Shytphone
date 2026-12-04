@@ -1,9 +1,12 @@
 import { api, db, EndpointError, InputFile } from 'sdk';
 import { and, eq } from 'sdk/db';
 import { journalMedia } from '../schema.js';
-import { decodeJournalImage, encodeJournalImage } from '../lib/journal-media.js';
+import { decodeJournalImage, encodeJournalImage, JOURNAL_MEDIA_MAX_BYTES } from '../lib/journal-media.js';
 import { STORAGE_CHANNEL_ID } from '../lib/config.js';
 
+
+const MAX_BYTES = JOURNAL_MEDIA_MAX_BYTES;
+const MAX_IDS = 20;
 
 export default async function (input, ctx) {
   const user = ctx?.initData?.user;
