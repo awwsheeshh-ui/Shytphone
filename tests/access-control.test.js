@@ -101,7 +101,10 @@ test('owner PIN save uses atomic upsert and reports server-side failures safely'
   assert.ok(endpoint.includes('onConflictDoUpdate({ target: appLockSettings.id, set: values })'));
   assert.ok(endpoint.includes("stage = 'database-write'"));
   assert.ok(endpoint.includes("console.error('Omnitrix owner PIN save failed'"));
-  assert.ok(endpoint.includes('throw new EndpointError(\'The code could not be saved. Please try again.\')'));
+  assert.ok(endpoint.includes("PIN_SAVE_"));
+  assert.ok(endpoint.includes("secure hashing is unavailable"));
+  assert.ok(endpoint.includes("database could not save it"));
+  assert.ok(endpoint.includes("PIN generated securely"));
   assert.ok(ui.includes('result?.ok') && ui.includes('result?.configured'));
   assert.ok(ui.includes("button.textContent = 'Saving…'"));
 });
