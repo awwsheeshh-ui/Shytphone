@@ -309,6 +309,7 @@
   document.getElementById('storeSearch')?.addEventListener('input',e=>{storeQuery=e.target.value;renderStore()});
 
   function openApp(name) {
+    if(name!=='video')window.ShytphoneVideo?.close?.();
     unmountLyfTodo();window.ShytphoneGoals?.unmountEmbedded?.();window.ShytphoneRecords?.close?.();
     if(name!=='notes')closeSecretNotes();
     trackRecentApp(name);
@@ -333,6 +334,7 @@
   }
   window.ShytphoneOpenApp = openApp;
   function closeApp() {
+    window.ShytphoneVideo?.close?.();
     unmountLyfTodo();window.ShytphoneGoals?.unmountEmbedded?.();
     closeSecretNotes();
     if (journalView && !journalView.classList.contains('hidden')) { try { window.ShytphoneJournalStudio?.close(); } catch (_) {} }
