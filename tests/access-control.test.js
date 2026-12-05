@@ -79,12 +79,10 @@ test('Omnitrix restores the original Rubik Glitch number font without reintroduc
   assert.ok(html.includes('@keyframes ambientOrbit'), 'slow ambient orbit is present');
 });
 
-test('owner PIN update handles both first-time setup and subsequent changes', () => {
+test('owner PIN update handles both first-time setup and subsequent changes atomically', () => {
   const endpoint = read('tgcloud/endpoints/access.js');
-  assert.ok(endpoint.includes('const existingSettings = await getSettings()'));
-  assert.ok(endpoint.includes('db.update(appLockSettings).set(values)'));
   assert.ok(endpoint.includes('db.insert(appLockSettings).values({ id: 1, ...values })'));
-  assert.ok(!endpoint.includes('onConflictDoUpdate({ target: appLockSettings.id'));
+  assert.ok(endpoint.includes('onConflictDoUpdate({ target: appLockSettings.id, set: values })'));
 });
 
 test('access member profiles retain Telegram first and last names', () => {
