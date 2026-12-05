@@ -1,7 +1,9 @@
 (() => {
   'use strict';
   const tg=window.Telegram?.WebApp;
-  const $=id=>document.getElementById(id);
+  const doc=window.document;
+  const $=id=>doc?.getElementById(id);
+
   const audio=$('musicAudio'),grid=$('musicTracks');
   if(!audio||!grid)return;
   let tracks=[],offset=null,busy=false,loadingTrack=false,activeIndex=-1,activeBlobUrl='';
