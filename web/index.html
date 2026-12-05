@@ -118,6 +118,14 @@
 
   <!-- APP VIEWS -->
   <section class="app-view hidden" id="galleryView"><div class="gallery-header"><button class="back-btn" data-close>←</button><div class="gallery-title"><p class="eyebrow">YOUR STORAGE</p><h2>Gallery</h2></div><button class="gallery-sync" id="gallerySync" aria-label="Sync gallery"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 11.9-3"/></svg></button></div><div class="gallery-status" id="galleryStatus">Your private Gallery · DM the bot /gallery to add photos</div><div class="gallery-selection-bar hidden" id="gallerySelectionBar"><span id="gallerySelectionCount">0 selected</span><button type="button" id="gallerySelectionCancel">Cancel</button><button type="button" id="gallerySelectionDelete">Delete</button></div><div class="gallery-grid" id="galleryGrid"></div><button type="button" class="hidden" id="galleryMore">Load more</button><div class="gallery-empty hidden" id="galleryEmpty"><strong>No photos yet</strong><p>Open your Shytphone bot chat, send <b>/gallery</b>, then send photos or image files. Send <b>/done</b> when finished, then sync here.</p></div><div class="gallery-viewer hidden" id="galleryViewer"><button id="galleryViewerClose" aria-label="Close">×</button><img id="galleryViewerImage" alt="Gallery image"><p id="galleryViewerCaption"></p></div></section>
+  <section class="app-view hidden" id="musicView">
+    <header class="music-header"><button class="back-btn" data-close aria-label="Back">←</button><div><p class="eyebrow">YOUR LIBRARY</p><h2>Music</h2></div><button class="music-sync" id="musicSync" aria-label="Sync music">↻</button></header>
+    <p class="music-status" id="musicStatus" role="status">Your private music library · DM the bot /music to add tracks</p>
+    <label class="music-search"><span>⌕</span><input id="musicSearch" type="search" placeholder="Search songs or artists" autocomplete="off"></label>
+    <div class="music-library-head"><h3>Library</h3><span id="musicCount">0 tracks</span></div><div class="music-track-list" id="musicTrackList"></div>
+    <div class="music-empty" id="musicEmpty"><div class="music-empty-disc">♫</div><strong>Your music, in one place</strong><p>Open your Shytphone bot DM, send <b>/music</b>, upload audio tracks, then send <b>/done</b>. Tap Sync to load them here.</p></div>
+    <section class="music-player" id="musicPlayer"><div class="music-player-art" id="musicPlayerArt"><span>♫</span><i></i></div><div class="music-now-playing"><strong id="musicNowTitle">Nothing playing</strong><span id="musicNowArtist">Choose a track from your library</span></div><div class="music-timeline"><span id="musicElapsed">0:00</span><input id="musicSeek" type="range" min="0" max="1000" value="0" aria-label="Seek"><span id="musicDuration">0:00</span></div><div class="music-controls"><button id="musicShuffle" aria-label="Shuffle" title="Shuffle">⤨</button><button id="musicPrevious" aria-label="Previous track">|‹</button><button class="music-play" id="musicPlay" aria-label="Play">▶</button><button id="musicNext" aria-label="Next track">›|</button><button id="musicRepeat" aria-label="Repeat" title="Repeat">↻</button></div><label class="music-volume"><span>Volume</span><input id="musicVolume" type="range" min="0" max="100" value="85"></label></section><audio id="musicAudio" preload="metadata"></audio>
+  </section>
   <section class="app-view hidden" id="settingsView">
     <div class="settings-screen">
       <header class="settings-header"><div><p class="eyebrow">PHONE</p><h2>Settings</h2></div></header>
@@ -408,7 +416,9 @@
   </div>
 </main>
 <script src="/js/launcher.js"></script>
-<script src="/js/app.js"></script>\n<script src="/js/journal-studio.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/music.js"></script>
+<script src="/js/journal-studio.js"></script>
 <script src="/js/goals.js"></script>
 <script src="/js/records.js"></script>
 <script src="/js/preferences.js"></script>
