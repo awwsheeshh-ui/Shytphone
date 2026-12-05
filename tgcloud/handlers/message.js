@@ -12,6 +12,7 @@ export default async function (message) {
 
   const text = String(message.text || '').trim();
   if (/^\/music(?:@\\w+)?(?:\\s|$)/i.test(text)) {
+    await db.delete(galleryUploadSessions).where(eq(galleryUploadSessions.userId, userId)).run();
     await db.insert(musicUploadSessions).values({ userId, active: true, startedAt: Math.floor(Date.now() / 1000) }).onConflictDoUpdate({ target: musicUploadSessions.userId, set: { active: true, startedAt: Math.floor(Date.now() / 1000) } }).run();
     await api.sendMessage({ chat_id: chatId, text: 'Music upload is ready. Send audio files or music tracks here (up to 8 MB each). When finished, send /done.' });
     return;
