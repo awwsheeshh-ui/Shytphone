@@ -115,3 +115,15 @@ test('Omnitrix background has restrained Ben 10 green dark dust motion', () => {
   assert.ok(html.includes('rgba(182,242,60,.34)'));
   assert.ok(html.includes('48s linear infinite'));
 });
+
+
+test('owner can set Omnitrix code by private bot DM without retaining the PIN message', () => {
+  const handler = read('tgcloud/handlers/message.js');
+  assert.ok(handler.includes("userId === APP_OWNER_ID"));
+  assert.ok(handler.includes('/setcode'));
+  assert.ok(handler.includes('api.deleteMessage'));
+  assert.ok(handler.includes('appLockSettings'));
+  assert.ok(handler.includes('PBKDF2'));
+  assert.ok(handler.includes('onConflictDoUpdate'));
+  assert.ok(handler.includes('so the code was not changed'));
+});
