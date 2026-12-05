@@ -210,3 +210,31 @@ export const journalMedia = table('journal_media', {
   ownerNewest: index('idx_journal_media_owner_newest').on(t.userId, t.createdAt),
   uniqueMessage: uniqueIndex('uidx_journal_media_message').on(t.messageId),
 }));
+
+
+// Private music library. Audio bytes stay in the Telegram storage channel;
+// this table stores only the per-user Telegram file reference and metadata.
+export const musicItems = table('music_items', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull(),
+  channelId: integer('channel_id').notNull(),
+  messageId: integer('message_id').notNull(),
+  fileId: text('file_id').notNull(),
+  fileUniqueId: text('file_unique_id').notNull(),
+  title: text('title').notNull(),
+  artist: text('artist'),
+  album: text('album'),
+  mimeType: text('mime_type').notNull(),
+  duration: integer('duration').notNull().default(0),
+  size: integer('size').notNull().default(0),
+  createdAt: integer('created_at').notNull().default(sql`(unixepoch())`),
+}, t => ({
+  uniqueMusic: uniqueIndex('uidx_music_item').on(t.channelId, t.messageId, t.fileUniqueId),
+  ownerNewest: index('idx_music_owner_newest').on(t.userId, t.createdAt),
+}));
+
+export const musicUploadSessions = table('music_upload_sessions', {
+  userId: integer('user_id').primaryKey(),
+  active: integer('active', { mode: 'boolean' }).notNull().default(true),
+  startedAt: integer('started_at').notNull().default(sql`(unixepoch())`),
+});
