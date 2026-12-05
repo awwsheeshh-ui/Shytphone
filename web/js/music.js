@@ -64,6 +64,9 @@
       const row=document.createElement('button');row.type='button';
       row.className='music-track '+(index===activeIndex?'active':'');
       row.innerHTML='<span class="music-track-art">♫</span><span class="music-track-copy"><strong>'+esc(track.title||'Untitled track')+'</strong><small>'+esc(track.artist||track.fileName||'Audio file')+'</small></span><span class="music-track-duration">'+time(track.duration)+'</span><span class="music-track-action">'+(index===activeIndex&&!audio.paused?'Ⅱ':'▶')+'</span>';
+      const addButton=document.createElement('button');addButton.type='button';addButton.className='music-track-add';addButton.textContent='＋';addButton.disabled=!$('musicAddPlaylistSelect').value;addButton.setAttribute('aria-label','Add to playlist');
+      addButton.addEventListener('click',event=>{event.stopPropagation();addTrackToSelectedPlaylist(track.id)});
+      row.appendChild(addButton);
       row.addEventListener('click',()=>{if(index===activeIndex){if(audio.paused)audio.play().then(updatePlayer).catch(showPlaybackError);else audio.pause();updatePlayer();return}play(index)});
       grid.appendChild(row);
     });
@@ -218,6 +221,19 @@
       status('Music server request failed. Open diagnostics for the exact error.','error');
     }finally{busy=false;$('musicSync').classList.remove('is-loading')}
   }
+  $('musicPlaylistCreate').addEventListener('click',()=>{$('musicPlaylistCreateForm').classList.remove('hidden');$('musicPlaylistName').focus()});
+  $('musicPlaylistSave').addEventListener('click',createPlaylist);
+  $('musicPlaylistCancel').addEventListener('click',()=>{$('musicPlaylistCreateForm').classList.add('hidden');$('musicPlaylistName').value=''});
+  $('musicPlaylistName').addEventListener('keydown',event=>{if(event.key==='Enter')createPlaylist()});
+  $('musicPlaylistDelete').addEventListener('click',deletePlaylist);
+  $('musicAddPlaylistSelect').addEventListener('change',renderTracks);
+  const mediaToggle=$('musicMediaControls');
+  try{mediaToggle.checked=localStorage.getItem('shytphone.music.mediaControls.v1')!=='off'}catch(_){}
+  mediaToggle.addEventListener('change',()=>{try{localStorage.setItem('shytphone.music.mediaControls.v1',mediaToggle.checked?'on':'off')}catch(_){}updateMediaSession();status(mediaToggle.checked?'Media controls enabled where supported.':'Media controls turned off.','info')});
+  if(navigator.mediaSession){
+    const actions={play:()=>{if(activeIndex>=0)audio.play().then(updatePlayer).catch(showPlaybackError);else if(tracks.length)play(0)},pause:()=>{audio.pause();updatePlayer()},previoustrack:()=>play(Math.max(0,activeIndex-1)),nexttrack:()=>{if(tracks.length)play(activeIndex<0?0:(activeIndex+1)%tracks.length)}};
+    for(const name of Object.keys(actions)){try{navigator.mediaSession.setActionHandler(name,actions[name])}catch(_){}}
+  }
   $('musicSync').addEventListener('click',()=>{
     tracks.forEach(t=>{if(t.blobUrl)URL.revokeObjectURL(t.blobUrl)});
     tracks=[];offset=null;activeIndex=-1;audio.pause();audio.removeAttribute('src');renderTracks();load();
@@ -237,6 +253,6 @@
   audio.addEventListener('pause',()=>{updatePlayer();renderTracks()});
   audio.addEventListener('ended',()=>{if(activeIndex+1<tracks.length)play(activeIndex+1);else updatePlayer()});
   audio.addEventListener('error',()=>showPlaybackError(new Error('Browser audio error '+(audio.error?.code||'unknown'))));
-  window.ShytphoneMusic={open(){if(!tracks.length)load();else renderTracks()},close(){audio.pause()}};
+  window.ShytphoneMusic={open(){if(!tracks.length)load();else renderTracks();loadPlaylists()},close(){audio.pause()}};
   renderTracks();
 })();
