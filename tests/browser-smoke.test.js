@@ -359,7 +359,7 @@ test('real DOM: Shyt Lyf embeds the To-do Today/Upcoming/Completed switcher inst
   const view=d.getElementById('todoView'),tabs=d.getElementById('todoTabs');
   assert.equal(view.classList.contains('lyf-embedded-todo'),true);
   assert.equal(view.querySelector('.todo-tools').classList.contains('lyf-tools-hidden'),true);
-  assert.equal(tabs.previousElementSibling.id,'todoProgress');
+  assert.equal(tabs.nextElementSibling.id,'todoScroll');
   assert.deepEqual([...tabs.querySelectorAll('[data-tab]')].map(x=>x.dataset.tab),['completed','upcoming','today']);
   tabs.querySelector('[data-tab="upcoming"]').click();
   assert.equal(d.getElementById('todoViewTitle').textContent,'Upcoming');
