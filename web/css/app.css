@@ -1878,3 +1878,9 @@ body[data-theme="light"] #recordsView .rc-mark-history .rc-mark-row{border-color
 .music-switch span:before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}
 .music-switch input:checked+span{background:#9878dc}
 .music-switch input:checked+span:before{transform:translateX(18px)}
+
+.music-playlist-detail-head{flex-wrap:wrap}
+.music-playlist-detail-head>button{background:#b99bf0;color:#211a30}
+.music-playlist-detail-head>button:last-child{background:#ffffff10;color:#e8c1c1}
+#musicRepeat{width:34px;height:34px;border-radius:50%;background:#ffffff08;color:var(--muted);font-size:18px}
+#musicRepeat.active{background:#b99bf0;color:#211a30}
