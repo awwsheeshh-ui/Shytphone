@@ -17,6 +17,7 @@
   const pages = document.getElementById('pages');
   const viewport = document.getElementById('viewport');
   const galleryView = document.getElementById('galleryView');
+  const musicView = document.getElementById('musicView');
   const appStoreView = document.getElementById('appStoreView');
   const aboutView = document.getElementById('aboutView');
   const notesView = document.getElementById('notesView');
