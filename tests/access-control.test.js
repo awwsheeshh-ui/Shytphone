@@ -60,8 +60,8 @@ test('Omnitrix mobile lock keeps the dial fully visible and avoids continuous gl
   assert.ok(html.includes('viewBox="-524 -740 1048 1480"'), 'SVG viewBox includes the full strap');
   assert.ok(html.includes('aspect-ratio:1048 / 1480'), 'stage matches the complete SVG aspect ratio');
   assert.ok(html.includes('if (!bolts.length && !sparks.length)'), 'idle canvas skips particle rendering');
-  assert.ok(html.includes("--font-hud:'Chakra Petch'"), 'digit font is stable and non-glitch');
-  assert.ok(!html.includes('family=Rubik+Glitch'), 'glitch font is not loaded');
+  assert.ok(html.includes("--font-hud:'Rubik Glitch'"), 'original digit font is restored');
+  assert.ok(html.includes('if (!bolts.length && !sparks.length)'), 'idle canvas skips particle rendering');
 });
 
 test('Omnitrix inline JavaScript parses before runtime', () => {
@@ -92,7 +92,7 @@ test('access member profiles retain Telegram first and last names', () => {
   const endpoint = read('tgcloud/endpoints/access.js');
   const ui = read('web/js/access.js');
   for (const field of ["firstName: text('first_name')","lastName: text('last_name')","username: text('username')"]) assert.ok(schema.includes(field), field);
-  assert.ok(endpoint.includes('firstName: String(profile.first_name ||').includes ? true : endpoint.includes('firstName: String(profile.first_name ||'));
+  assert.ok(endpoint.includes("firstName: String(profile.first_name || '').slice(0, 64)"));
   assert.ok(endpoint.includes('...profileFields(visit)'));
   assert.ok(ui.includes('member.firstName') && ui.includes('member.lastName'));
 });
