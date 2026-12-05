@@ -133,10 +133,10 @@ export default async function(input, ctx) {
       const stageMessages = {
         'secure-random': 'PIN setup failed: secure random generation is unavailable.',
         hash: 'PIN setup failed: secure hashing is unavailable.',
-        'database-write': 'PIN was generated securely, but the database could not save it.',
+        'database-write': 'PIN generated securely, but the database could not save it.',
       };
       const code = 'PIN_SAVE_' + stage.toUpperCase().replace(/-/g, '_');
-      throw new EndpointError(stageMessages[stage] || 'The code could not be saved. Please try again.', { code });
+      throw new EndpointError((stageMessages[stage] || 'The code could not be saved. Please try again.') + ' [' + code + ']');
     }
   }
   if (action === 'members') {
