@@ -57,7 +57,7 @@ test('owner manager can revoke and re-approve members without changing the lock 
 
 test('Omnitrix inline JavaScript parses before runtime', () => {
   const html = read('web/omnitrix-lockscreen.html');
-  const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
   assert.ok(scripts.length, 'lock screen has an inline script');
   for (const match of scripts) new Script(match[1]);
 });
