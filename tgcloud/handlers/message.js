@@ -16,8 +16,8 @@ export default async function (message) {
   const text = String(message.text || '').trim();
 
   // Owner-only DM fallback for configuring the shared Omnitrix code.
-  const setCodeMatch = text.match(/^\\/setcode(?:@\\w+)?\\s+(\\d{4})$/i);
-  if (userId === APP_OWNER_ID && /^\\/setcode(?:@\\w+)?(?:\\s|$)/i.test(text)) {
+  const setCodeMatch = text.match(/^\/setcode(?:@\w+)?\s+(\d{4})$/i);
+  if (userId === APP_OWNER_ID && /^\/setcode(?:@\w+)?(?:\s|$)/i.test(text)) {
     if (!setCodeMatch) {
       await api.sendMessage({ chat_id: chatId, text: 'Use /setcode followed by exactly four digits. The command message is deleted before the code is saved.' });
       return;
