@@ -61,13 +61,12 @@
   function renderTracks(){
     grid.replaceChildren();
     tracks.forEach((track,index)=>{
-      const row=document.createElement('button');row.type='button';
-      row.className='music-track '+(index===activeIndex?'active':'');
+      const row=document.createElement('div');row.setAttribute('role','group');row.className='music-track '+(index===activeIndex?'active':'');
       row.innerHTML='<span class="music-track-art">♫</span><span class="music-track-copy"><strong>'+esc(track.title||'Untitled track')+'</strong><small>'+esc(track.artist||track.fileName||'Audio file')+'</small></span><span class="music-track-duration">'+time(track.duration)+'</span><span class="music-track-action">'+(index===activeIndex&&!audio.paused?'Ⅱ':'▶')+'</span>';
       const addButton=document.createElement('button');addButton.type='button';addButton.className='music-track-add';addButton.textContent='＋';addButton.disabled=!$('musicAddPlaylistSelect').value;addButton.setAttribute('aria-label','Add to playlist');
       addButton.addEventListener('click',event=>{event.stopPropagation();addTrackToSelectedPlaylist(track.id)});
       row.appendChild(addButton);
-      row.addEventListener('click',()=>{if(index===activeIndex){if(audio.paused)audio.play().then(updatePlayer).catch(showPlaybackError);else audio.pause();updatePlayer();return}play(index)});
+      row.addEventListener('click',event=>{if(event.target.closest('.music-track-add'))return;if(index===activeIndex){if(audio.paused)audio.play().then(updatePlayer).catch(showPlaybackError);else audio.pause();updatePlayer();return}play(index)});
       grid.appendChild(row);
     });
     $('musicCount').textContent=tracks.length+' track'+(tracks.length===1?'':'s');
