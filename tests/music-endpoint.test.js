@@ -39,7 +39,7 @@ test('Music list returns only metadata for the verified owner',async()=>{
 test('Music get scopes track lookup to owner and returns playable audio data',async()=>{
   const row={id:5,userId:22,channelId:-1006010068271,fileId:'audio-file',title:'Track',artist:'Artist',mimeType:'audio/mpeg',duration:120};
   const {endpoint}=make({row});
-  const denied=await endpoint({action:'get',id:5},ctx(33));assert.equal(denied.item,undefined);
+  await assert.rejects(endpoint({action:'get',id:5},ctx(33)),/Track not found/);
   const allowed=await endpoint({action:'get',id:5},ctx(22));
   assert.equal(allowed.item.dataUrl,'data:audio/mpeg; base64,AQIDBAUG'.replace('; base64',';base64'));
 });
