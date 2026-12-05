@@ -45,6 +45,7 @@
     if(!mediaControlsEnabled()){try{session.playbackState='none';session.metadata=null}catch(_){}return}
     const track=tracks[activeIndex];
     try{if(track&&window.MediaMetadata)session.metadata=new window.MediaMetadata({title:track.title||'Untitled track',artist:track.artist||'Shytphone Music',album:'Shytphone',artwork:[]});else session.metadata=null;session.playbackState=track?(audio.paused?'paused':'playing'):'none'}catch(error){diagnostic('MEDIA_SESSION_METADATA_FAILED','media_session',error.message||String(error))}
+    window.dispatchEvent(new CustomEvent('shytphone:media',{detail:{title:track?.title||'',artist:track?.artist||'Shytphone Music',playing:!!track&&!audio.paused,currentTime:Number(audio.currentTime)||0,duration:Number(audio.duration)||Number(track?.duration)||0}}));
   }
   function updatePlayer(){
     const track=tracks[activeIndex];
@@ -277,10 +278,17 @@
     catch(_){status('Could not copy automatically. Select the diagnostic text instead.','warning')}
   });
   audio.addEventListener('timeupdate',updatePlayer);audio.addEventListener('loadedmetadata',updatePlayer);
-  audio.addEventListener('play',()=>{updatePlayer();renderTracks()});
+  audio.addEventListener('play',()=>{updatePlayer();renderTracks();const track=tracks[activeIndex];if(track)window.ShytphoneNotifications?.notify({app:'Music',title:'Now playing',body:(track.title||'Untitled track')+(track.artist?' · '+track.artist:'')})});
   audio.addEventListener('pause',()=>{updatePlayer();renderTracks()});
   audio.addEventListener('ended',playNext);
   audio.addEventListener('error',()=>showPlaybackError(new Error('Browser audio error '+(audio.error?.code||'unknown'))));
-  window.ShytphoneMusic={open(){if(!tracks.length)load();else renderTracks();loadPlaylists()},close(){audio.pause()}};
+  window.ShytphoneMusic={
+    open(){if(!tracks.length)load();else renderTracks();loadPlaylists()},
+    close(){audio.pause()},
+    getMediaState(){const track=tracks[activeIndex];return{title:track?.title||'',artist:track?.artist||'Shytphone Music',playing:!!track&&!audio.paused,currentTime:Number(audio.currentTime)||0,duration:Number(audio.duration)||Number(track?.duration)||0}},
+    togglePlayback(){if(activeIndex<0){if(tracks.length)play(0);return}if(audio.paused)audio.play().then(updatePlayer).catch(showPlaybackError);else audio.pause();updatePlayer()},
+    next:playNext,previous:playPrevious,
+    seek(seconds){if(Number.isFinite(Number(seconds))&&audio.duration)audio.currentTime=Math.max(0,Math.min(audio.duration,Number(seconds)));updatePlayer()}
+  };
   renderTracks();
 })();
