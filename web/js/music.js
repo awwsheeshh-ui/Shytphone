@@ -6,7 +6,7 @@
 
   const audio=$('musicAudio'),grid=$('musicTracks');
   if(!audio||!grid)return;
-  let tracks=[],offset=null,busy=false,loadingTrack=false,activeIndex=-1,activeBlobUrl='';
+  let tracks=[],offset=null,busy=false,loadingTrack=false,activeIndex=-1,activeBlobUrl='',playlists=[],playlistRevision=0,activePlaylistId='',playlistBusy=false;
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const time=value=>{const n=Math.max(0,Math.floor(Number(value)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
   function status(message,kind='info'){const el=$('musicStatus');if(el){el.textContent=message;el.dataset.kind=kind}}
@@ -39,6 +39,13 @@
       catch(error){clearTimeout(timer);reject(error)}
     });
   }
+  function mediaControlsEnabled(){return $('musicMediaControls')?.checked!==false}
+  function updateMediaSession(){
+    const session=navigator.mediaSession;if(!session)return;
+    if(!mediaControlsEnabled()){try{session.playbackState='none';session.metadata=null}catch(_){}return}
+    const track=tracks[activeIndex];
+    try{if(track&&window.MediaMetadata)session.metadata=new window.MediaMetadata({title:track.title||'Untitled track',artist:track.artist||'Shytphone Music',album:'Shytphone',artwork:[]});else session.metadata=null;session.playbackState=track?(audio.paused?'paused':'playing'):'none'}catch(error){diagnostic('MEDIA_SESSION_METADATA_FAILED','media_session',error.message||String(error))}
+  }
   function updatePlayer(){
     const track=tracks[activeIndex];
     $('musicNowTitle').textContent=track?.title||'Choose a song';
@@ -49,6 +56,7 @@
     $('musicDuration').textContent=time(audio.duration||track?.duration);
     $('musicCurrentTime').textContent=time(audio.currentTime);
     $('musicSeek').value=audio.duration?Math.round(audio.currentTime/audio.duration*1000):0;
+    updateMediaSession();
   }
   function renderTracks(){
     grid.replaceChildren();
