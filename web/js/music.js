@@ -6,7 +6,7 @@
 
   const audio=$('musicAudio'),grid=$('musicTracks');
   if(!audio||!grid)return;
-  let tracks=[],offset=null,busy=false,loadingTrack=false,activeIndex=-1,activeBlobUrl='',playlists=[],playlistRevision=0,activePlaylistId='',playlistBusy=false;
+  let tracks=[],offset=null,busy=false,loadingTrack=false,activeIndex=-1,activeBlobUrl='',playlists=[],playlistRevision=0,activePlaylistId='',playlistBusy=false,playlistQueue=[],playlistCursor=-1,repeatPlaylist=false;
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const time=value=>{const n=Math.max(0,Math.floor(Number(value)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
   function status(message,kind='info'){const el=$('musicStatus');if(el){el.textContent=message;el.dataset.kind=kind}}
@@ -169,8 +169,9 @@
     if(!window.confirm('Delete playlist '+p.name+'? Songs remain in your library.'))return;
     const next=playlists.filter(x=>x.id!==p.id);activePlaylistId=next[0]?.id||'';await savePlaylistList(next);
   }
-  async function play(index){
+  async function play(index,keepPlaylistQueue=false){
     if(index<0||index>=tracks.length||loadingTrack)return;
+    if(!keepPlaylistQueue){playlistQueue=[];playlistCursor=-1;}
     const track=tracks[index];activeIndex=index;updatePlayer();renderTracks();
     if(track.blobUrl){audio.src=track.blobUrl;try{await audio.play();status('Now playing · '+track.title,'info');updatePlayer()}catch(error){showPlaybackError(error)}return}
     loadingTrack=true;status('Downloading '+(track.title||'track')+'…');
@@ -184,6 +185,26 @@
       diagnostic(error.code||'MUSIC_PLAY_REQUEST_FAILED',error.stage||'download_or_playback',error.message||String(error),{trackId:track.id,title:track.title,mimeType:track.mimeType,fileSize:track.fileSize});
       status('Could not load "'+(track.title||'this track')+'". Open Music diagnostics below.','error');
     }finally{loadingTrack=false}
+  }
+  function playPlaylist(shuffle=false){
+    const playlist=playlists.find(p=>p.id===activePlaylistId);if(!playlist)return;
+    playlistQueue=playlist.trackIds.map(id=>tracks.findIndex(t=>Number(t.id)===Number(id))).filter(i=>i>=0);
+    if(!playlistQueue.length){status('This playlist has no loaded songs yet.','warning');return}
+    if(shuffle){for(let i=playlistQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[playlistQueue[i],playlistQueue[j]]=[playlistQueue[j],playlistQueue[i]]}}
+    playlistCursor=0;play(playlistQueue[0],true);
+  }
+  function playNext(){
+    if(playlistQueue.length){
+      if(playlistCursor+1<playlistQueue.length)playlistCursor++;
+      else if(repeatPlaylist)playlistCursor=0;
+      else{playlistQueue=[];playlistCursor=-1;updatePlayer();return}
+      play(playlistQueue[playlistCursor],true);return;
+    }
+    if(tracks.length)play(activeIndex<0?0:(activeIndex+1)%tracks.length);
+  }
+  function playPrevious(){
+    if(playlistQueue.length&&playlistCursor>0){playlistCursor--;play(playlistQueue[playlistCursor],true);return}
+    if(activeIndex>=0){audio.currentTime=0;updatePlayer()}
   }
   function showPlaybackError(error){
     const mediaError=audio.error;
@@ -225,12 +246,15 @@
   $('musicPlaylistCancel').addEventListener('click',()=>{$('musicPlaylistCreateForm').classList.add('hidden');$('musicPlaylistName').value=''});
   $('musicPlaylistName').addEventListener('keydown',event=>{if(event.key==='Enter')createPlaylist()});
   $('musicPlaylistDelete').addEventListener('click',deletePlaylist);
+  $('musicPlaylistPlay').addEventListener('click',()=>playPlaylist(false));
+  $('musicPlaylistShuffle').addEventListener('click',()=>playPlaylist(true));
+  $('musicRepeat').addEventListener('click',()=>{repeatPlaylist=!repeatPlaylist;$('musicRepeat').classList.toggle('active',repeatPlaylist);$('musicRepeat').title='Repeat playlist '+(repeatPlaylist?'on':'off');status('Playlist repeat '+(repeatPlaylist?'on':'off')+'.','info')});
   $('musicAddPlaylistSelect').addEventListener('change',renderTracks);
   const mediaToggle=$('musicMediaControls');
   try{mediaToggle.checked=localStorage.getItem('shytphone.music.mediaControls.v1')!=='off'}catch(_){}
   mediaToggle.addEventListener('change',()=>{try{localStorage.setItem('shytphone.music.mediaControls.v1',mediaToggle.checked?'on':'off')}catch(_){}updateMediaSession();status(mediaToggle.checked?'Media controls enabled where supported.':'Media controls turned off.','info')});
   if(navigator.mediaSession){
-    const actions={play:()=>{if(activeIndex>=0)audio.play().then(updatePlayer).catch(showPlaybackError);else if(tracks.length)play(0)},pause:()=>{audio.pause();updatePlayer()},previoustrack:()=>play(Math.max(0,activeIndex-1)),nexttrack:()=>{if(tracks.length)play(activeIndex<0?0:(activeIndex+1)%tracks.length)}};
+    const actions={play:()=>{if(activeIndex>=0)audio.play().then(updatePlayer).catch(showPlaybackError);else if(tracks.length)play(0)},pause:()=>{audio.pause();updatePlayer()},previoustrack:playPrevious,nexttrack:playNext};
     for(const name of Object.keys(actions)){try{navigator.mediaSession.setActionHandler(name,actions[name])}catch(_){}}
   }
   $('musicSync').addEventListener('click',()=>{
@@ -239,8 +263,8 @@
   });
   $('musicMore').addEventListener('click',()=>{if(offset!==null)load(true)});
   $('musicPlay').addEventListener('click',()=>{if(activeIndex<0){if(tracks.length)play(0);return}if(audio.paused)audio.play().then(updatePlayer).catch(showPlaybackError);else audio.pause();updatePlayer()});
-  $('musicPrevious').addEventListener('click',()=>play(Math.max(0,activeIndex-1)));
-  $('musicNext').addEventListener('click',()=>{if(tracks.length)play(activeIndex<0?0:(activeIndex+1)%tracks.length)});
+  $('musicPrevious').addEventListener('click',playPrevious);
+  $('musicNext').addEventListener('click',playNext);
   $('musicSeek').addEventListener('input',e=>{if(audio.duration)audio.currentTime=audio.duration*Number(e.target.value)/1000;updatePlayer()});
   $('musicDiagnosticCopy')?.addEventListener('click',async()=>{
     const text=$('musicDiagnosticText')?.textContent||'No diagnostics available.';
@@ -250,7 +274,7 @@
   audio.addEventListener('timeupdate',updatePlayer);audio.addEventListener('loadedmetadata',updatePlayer);
   audio.addEventListener('play',()=>{updatePlayer();renderTracks()});
   audio.addEventListener('pause',()=>{updatePlayer();renderTracks()});
-  audio.addEventListener('ended',()=>{if(activeIndex+1<tracks.length)play(activeIndex+1);else updatePlayer()});
+  audio.addEventListener('ended',playNext);
   audio.addEventListener('error',()=>showPlaybackError(new Error('Browser audio error '+(audio.error?.code||'unknown'))));
   window.ShytphoneMusic={open(){if(!tracks.length)load();else renderTracks();loadPlaylists()},close(){audio.pause()}};
   renderTracks();
