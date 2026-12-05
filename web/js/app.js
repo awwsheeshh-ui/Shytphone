@@ -36,7 +36,7 @@
   const listSheet = document.getElementById('listSheet');
   const lyfTodoNodes=[todoView,taskEditor,listSheet].filter(Boolean).map(node=>{const anchor=document.createComment('lyf-embedded-todo-anchor');node.parentNode?.insertBefore(anchor,node);return {node,anchor}});
   let lyfTodoMounted=false;
-  function unmountLyfTodo(){if(!lyfTodoMounted)return;for(const {node,anchor} of lyfTodoNodes){anchor.parentNode?.insertBefore(node,anchor.nextSibling);node.classList.add('hidden')}if(todoTabs&&todoView)todoView.appendChild(todoTabs);todoView?.classList.remove('lyf-todo-tabs-inline');todoView?.querySelector('.todo-tools')?.classList.remove('lyf-tools-hidden');lyfTodoMounted=false;shytLyfView?.classList.remove('lyf-todo-embedded')}
+  function unmountLyfTodo(){if(!lyfTodoMounted)return;for(const {node,anchor} of lyfTodoNodes){anchor.parentNode?.insertBefore(node,anchor.nextSibling);node.classList.add('hidden');node.classList.remove('lyf-embedded-todo','lyf-todo-tabs-inline')}if(todoTabs&&todoView)todoView.appendChild(todoTabs);todoView?.classList.remove('lyf-todo-tabs-inline');todoView?.querySelector('.todo-tools')?.classList.remove('lyf-tools-hidden');lyfTodoMounted=false;shytLyfView?.classList.remove('lyf-todo-embedded')}
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function escapeHtml(s) {
