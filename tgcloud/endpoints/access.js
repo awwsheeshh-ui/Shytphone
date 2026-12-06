@@ -83,7 +83,7 @@ export default async function(input, ctx) {
     // Either owner approval or a remembered successful PIN is a complete
     // access grant. The UI should not show the lock for either state, but
     // keep this server-side guard so stale clients cannot reject a granted account.
-    if (member?.enabled || member?.unlocked) return { ok: true, unlocked: !!member?.unlocked, allowed: !!member?.enabled };
+    if (member?.unlocked) return { ok: true, unlocked: true };
     if (Number(member?.lockedUntil || 0) > now()) return { ok: false, retryAfter: Number(member?.lockedUntil) - now() };
     const pin = String(input?.pin ?? '');
     if (!isValidPin(pin)) throw new EndpointError('Enter the four-digit Omnitrix code.');
