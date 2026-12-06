@@ -225,7 +225,7 @@ export default async function(input, ctx) {
   if (action === 'revokeMember') {
     const targetId = Number(input?.userId);
     if (!Number.isSafeInteger(targetId) || targetId <= 0 || targetId === APP_OWNER_ID) throw new EndpointError('Invalid member ID.');
-    await db.update(appAccessMembers).set({ enabled: false, unlocked: false, failedAttempts: 0, lockedUntil: 0, updatedAt: now() }).where(eq(appAccessMembers.userId, targetId)).run();
+    await db.update(appAccessMembers).set({ enabled: false, unlocked: false, ownerWorkspace: false, ownerWorkspaceAt: 0, failedAttempts: 0, lockedUntil: 0, updatedAt: now() }).where(eq(appAccessMembers.userId, targetId)).run();
     return { ok: true };
   }
   throw new EndpointError('Unknown access action.');
