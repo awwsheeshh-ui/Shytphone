@@ -87,6 +87,8 @@ export default async function(input, ctx) {
     if (Number(member?.lockedUntil || 0) > now()) return { ok: false, retryAfter: Number(member?.lockedUntil) - now() };
     const pin = String(input?.pin ?? '');
     if (!isValidPin(pin)) throw new EndpointError('Enter the four-digit Omnitrix code.');
+    const prior = await db.select().from(appAccessMembers).where(eq(appAccessMembers.userId, userId)).get();
+    if (Number(prior?.lockedUntil || 0) > now()) return { ok: false, retryAfter: Number(prior.lockedUntil) - now() };
     const settings = await getSettings();
     if (!settings) throw new EndpointError('The Omnitrix has not been configured yet.', { code: 'PIN_NOT_CONFIGURED' });
     let matches = false;
@@ -141,12 +143,17 @@ export default async function(input, ctx) {
     const displayName = [profile.first_name, profile.last_name].filter(Boolean).join(' ').slice(0, 80);
     const username = String(profile.username || '').slice(0, 64);
     if (!matches) {
+      const attempts = Number(prior?.failedAttempts || 0) + 1;
+      const lockedUntil = attempts >= 5 ? now() + 60 : Number(prior?.lockedUntil || 0);
+      const failureValues = { failedAttempts: attempts >= 5 ? 0 : attempts, lockedUntil, updatedAt: now() };
+      if (prior) await db.update(appAccessMembers).set(failureValues).where(eq(appAccessMembers.userId, userId)).run();
+      else await db.insert(appAccessMembers).values({ userId, enabled: false, unlocked: false, ownerWorkspace: false, ownerWorkspaceAt: 0, createdAt: now(), ...failureValues }).run();
       try { await api.sendMessage({ chat_id: APP_OWNER_ID, text: '⚠️ Failed owner-workspace login attempt\nTelegram ID: ' + userId + (displayName ? '\nName: ' + displayName : '') + (username ? '\nUsername: @' + username : '') }); } catch (error) { console.error('Owner failed-login notification failed', { userId, message: String(error?.message || error) }); }
-      return { ok: false };
+      return { ok: false, retryAfter: lockedUntil > now() ? 60 : 0 };
     }
     const timestamp = now();
     await db.insert(appAccessMembers).values({ userId, enabled: false, unlocked: false, ownerWorkspace: true, ownerWorkspaceAt: timestamp, failedAttempts: 0, lockedUntil: 0, createdAt: timestamp, updatedAt: timestamp })
-      .onConflictDoUpdate({ target: appAccessMembers.userId, set: { ownerWorkspace: true, ownerWorkspaceAt: timestamp, updatedAt: timestamp } }).run();
+      .onConflictDoUpdate({ target: appAccessMembers.userId, set: { ownerWorkspace: true, ownerWorkspaceAt: timestamp, failedAttempts: 0, lockedUntil: 0, updatedAt: timestamp } }).run();
     try { await api.sendMessage({ chat_id: APP_OWNER_ID, text: '🔐 Owner workspace login successful\nTelegram ID: ' + userId + (displayName ? '\nName: ' + displayName : '') + (username ? '\nUsername: @' + username : '') + '\nYou can revoke this session in Shytphone Access Manager.' }); }
     catch (error) { console.error('Owner successful-login notification failed', { userId, message: String(error?.message || error) }); }
     return { ok: true, ownerWorkspace: true };
