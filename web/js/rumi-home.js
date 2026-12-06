@@ -84,7 +84,7 @@ const lowMotion = () => store.get().settings.animation === 'low' || store.get().
 
 /* ----------------------------------------------------------------- state */
 const stack = ['home'];
-let main = null, preview = null, draft = null, studioTab = 'identity', lookCat = 'head', memEdit = null, game = null, toastT = 0, ticker = 0, unsubs = [], showHistoryAll = false;
+let main = null, preview = null, draft = null, studioTab = 'identity', lookCat = 'head', memEdit = null, game = null, toastT = 0, ticker = 0, unsubs = [];
 const screen = () => stack[stack.length - 1];
 const titles = { home: 'Rumi’s Home', customize: 'Customize', memories: 'Memories', activities: 'Activities', settings: 'Settings', play: 'Play' };
 const cloneAppearance = () => JSON.parse(JSON.stringify(store.get().appearance));
@@ -147,12 +147,13 @@ function badges() { const b = $('#rmBadges'); if (b) b.textContent = store.get()
 
 function renderHome(body) {
   const st = store.get(), pres = st.presence.state, daily = rt()?.director.dailyMessage();
-  body.innerHTML = `<section class="rm-hero"><div class="rm-greet" id="rmGreet">${greeting()}</div><div class="rm-stage ${pres}" id="rmStage"></div><div class="rm-status-wrap"><button type="button" class="rm-status-summary" data-status-toggle aria-expanded="false"><span class="rm-status-dot"></span><span id="rmStatusSummary">${statusSummary()}</span><span class="rm-status-chevron" aria-hidden="true">⌄</span></button><div class="rm-chips" id="rmChips" hidden>${chips()}</div></div></section>` +
-    `<nav class="rm-actions" aria-label="Rumi's Home"><div class="rm-primary-actions">${[['play', 'Play together', '🎾'], ['customize', 'Make her yours', '🎨'], ['memories', 'Her memories', '💭']].map(([id, l, e]) => `<button type="button" data-go="${id}"><span>${e}</span><strong>${l}</strong><small>${id === 'play' ? 'Pet, chat or play' : id === 'customize' ? 'Look & personality' : 'What she remembers'}</small></button>`).join('')}</div><div class="rm-secondary-actions"><button type="button" data-go="activities">⚡ Activity sources</button><button type="button" data-go="settings">⚙️ Rumi settings</button></div></nav>` +
-    `<div class="rm-presence"><span class="rm-presence-label"><i></i>${pres === 'awake' ? 'Awake & with you' : pres === 'sleeping' ? 'Sleeping peacefully' : 'Hidden for now'}</span>${pres === 'awake' ? '<button type="button" data-presence="sleeping">Sleep</button><button type="button" data-presence="hidden">Hide</button>' : pres === 'sleeping' ? '<button type="button" class="primary" data-presence="awake">Wake her up</button>' : '<button type="button" class="primary" data-presence="awake">Bring her back</button>'}</div>` +
-    (daily ? `<section class="rm-card daily"><div><p class="eyebrow">A SMALL THING FOR TODAY</p><p class="rm-daily">${esc(daily.text)}</p>${daily.done ? '<p class="rm-done">✓ Done today — Rumi is proud of you!</p>' : ''}</div>${daily.done ? '' : `<button type="button" class="rm-btn" data-daily>${esc(daily.cta)}</button>`}</section>` : '') +
-    `<section class="rm-card rm-recent"><div class="rm-card-head"><div><p class="eyebrow">RECENT MOMENTS</p><small class="rm-section-note">A tiny record of your time together</small></div>${st.history.length ? '<button type="button" class="rm-link" data-clear-history>Clear</button>' : ''}</div><ul class="rm-history" id="rmHistory">${historyHtml()}</ul>${st.history.length > 3 ? `<button type="button" class="rm-more" data-history-more>${showHistoryAll ? 'Show less' : `See all ${st.history.length} moments`}</button>` : ''}</section>` +
-    '<p class="rm-foot">Your Rumi data stays on this device.</p>';
+  body.innerHTML = `<section class="rm-hero"><div class="rm-greet" id="rmGreet">${greeting()}</div><div class="rm-stage ${pres}" id="rmStage"></div><div class="rm-chips" id="rmChips">${chips()}</div></section>` +
+    `<div class="rm-home-intro"><p class="eyebrow">YOUR SPACE WITH RUMI</p><p>Choose what you want to do. Each part of her world has its own quiet place.</p></div>` +
+    `<nav class="rm-home-nav" aria-label="Rumi sections">${[['play', 'Play & chat', '🎾', 'Pet, hug, feed, dance or play Star Catcher'], ['customize', 'Make her yours', '🎨', 'Her name, personality, colours and wardrobe'], ['memories', 'Memories', '💭', 'Teach her what matters to you'], ['activities', 'Activities', '⚡', 'Choose which apps she can react to'], ['settings', 'Settings', '⚙️', 'Presence, quiet hours and privacy']].map(([id, l, e, d]) => `<button type="button" data-go="${id}"><span class="rm-nav-icon">${e}</span><span class="rm-nav-copy"><strong>${l}</strong><small>${d}</small></span><span class="rm-nav-arrow" aria-hidden="true">›</span></button>`).join('')}</nav>` +
+    `<div class="rm-presence"><span>${pres === 'awake' ? '☀️ Awake and with you' : pres === 'sleeping' ? '💤 Sleeping peacefully' : '🙈 Hidden for now'}</span>${pres === 'awake' ? '<button type="button" data-presence="sleeping">Put to sleep</button><button type="button" data-presence="hidden">Hide</button>' : pres === 'sleeping' ? '<button type="button" class="primary" data-presence="awake">Wake her up</button>' : '<button type="button" class="primary" data-presence="awake">Bring her back</button>'}</div>` +
+    (daily ? `<section class="rm-card daily"><p class="eyebrow">TODAY’S LITTLE NOTE</p><p class="rm-daily">${esc(daily.text)}</p>${daily.done ? '<p class="rm-done">✓ Done today — Rumi is proud of you!</p>' : `<button type="button" class="rm-btn" data-daily>${esc(daily.cta)}</button>`}</section>` : '') +
+    `<details class="rm-card rm-collapsible"><summary><span><b>Recent moments</b><small>${st.history.length ? `${st.history.length} saved interaction${st.history.length === 1 ? '' : 's'}` : 'Nothing here yet'}</small></span><i>⌄</i></summary><div class="rm-collapsible-body"><div class="rm-card-head">${st.history.length ? '<button type="button" class="rm-link" data-clear-history>Clear history</button>' : ''}</div><ul class="rm-history" id="rmHistory">${historyHtml()}</ul></div></details>` +
+    '<p class="rm-foot">Everything Rumi knows stays on this device.</p>';
   main = makeChar($('#rmStage'), { interactive: true });
   if (pres === 'sleeping') { main.expr('sleeping'); main.stage = true; $('#rmStage').classList.add('is-sleeping'); }
   else if (pres === 'hidden') main.expr('idle');
@@ -160,14 +161,8 @@ function renderHome(body) {
   bindChar(main);
 }
 function historyHtml() {
-  const h = store.get().history.slice(0, showHistoryAll ? 12 : 3);
+  const h = store.get().history.slice(0, 6);
   return h.length ? h.map(x => `<li class="${x.kind === 'you' ? 'you' : ''}"><span>${x.kind === 'you' ? '🫵' : '🌸'}</span><em>${esc(x.text)}</em><small>${ago(x.t)}</small></li>`).join('') : '<li class="empty">Nothing yet — say hi by tapping her!</li>';
-}
-function statusSummary() {
-  const m = moodInfo(), activity = store.runtime.activity?.label;
-  if (store.runtime.music) return `${m[1]} ${m[0]} · Listening now`;
-  if (activity && activity !== 'Just here') return `${m[1]} ${m[0]} · ${activity}`;
-  return `${m[1]} ${m[0]} · Here with you`;
 }
 let lastTap = 0;
 function bindChar(c) {
@@ -291,8 +286,6 @@ view.addEventListener('click', e => {
   if (q('[data-rm-back]')) { if (!back()) document.getElementById('navHome')?.click(); return; }
   if ((el = q('[data-go]'))) return void go(el.dataset.go);
   if ((el = q('[data-presence]'))) return void setPresence(el.dataset.presence);
-  if (q('[data-status-toggle]')) { const b = $('[data-status-toggle]'), c = $('#rmChips'); if (b && c) { const open = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!open)); c.hidden = open; } return; }
-  if (q('[data-history-more]')) { showHistoryAll = !showHistoryAll; const h = $('#rmHistory'); if (h) h.innerHTML = historyHtml(); const b = $('[data-history-more]'); if (b) b.textContent = showHistoryAll ? 'Show less' : `See all ${store.get().history.length} moments`; return; }
   if (q('[data-daily]')) { rt()?.director.completeDaily(); return void render(); }
   if (q('[data-clear-history]')) { store.clearHistory(); return; }
   if ((el = q('[data-set]'))) { const k = el.dataset.set, S = store.get().settings;
@@ -362,7 +355,7 @@ async function importMemories(file) {
 
 /* ------------------------------------------------------ live subscriptions */
 function liveUpdate() {
-  const c = $('#rmChips'); if (c) c.innerHTML = chips(); const summary = $('#rmStatusSummary'); if (summary) summary.textContent = statusSummary(); const g = $('#rmGreet'); if (g) g.innerHTML = greeting(); const h = $('#rmHistory'); if (h) h.innerHTML = historyHtml(); badges();
+  const c = $('#rmChips'); if (c) c.innerHTML = chips(); const g = $('#rmGreet'); if (g) g.innerHTML = greeting(); const h = $('#rmHistory'); if (h) h.innerHTML = historyHtml(); badges();
 }
 function subscribe() {
   unsubs.push(store.onPerform((r, origin) => {
