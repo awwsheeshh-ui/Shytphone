@@ -190,6 +190,54 @@
     <button type="button" class="sync-conflict hidden" id="claudeJournalSyncBackup">Download Journal conflict backup</button>
   </section>
 
+  <section class="app-view hidden" id="sheeshLyfView" aria-label="Sheesh's Lyf"></section>
+
+  <section class="note-editor hidden" id="noteEditor">
+    <div class="editor-top">
+      <button class="icon-btn" id="editorBack" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="editor-actions">
+        <button class="icon-btn" id="editorPin" aria-label="Pin" title="Pin">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 3.5h7.6l-.9 5.2 2.7 2.6v1.3H6.4v-1.3l2.7-2.6-.9-5.2Z"/><path d="M12 12.6V21M9.5 3.5h5"/></svg>
+        </button>
+        <button class="icon-btn" id="editorArchive" aria-label="Archive" title="Archive">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v13H4zM3 4h18v3H3z"/><path d="M9 11h6M7 7v13M17 7v13"/></svg>
+        </button>
+        <button class="icon-btn" id="editorDelete" aria-label="Delete" title="Delete">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/>
+            <path d="M8 6V4h8v2"/>
+            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+            <path d="M10 11v6M14 11v6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="editor-body" id="editorBody">
+      <div class="editor-title" id="editorTitle" contenteditable="true" data-placeholder="Title"></div>
+      <div class="editor-content" id="editorContent" contenteditable="true" data-placeholder="Note"></div>
+    </div>
+    <div class="note-history-controls" aria-label="Undo and redo">
+      <button type="button" id="noteUndo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/></svg></button>
+      <button type="button" id="noteRedo" aria-label="Redo" title="Redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9a7 7 0 0 0 0 14h2"/></svg></button>
+    </div>
+    <div class="format-fab-wrap">
+      <div class="format-toolbar" id="formatToolbar">
+        <button type="button" data-cmd="bold"><b>B</b></button>
+        <button type="button" data-cmd="italic"><i>I</i></button>
+        <button type="button" data-cmd="underline"><u>U</u></button>
+        <button type="button" data-cmd="insertUnorderedList">• List</button>
+        <button type="button" data-cmd="formatBlock" data-val="h2">H2</button>
+        <button type="button" data-cmd="formatBlock" data-val="h3">H3</button>
+        <button type="button" id="fmtLink" title="Link">🔗</button>
+        <button type="button" id="fmtImage" title="Attach image">🖼</button>
+        <div class="text-color-row" id="textColorRow"></div>
+      </div>
+      <input type="file" id="noteImageInput" accept="image/*" hidden>
+      <button class="format-fab" id="formatFab">Aa</button>
+    </div>
+    <div class="theme-panel hidden" id="themePanel"></div>
+  </section>
+
   <section class="app-view hidden" id="todoView">
     <div class="todo-header">
       <button class="back-btn" data-close>←</button>
