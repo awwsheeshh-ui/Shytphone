@@ -131,6 +131,8 @@ export default async function(input, ctx) {
     if (owner) return { ok: true, isOwner: true };
     const pin = String(input?.pin ?? '');
     if (!isValidPin(pin)) throw new EndpointError('Enter the four-digit Omnitrix code.');
+    const prior = await db.select().from(appAccessMembers).where(eq(appAccessMembers.userId, userId)).get();
+    if (Number(prior?.lockedUntil || 0) > now()) return { ok: false, retryAfter: Number(prior.lockedUntil) - now() };
     const settings = await getSettings();
     if (!settings) throw new EndpointError('The Omnitrix has not been configured yet.', { code: 'PIN_NOT_CONFIGURED' });
     let matches = false;
