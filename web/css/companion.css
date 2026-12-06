@@ -341,3 +341,52 @@ body[data-theme="light"] .sc-btn-row button{background:#7865d114;color:#5a47b8;b
   .sc-actor[class*="a-"]{animation-duration:.01s!important;animation-iteration-count:1!important}
   .sc-p,.sc-toy{animation-duration:.6s}
 }
+
+/* =====================================================================
+ * Rumi — shared character extensions (floating companion + Rumi's Home)
+ * ===================================================================== */
+/* extra expressions */
+.sc-art[data-expr="excited"] :is(.l-starry,.l-m-happy,.l-sparkle){opacity:1}
+.sc-art[data-expr="excited"] .l-blush{opacity:.5}
+.sc-art[data-expr="curious"] :is(.l-wide,.l-brow-curious,.l-m-o,.l-qmark){opacity:1}
+.sc-art[data-expr="shy"] :is(.l-dot,.l-brow-worry,.l-m-wavy,.l-hatch,.l-sweat){opacity:1}
+.sc-art[data-expr="shy"] .l-blush{opacity:1}
+.sc-art[data-expr="confused"] :is(.l-dot,.l-brow-curious,.l-m-wavy,.l-qmark,.l-sweat){opacity:1}
+.sc-art[data-expr="blushing"] :is(.l-closed,.l-m-idle,.l-hatch){opacity:1}
+.sc-art[data-expr="blushing"] .l-blush{opacity:1}
+.sc-art[data-expr="laughing"] :is(.l-squint,.l-m-yawn,.l-joy){opacity:1}
+.sc-art[data-expr="laughing"] .l-blush{opacity:.55}
+.sc-art[data-expr="thinking"] :is(.l-dot,.l-brow-curious,.l-m-pout,.l-think){opacity:1}
+.sc-art[data-expr="dancing"] :is(.l-arc,.l-m-happy,.l-notes){opacity:1}
+.sc-art[data-expr="dancing"] .l-blush{opacity:.35}
+.sc-art[data-expr="excited"] .sc-all{transform:scale(1.02,1.03)}
+.sc-art[data-expr="shy"] .sc-all{transform:scale(.97,.97) rotate(-2deg)}
+.sc-art[data-expr="laughing"] .sc-all{transform:scale(1.02,.98)}
+.sc-art[data-expr="blushing"] .sc-all{transform:scale(.98,1) rotate(1.5deg)}
+.sc-qm{transform-box:fill-box;transform-origin:50% 100%;animation:sc-qm 1.6s ease-in-out infinite}
+.sc-th{transform-box:fill-box;transform-origin:0 100%;animation:sc-th 2.4s ease-in-out infinite}
+.sc-art .l-joy path{animation:sc-tear 1.1s ease-in infinite;transform-box:fill-box}
+@keyframes sc-qm{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(8deg) scale(1.1)}}
+@keyframes sc-th{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+/* wardrobe */
+.sc-art.acc-no-bow .sc-bow{display:none}
+.sc-art .sc-slot{pointer-events:none}
+
+/* music: a gentle, natural head-bob (no fake beat detection) */
+.sc-actor.is-music .sc-art{animation:rm-bob var(--rm-bob,.62s) ease-in-out infinite}
+.sc-actor.is-music .sc-ear-l{animation:sc-ear-l 1.24s ease-in-out infinite}
+.sc-actor.is-music .sc-ear-r{animation:sc-ear-r 1.24s ease-in-out infinite}
+@keyframes rm-bob{0%,100%{transform:translateY(0) rotate(-2.2deg)}50%{transform:translateY(2.5px) rotate(2.2deg) scale(1.01,.985)}}
+
+/* animation intensity (shared) and battery-friendly mode */
+#shy-companion.rm-int-low .sc-float,#shy-companion.rm-int-low .sc-art,#shy-companion.rm-int-low .sc-bow,
+.rm-int-low .sc-float,.rm-int-low .sc-bow{animation-duration:6.5s}
+#shy-companion.rm-int-high .sc-float,.rm-int-high .sc-float{animation-duration:2.5s}
+#shy-companion.rm-battery *,.rm-battery .sc-art *,.rm-battery .sc-float,.rm-battery .sc-art{animation-play-state:paused!important}
+#shy-companion.rm-battery .sc-actor[class*="a-"],.rm-battery .sc-actor[class*="a-"]{animation-play-state:running!important}
+@media (prefers-reduced-motion:reduce){
+  .sc-float,.sc-art,.sc-bow,.sc-actor.is-music .sc-art,.sc-qm,.sc-th{animation:none!important}
+}
+/* One Rumi on screen at a time: the floating companion steps aside while her Home is open. */
+body.rumi-open #shy-companion{opacity:0;visibility:hidden;pointer-events:none}

@@ -833,6 +833,7 @@
   audio.addEventListener('loadedmetadata', refresh);
   audio.addEventListener('play', () => { refresh(); const t = current(); if (t) window.ShytphoneNotifications?.notify({ app: 'Music', title: 'Now playing', body: (t.title || 'Untitled track') + (t.artist ? ' · ' + t.artist : '') }); });
   audio.addEventListener('pause', refresh);
+  window.ShytphoneActivity?.watchAudio(audio, () => ({ title: current()?.title || '', player: 'musicV2' }), 'music');
   audio.addEventListener('ended', () => playNext(true));
   audio.addEventListener('error', () => { if (audio.getAttribute('src')) showPlaybackError(new Error('Browser audio error ' + (audio.error?.code || 'unknown'))); });
 

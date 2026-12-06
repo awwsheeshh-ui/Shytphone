@@ -1,0 +1,157 @@
+=====================================================================
+ RUMI'S HOME  -  SHYTPHONE UPDATE NOTES
+=====================================================================
+
+WHAT THIS UPDATE ADDS
+---------------------
+Rumi, the floating companion, now has her own app ("Rumi" icon in the
+launcher / Shyt Store) and ONE shared brain. The floating companion and
+Rumi's Home are two views of the same state, so a change in one shows up
+in the other immediately. The old companion was not left as a separate
+system: its settings, mood, brain and random behaviour all moved into the
+shared system.
+
+RUMI'S HOME (dashboard)
+  - Large animated Rumi (tap = interact, double-tap, blushes sometimes)
+  - Mood + status ("Happy 😊", "Listening to music 🎧"), greeting that may
+    use your saved name (only now and then), live chips: music, pending
+    tasks (real count), quiet hours, gentle mode, closeness hearts
+  - Buttons: Play, Customize, Memories, Activities, Settings
+  - Wake / Put to sleep / Hide for now
+  - "Today's little note" (a small daily challenge) and recent interactions
+  - Waves hello when you enter, waves goodbye when you leave
+  - Play: pet, hug, feed, dance, fetch, chat + "Star Catcher" mini game
+    (20 s, saves best score, publishes real game events)
+
+CUSTOMIZATION STUDIO (live preview, Save / Revert / Reset to default)
+  - Identity: her name, your name, nickname, how she addresses you
+  - Personality: sweet, playful, cheerful, dramatic, teasing, calm
+    + speaking style (cutesy / natural / calm & short) + emoji on/off
+  - Look: body, secondary, accent and eye colours (+ 6 palettes),
+    hats (beanie, crown, party, flower crown, halo, top hat, witch),
+    glasses (round, sunglasses, hearts, stars), neck (scarf, bow tie,
+    bell, pendant), outfits (sweater, overalls, sailor, pajamas, cape),
+    ears (headphones, earmuffs), bows (classic, none, polka, star clip,
+    heart pin), 6 backgrounds/themes
+  - Expressions preview: happy, excited, sleepy, sad, angry, curious,
+    shy, confused, blushing, laughing, thinking, dancing
+  - The original character body is untouched. Customization only changes
+    colours (CSS variables) and adds layers on top, so she stays Rumi.
+  - Modular: ShytCompanionArt.registerAccessory(...) adds new items later.
+
+MEMORY (transparent, user controlled)
+  - Add / edit / delete memories in 6 categories (about me, preferences,
+    favorites, important dates, personal notes, goals & projects)
+  - Switch each category on/off (off = she never uses it)
+  - Dates (optional, yearly option): she mentions today's / tomorrow's
+  - Clear all, Export to JSON, Import from JSON (validated, no duplicates)
+  - "Saved" indicator + blush whenever something is saved
+  - She quotes memories rarely and transparently ("You asked me to
+    remember: ...") and never pretends to remember unsaved things
+
+SMART ACTIVITY SYSTEM
+  One central bus: window.ShytphoneActivity
+     publish(source, type, detail)   subscribe('music.*', fn)
+  Real events published today:
+   - Music + Music v2: started / resumed / paused / trackChanged / ended
+       -> headphones on, natural head-bob while playing, occasional dance,
+          small music bubble; stops when paused; headphones off at end.
+          (Rhythm is a natural loop. No beat detection is claimed.)
+   - To-Do: opened, created, completed, overdue
+       -> reminder about your REAL next task (overdue > today > upcoming),
+          celebration on completion (bigger when the list is clear),
+          playful tease for overdue tasks (once a day; after several days
+          ignored: the cute 💢 face, always with encouragement)
+   - Notes saved, Gallery photo viewed, Settings changed, app opened /
+     back to home, Browser return, notification-shade Focus + Battery
+     saver, Battery Status API (when the device provides it)
+   - Rumi's own Star Catcher: game started / won / lost
+  INTERFACE READY BUT NOT SIMULATED (no such app/data exists yet):
+   - Clock alarms/timers  (the Clock app has none)
+   - Calendar upcoming events  (no Calendar app)
+   - Weather (no Weather app; rain/cold -> scarf, sun -> sunglasses)
+   - Downloads (no downloads app)
+   - Games other than Star Catcher (publish game.started/won/lost)
+  The Activities screen shows each source honestly: live / listening /
+  interface ready, and lets you switch reactions off per app.
+
+FLOATING COMPANION
+  - Same character, colours, accessories, name, personality, memory,
+    mood, presence (awake / sleeping / hidden) and activity state
+  - Reacts to music and every event above, shows reminders and bubbles
+  - New "Home" shortcut in her tap menu; Settings -> Companion has an
+    "Open Rumi's Home" button
+  - She steps aside while Rumi's Home is open (one Rumi on screen)
+  - Existing saved companion preferences migrate automatically (once)
+
+SETTINGS
+  Enable Rumi, floating mode, activity reactions, random moments, bubbles,
+  task reminders, sound effects (off by default), battery-friendly mode
+  (also automatic on low battery / battery saver), message frequency
+  (calm / normal / chatty), animation intensity (low / normal / lively),
+  quiet hours (wraps past midnight: no bubbles, reminders or dancing),
+  per-app reaction switches. Phone Focus mode also keeps her quiet.
+  prefers-reduced-motion is respected.
+
+PRIVACY
+  - Stored only on this device (localStorage), scoped per Telegram
+    account like other apps: shytphone:user:<id>:shytphone-rumi-v1
+  - NOT added to cloud preference sync, never sent to the server, never
+    published to other apps. Notification text is never read.
+  - View, edit, delete, export or clear everything from Rumi's Home.
+  - Her "recent interactions" list can include a task title she mentioned;
+    it can be cleared any time.
+
+FILES
+  New:      web/js/rumi-events.js    activity bus
+            web/js/rumi-store.js     shared state manager + persistence
+            web/js/rumi-mind.js      personality, wording, memory use
+            web/js/rumi-director.js  reaction runtime (one for everything)
+            web/js/rumi-wardrobe.js  accessories / outfits catalogue
+            web/js/rumi-home.js      Rumi's Home UI
+            web/css/rumi.css         Rumi's Home styles
+            tests/rumi.test.js       26 new tests
+            docs/rumi.md             developer documentation
+  Changed:  web/js/companion-art.js  per-instance ids, colour variables,
+                                     accessory slots, 8 new expressions
+            web/js/companion.js      now a view of the shared store
+            web/js/companion-brain.js  optional lineProvider (personality)
+            web/js/app.js            app registry/store entry, navigation,
+                                     publishes todo/notes/gallery/settings
+                                     /app events, task snapshot available
+                                     from startup
+            web/js/music.js, music-v2.js, notification-shade.js
+                                     publish events (a few lines each)
+            web/css/companion.css    new expressions, music bob, intensity
+            web/index.html           icon, view, scripts, settings button
+            tests/companion.test.js  updated for the shared store
+
+TESTING
+  npm run check   -> passes
+  npm test        -> 164 tests, all pass (138 existing + 26 new)
+  Covered: store + persistence + legacy migration, memory CRUD/export/
+  import, personality & name/memory throttling, never-fabricated tasks,
+  music headphones/dance/pause/end, task reminders/celebration/overdue,
+  quiet hours, Focus, disabled sources, sleeping, art/wardrobe, bus,
+  watchAudio state machine, real-DOM launcher integration, live floating
+  companion sync, persistence across reload.
+  Not covered by automated tests: pixel-level visuals in a real browser,
+  real audio playback, and the live Telegram Mini App environment. Please
+  smoke-test on a phone: play a song, pause it, complete a task, change a
+  colour, toggle quiet hours.
+
+DEPLOYMENT NOTES
+  - Static front-end only: no schema or server change, no migration.
+  - GitHub Actions deploys main with the existing workflow.
+
+LIMITATIONS
+  - Clock/Calendar/Weather/Downloads publish nothing because the apps or
+    data do not exist; the interface is ready (see above).
+  - Battery data needs the Battery Status API (not present on every
+    device; shown as "Not supported" when missing).
+  - Customization/memories are per device (not cloud synced) by design.
+
+SUGGESTED COMMIT MESSAGE
+  Add Rumi's Home: shared companion state, activity bus, customization
+  studio, memories and app-aware reactions
+=====================================================================

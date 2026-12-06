@@ -27,3 +27,7 @@ Existing per-user snapshot tables remain authoritative, so legacy clients and ro
 ## Floating companion
 
 A pink, cat-like companion floats above the launcher and every app. Code: `web/js/companion-art.js` (layered SVG, one body for every expression), `web/js/companion-brain.js` (personality / state engine, no DOM), `web/js/companion.js` (controller: drag, menu, sleeping pod, notifications, settings) and `web/css/companion.css`. Preferences, position and her sleeping state are stored per account in `localStorage` under `shytphone-companion-v2`. Notification reactions only use the fact that something arrived; titles and bodies are never read. Settings live in Settings → Companion. Tests: `tests/companion.test.js`.
+
+## Rumi's Home
+
+Rumi (the floating companion) now has her own app, **Rumi's Home**, with a shared state manager (`web/js/rumi-store.js`), a central activity bus (`web/js/rumi-events.js`) and one director (`web/js/rumi-director.js`) that drives both the app and the floating companion. Customization, memories, personality, quiet hours and activity reactions are documented in `docs/rumi.md`. Rumi's data is stored locally per account and is not part of cloud preference sync. Tests: `tests/rumi.test.js`.

@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/css/music.css">
 <link rel="stylesheet" href="/css/music-v2.css">
 <link rel="stylesheet" href="/css/companion.css">
+<link rel="stylesheet" href="/css/rumi.css">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     /* Keep the launcher hidden until the server confirms an unlocked session. */
@@ -60,6 +61,7 @@
               </svg>
             </span><b>To-Do</b>
           </button>
+          <button class="app-icon" data-open="rumi"><span class="app-art rumi-art"><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true"><path d="M8 22 9 8l10 6h10l10-6 1 14z" fill="#fff" fill-opacity=".92"/><path d="M11 14l.6-4.600L17 13zM37 14l-.6-4.600L31 13z" fill="#a8576f"/><ellipse cx="24" cy="29" rx="17" ry="14" fill="#fff"/><circle cx="17.500" cy="28" r="2.100" fill="#6b463f"/><circle cx="30.500" cy="28" r="2.100" fill="#6b463f"/><path d="M21.500 33q2.500 2.400 5 0" fill="none" stroke="#6b463f" stroke-width="1.800" stroke-linecap="round"/><ellipse cx="13" cy="32" rx="3" ry="2" fill="#f27fa9" opacity=".6"/><ellipse cx="35" cy="32" rx="3" ry="2" fill="#f27fa9" opacity=".6"/><path d="M24 15c-2-3-6-2-6 0s4 3 6 1c2 2 6 1 6-1s-4-3-6 0z" fill="#f27fa9"/></svg></span><b>Rumi</b></button>
           <button class="app-icon" data-open="widgets"><span class="app-art widgets-art"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><rect x="5" y="5" width="17" height="17" rx="5" fill="#fff"/><rect x="26" y="5" width="17" height="17" rx="5" fill="#fff" opacity=".7"/><rect x="5" y="26" width="17" height="17" rx="5" fill="#fff" opacity=".7"/><rect x="26" y="26" width="17" height="17" rx="5" fill="#fff"/></svg></span><b>Widgets</b></button>
 <div class="home-todo-widget" id="homeTodoWidget" data-size="m">
           <div class="htw-header">
@@ -369,9 +371,12 @@
       <section class="settings-card"><span class="settings-icon">✦</span><div><strong>Random behaviour</strong><small>Moods, tantrums and idle surprises on her own</small></div><button type="button" id="scRandom" class="settings-toggle" role="switch" aria-checked="true" aria-label="Random behaviour"><span></span></button></section>
       <section class="settings-card"><span class="settings-icon">“</span><div><strong>Speech bubbles</strong><small>Short, privacy-safe chatter</small></div><button type="button" id="scBubbles" class="settings-toggle" role="switch" aria-checked="true" aria-label="Speech bubbles"><span></span></button></section>
       <section class="sc-settings-card"><div><strong>Interaction frequency</strong><small>How often she acts up on her own</small></div><div class="sc-seg" role="group" aria-label="Interaction frequency"><button type="button" data-sc-freq="calm">Calm</button><button type="button" data-sc-freq="normal">Normal</button><button type="button" data-sc-freq="chatty">Chatty</button></div></section>
+      <section class="sc-settings-card"><div><strong>Rumi’s Home</strong><small>Customize her look, personality, memories and reactions</small></div><div class="sc-btn-row"><button type="button" id="scOpenHome">Open Rumi’s Home</button></div></section>
       <section class="sc-settings-card"><div><strong>Controls</strong><small class="sc-status" id="scStatus" role="status" aria-live="polite">Awake and floating around.</small></div><div class="sc-btn-row"><button type="button" id="scReset">Reset position</button><button type="button" id="scSleep">Put to sleep</button><button type="button" id="scWake">Wake up</button></div></section>
     </div>
   </section>
+
+  <section class="app-view hidden" id="rumiView" aria-label="Rumi's Home"></section>
 
   <section class="app-view hidden" id="aboutView">
     <div class="about-wrap">
@@ -634,6 +639,7 @@
     </div>
   </div>
 </main>
+<script src="/js/rumi-events.js"></script>
 <script src="/js/launcher.js"></script>
 <script src="/js/app.js"></script>
 <script src="/js/music.js"></script>
@@ -651,7 +657,12 @@
 <script src="/js/notification-shade.js"></script>
 <script src="/js/access.js"></script>
 <script src="/js/companion-art.js"></script>
+<script src="/js/rumi-wardrobe.js"></script>
 <script src="/js/companion-brain.js"></script>
+<script src="/js/rumi-store.js"></script>
+<script src="/js/rumi-mind.js"></script>
+<script src="/js/rumi-director.js"></script>
+<script src="/js/rumi-home.js"></script>
 <script src="/js/companion.js"></script>
 </body>
 </html>
