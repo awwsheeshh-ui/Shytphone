@@ -18,7 +18,7 @@ function makeApp({initial={},call}={}) {
     cb(null,defaults[name]||{ok:true});
   })}}};
   window.confirm=()=>true;window.alert=()=>{};window.prompt=()=>null;
-  for(const file of ['launcher','app','music','claude-journal-assets','claude-journal','claude-journal-editor','goals','preferences'])window.eval(readFileSync(`web/js/${file}.js`,'utf8'));
+  for(const file of ['launcher','app','music','goals','preferences'])window.eval(readFileSync(`web/js/${file}.js`,'utf8'));
   return {dom,window,errors};
 }
 
