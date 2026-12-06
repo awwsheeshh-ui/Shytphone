@@ -62,7 +62,7 @@ test('owner manager can revoke and re-approve members without changing the lock 
   assert.ok(ui.includes('showLock()'));
   assert.ok(ui.includes('Pending · opened the lock screen'));
   assert.ok(ui.includes('Approved · access granted'));
-  assert.ok(endpoint.includes('if (member?.enabled || member?.unlocked)'), 'server verification also honours either access grant');
+  assert.ok(endpoint.includes('if (member?.unlocked)'), 'a successful PIN remains a sticky unlock');
 });
 
 test('Omnitrix mobile lock keeps the dial fully visible and avoids continuous glitch effects', () => {
