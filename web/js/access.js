@@ -228,7 +228,7 @@
       else lastOwnerWorkspace = !!status.ownerWorkspace;
       // Either an owner approval or a remembered successful PIN grants access.
       // These are independent grants, so never require both.
-      if (!status.allowed && !status.unlocked) {
+      if (!status.allowed && !status.unlocked && !status.ownerWorkspace) {
         document.body.classList.remove('access-ready');
         if (initial || !frame) showLock();
       } else {
