@@ -824,6 +824,8 @@
   audio.addEventListener('durationchange', updateProgress);
   audio.addEventListener('play', refresh);
   audio.addEventListener('pause', refresh);
+  // Publish playback state on the shared activity bus (Rumi and any other app can listen).
+  window.ShytphoneActivity?.watchAudio(audio, () => ({ title: cur()?.title || '', player: 'music' }), 'music');
   audio.addEventListener('ended', () => {
     if (S.sleep.eot) { setSleep(0); audio.currentTime = 0; status('Sleep timer · music stopped', 'info'); refresh(); return; }
     if (S.repeat === 'one') { audio.currentTime = 0; audio.play().catch(showPlaybackError); return; }

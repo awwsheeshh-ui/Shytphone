@@ -13,8 +13,8 @@
 (() => {
 'use strict';
 if (window.__shyCompanionLoaded || !document.body) return;
-const Art = window.ShytCompanionArt, Brain = window.ShytCompanionBrain;
-if (!Art || !Brain) { console.warn('Companion modules are missing; companion disabled.'); return; }
+const Art = window.ShytCompanionArt, Brain = window.ShytCompanionBrain, R = window.ShytphoneRumi, RT = window.ShytphoneRumiRuntime;
+if (!Art || !Brain || !R || !RT) { console.warn('Companion or Rumi modules are missing; companion disabled.'); return; }
 window.__shyCompanionLoaded = true;
 
 /* ------------------------------------------------------------------ storage */
@@ -22,31 +22,33 @@ const tg = window.Telegram?.WebApp;
 const uid = Number(tg?.initDataUnsafe?.user?.id) || 0;
 const scope = uid > 0 ? 'shytphone:user:' + uid + ':' : 'shytphone:guest:';
 const KEY = scope + 'shytphone-companion-v2';
-const DEFAULTS = () => ({ v: 2, opts: { enabled: true, random: true, bubbles: true, frequency: 'normal' }, pos: null, sleeping: false, sleepAt: 0, peeking: false, brain: null, lastSeen: 0 });
+const DEFAULTS = () => ({ v: 3, pos: null, sleepAt: 0, lastSeen: 0 });
 const readJSON = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } };
 function loadData() {
+  // Only this device's floating layout lives here. Identity, look, settings,
+  // memory, mood and presence all live in the shared Rumi store (ShytphoneRumi).
   const d = DEFAULTS(), saved = readJSON(KEY);
   if (saved && typeof saved === 'object') {
-    Object.assign(d.opts, Object.fromEntries(Object.entries(saved.opts || {}).filter(([k, v]) => k in d.opts && typeof v === typeof d.opts[k])));
-    if (!['calm', 'normal', 'chatty'].includes(d.opts.frequency)) d.opts.frequency = 'normal';
     const p = saved.pos;
     if (p && (p.edge === 'l' || p.edge === 'r') && Number.isFinite(p.yr)) d.pos = { edge: p.edge, yr: Math.max(0, Math.min(1, p.yr)) };
-    d.sleeping = saved.sleeping === true; d.sleepAt = Number(saved.sleepAt) || 0;
-    d.peeking = saved.peeking === true; d.brain = saved.brain || null; d.lastSeen = Number(saved.lastSeen) || 0;
-  } else {
-    // One-time migration from the first (v1) companion's preferences.
-    const old = readJSON(scope + 'shytphone-companion-options-v1') || readJSON('shytphone-companion-options-v1');
-    if (old && typeof old === 'object') for (const k of ['enabled', 'random', 'bubbles']) if (typeof old[k] === 'boolean') d.opts[k] = old[k];
+    d.lastSeen = Number(saved.lastSeen) || 0;
   }
   return d;
 }
 const data = loadData();
+const cfg = () => R.get().settings;
+// Read-only view of the shared settings with the same shape the controller always used.
+Object.defineProperty(data, 'opts', { enumerable: false, value: {
+  get enabled() { return cfg().enabled && cfg().floating; }, get random() { return cfg().random; },
+  get bubbles() { return cfg().bubbles; }, get frequency() { return cfg().frequency; }
+} });
+data.sleeping = R.get().presence.state === 'sleeping'; data.peeking = R.get().presence.state === 'hidden'; data.sleepAt = Number(R.get().presence.since) || 0;
 let saveT = 0;
-function persist() { clearTimeout(saveT); saveT = 0; data.brain = brain.serialize(); data.lastSeen = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (_) {} }
+function persist() { clearTimeout(saveT); saveT = 0; R.setBond(brain.serialize()); data.lastSeen = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (_) {} }
 const save = () => { if (!saveT) saveT = setTimeout(persist, 400); };
 
 /* -------------------------------------------------------------------- brain */
-const brain = Brain.create({ frequency: data.opts.frequency, state: data.brain });
+const brain = RT.brain;            // one shared interaction brain (owned by the Rumi director)
 const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
 
 /* --------------------------------------------------------------------- DOM */
@@ -60,9 +62,10 @@ const ICON = {
   feed: '<path d="M12 21c-4-2-6.200-6-6-9 .1-2 2.200-3 6-3s5.900 1 6 3c.2 3-2 7-6 9z"/><path d="M8.500 8.500 12 5l3.500 3.500M12 5V3"/>',
   sleep: '<path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"/>',
   talk: '<path d="M4 5h16v11h-9.500L6 20v-4H4z"/>',
+  home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
   hide: '<path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.600"/><path d="M4 4l16 16"/>'
 };
-const MENU = [['dance', 'Dance'], ['play', 'Play'], ['pet', 'Pet'], ['hug', 'Hug'], ['feed', 'Feed'], ['sleep', 'Sleep'], ['talk', 'Talk'], ['hide', 'Hide']];
+const MENU = [['dance', 'Dance'], ['play', 'Play'], ['pet', 'Pet'], ['hug', 'Hug'], ['feed', 'Feed'], ['sleep', 'Sleep'], ['talk', 'Talk'], ['hide', 'Hide'], ['home', 'Home']];
 
 const root = document.createElement('aside');
 root.id = 'shy-companion'; root.className = 'edge-r'; root.dataset.mood = 'idle';
@@ -145,8 +148,11 @@ function resetPosition() { pos.edge = 'r'; pos.yr = 0.78; data.pos = null; close
 const setExpr = e => { art.dataset.expr = e; };
 const look = (x, y) => { art.style.setProperty('--lx', x); art.style.setProperty('--ly', y); };
 function setMood(m, ms) {
+  if (m === 'idle' && R.runtime.baseline === 'sleepy' && !data.sleeping) m = 'sleepy';   // late night / quiet hours / low battery
   clearTimeout(moodT); mood = m; root.dataset.mood = m; setExpr(m);
-  if (m === 'bored') { look(-3.5, 1.5); later(() => { if (mood === 'bored') look(3.5, -1); }, 1500); } else look(0, 0);
+  R.runtime.mood = { expr: m, until: ms > 0 ? Date.now() + ms : 0 };                      // shared with Rumi's Home
+  const lk = Art.LOOK && Art.LOOK[m];
+  if (m === 'bored') { look(-3.5, 1.5); later(() => { if (mood === 'bored') look(3.5, -1); }, 1500); } else look(lk ? lk[0] : 0, lk ? lk[1] : 0);
   if (ms > 0) moodT = setTimeout(() => { if (!busy) setMood('idle'); }, ms);
 }
 const LOOPING = new Set(['a-dance', 'a-sway', 'a-chew']);
@@ -175,7 +181,9 @@ function emit(kind) {
 function react(r) {
   if (!r || busy) return;
   if (r.mood) setMood(r.mood, r.ms);
-  if (r.anim) playAnim(r.anim);
+  if (r.anim === 'stop') stopAnim();
+  else if (r.anim) { playAnim(r.anim); if (r.stopAnimAfter) { const n = r.anim; later(() => { if (animName === n) stopAnim(); }, r.stopAnimAfter); } }
+  if (r.wave) { art.classList.add('pose-up'); later(() => art.classList.remove('pose-up'), 1700); }
   (r.fx || []).forEach((k, i) => setTimeout(() => emit(k), i * 150));
   if (r.yawn) { setExpr('yawn'); setTimeout(() => { if (mood === 'sleepy' && !busy) setExpr('sleepy'); }, 1700); }
   if (r.say) say(r.say);
@@ -214,8 +222,9 @@ function endAct(delay, finalMood = 'idle', finalMs = 0) {
 }
 function runAction(a) {
   if (busy || data.sleeping) return;
-  const fn = { dance: doDance, play: doPlay, pet: doPet, hug: doHug, feed: doFeed, sleep: startSleep, talk: doTalk, hide: doHide }[a];
-  if (fn) fn();
+  const fn = { dance: doDance, play: doPlay, pet: doPet, hug: doHug, feed: doFeed, sleep: startSleep, talk: doTalk, hide: doHide, home: () => window.ShytphoneOpenApp?.('rumi') }[a];
+  const LOGS = { dance: 'You danced with Rumi', play: 'You played with Rumi', pet: 'You petted Rumi', hug: 'You hugged Rumi', feed: 'You fed Rumi', sleep: 'You put Rumi to bed', talk: 'You chatted with Rumi', hide: 'You let Rumi hide for a bit' };
+  if (fn) { if (LOGS[a]) R.addHistory('you', LOGS[a]); fn(); }
 }
 function doDance() {
   const r = brain.interact('dance'); beginAct(); hideBubble();
@@ -268,7 +277,7 @@ function doHide() {
   later(() => { releaseAct(); setPeeking(true); }, 1000);
 }
 function setPeeking(on) {
-  data.peeking = on; root.classList.toggle('is-peeking', on);
+  data.peeking = on; R.setPresence(on ? 'hidden' : (data.sleeping ? 'sleeping' : 'awake'), 'companion'); root.classList.toggle('is-peeking', on);
   closeMenu(); hideBubble(); syncRunning(); syncSettings(); save();
 }
 function unpeek(withReaction = true) {
@@ -314,7 +323,7 @@ function startSleep() {
   later(() => { art.classList.add('is-curled'); setMood('sleepy'); }, 3550);
   later(() => { travel.classList.remove('is-travelling'); travel.classList.add('is-entering'); travelVars(dx, dy + S * 0.06, 0.1, dir * 30); travel.style.opacity = '0'; }, 3900);
   later(() => { openPod(false); }, 4700);
-  later(() => { playPod('pod-snap'); data.sleeping = true; data.sleepAt = Date.now(); root.classList.add('is-sleeping', 'zzz-on'); setMood('sleeping'); resetTravel(); look(0, 0); save(); syncSettings(); }, 5350);
+  later(() => { playPod('pod-snap'); data.sleeping = true; data.sleepAt = Date.now(); R.setPresence('sleeping', 'companion'); root.classList.add('is-sleeping', 'zzz-on'); setMood('sleeping'); resetTravel(); look(0, 0); save(); syncSettings(); }, 5350);
   later(() => { setPod(0, 0); }, 5500);
   later(() => { releaseAct(); syncRunning(); }, 6500);
 }
@@ -327,7 +336,7 @@ function startWake(source = 'tap') {
   const t0 = tapped ? 750 : 150;
   later(() => { openPod(true); root.classList.remove('zzz-on'); }, t0);
   later(() => {
-    data.sleeping = false; save(); syncSettings();
+    data.sleeping = false; R.setPresence('awake', 'companion'); save(); syncSettings();
     root.classList.remove('is-sleeping'); setMood('sleepy');
     const S = root.offsetWidth || 90;
     resetTravel(); travelVars(0, S * 0.12, 0.12, 20); travel.style.opacity = '0'; void travel.offsetWidth;
@@ -443,17 +452,8 @@ function startMicro() {
 }
 function stopMicro() { microOn = false; Object.keys(micro).forEach(k => { clearTimeout(micro[k]); delete micro[k]; }); clearTimeout(randomT); }
 const safeToAct = () => animating && microOn && !busy && !dragging && !menuOpen && !data.sleeping && !data.peeking && !covered && !document.body.classList.contains('keyboard-open');
-function armRandom() {
-  clearTimeout(randomT);
-  if (!microOn || !data.opts.random) return;
-  randomT = setTimeout(() => {
-    if (safeToAct()) {
-      const c = brain.randomTick({ inactiveMs: Date.now() - lastAct });
-      if (c) { if (c.say && !data.opts.bubbles) c.say = null; react(c); }
-    }
-    armRandom();
-  }, brain.nextDelay());
-}
+// Spontaneous moments are scheduled by the shared Rumi director and arrive through onPerform below.
+function armRandom() { clearTimeout(randomT); }
 function syncRunning() {
   animating = data.opts.enabled && !document.hidden && !covered;
   root.classList.toggle('is-paused', !animating);
@@ -517,17 +517,14 @@ function syncSettings() {
 }
 function setOption(k, v) {
   if (!(k in data.opts) || typeof v !== typeof data.opts[k]) return;
-  data.opts[k] = v;
-  if (k === 'frequency') { if (!['calm', 'normal', 'chatty'].includes(v)) { data.opts[k] = 'normal'; } brain.setFrequency(data.opts[k]); armRandom(); }
-  if (k === 'enabled') applyEnabled();
-  if (k === 'bubbles' && !v) hideBubble();
-  if (k === 'random') armRandom();
-  persist(); syncSettings();
+  if (k === 'enabled') { if (v && !cfg().enabled) R.setSetting('enabled', true); R.setSetting('floating', v); }
+  else R.setSetting(k === 'frequency' && !['calm', 'normal', 'chatty'].includes(v) ? 'frequency' : k, k === 'frequency' && !['calm', 'normal', 'chatty'].includes(v) ? 'normal' : v);
 }
 function applyEnabled() {
   const on = data.opts.enabled;
   root.classList.toggle('is-disabled', !on);
   if (!on) { cancelSeq(); closeMenu(); hideBubble(); stopAnim(); if (busy) { releaseAct(); } if (data.sleeping) { /* stays asleep */ } resolveInterrupted(); }
+  if (on) syncPresenceInstant();
   syncRunning();
   if (on) { placeFromStored(false); setTimeout(() => { if (data.opts.enabled && !data.sleeping && !data.peeking) { setMood('happy', 2200); say(brain.line('greet'), 2200); } }, 500); }
 }
@@ -542,10 +539,59 @@ ui.bubbles?.addEventListener('click', () => setOption('bubbles', !data.opts.bubb
 ui.freq.forEach(b => b.addEventListener('click', () => setOption('frequency', b.dataset.scFreq)));
 ui.reset?.addEventListener('click', () => { resetPosition(); if (!data.sleeping) { setMood('happy', 1800); say('Back to my spot!', 1800); } });
 ui.sleep?.addEventListener('click', startSleep);
+sel('scOpenHome')?.addEventListener('click', () => window.ShytphoneOpenApp?.('rumi'));
 ui.wake?.addEventListener('click', () => startWake('settings'));
 
 /* --------------------------------------------------------------------- init */
+/* ------------------------------------------------- shared Rumi integration */
+let wasEnabled = data.opts.enabled;
+const applyLook = () => Art.applyLook(art, R.look());
+function applyIntensity() {
+  const s = cfg(), calmMode = s.battery || !!R.runtime.lowPower;
+  root.classList.toggle('rm-int-low', s.animation === 'low'); root.classList.toggle('rm-int-high', s.animation === 'high' && !calmMode); root.classList.toggle('rm-battery', calmMode);
+}
+function syncMusic() {
+  const on = !!R.runtime.music && !data.sleeping && !data.peeking && data.opts.enabled && !(cfg().animation === 'low' || cfg().battery || R.runtime.lowPower);
+  actor.classList.toggle('is-music', on);
+}
+// Put the floating body into the state the store says (used after being switched off, or on first load).
+function syncPresenceInstant() {
+  const st = R.get().presence.state;
+  if (st === 'sleeping' && !data.sleeping) { data.sleeping = true; data.sleepAt = Number(R.get().presence.since) || Date.now(); showSleepingPod(); }
+  else if (st !== 'sleeping' && data.sleeping) { data.sleeping = false; root.classList.remove('has-pod', 'is-sleeping', 'zzz-on'); art.classList.remove('is-curled'); openPod(false); setMood('idle'); }
+  if (st === 'hidden' !== data.peeking) { data.peeking = st === 'hidden'; root.classList.toggle('is-peeking', data.peeking); }
+}
+// Presence changed elsewhere (Rumi's Home): follow it with the proper animation.
+function followPresence() {
+  if (!data.opts.enabled) return;
+  const st = R.get().presence.state;
+  if (st === 'sleeping' && !data.sleeping && !data.peeking) startSleep();
+  else if (st === 'awake') { if (data.sleeping) startWake('api'); else if (data.peeking) unpeek(true); }
+  else if (st === 'hidden' && !data.peeking && !data.sleeping && !busy) doHide();
+  else if (st === 'hidden' && data.sleeping) { data.sleeping = false; syncPresenceInstant(); }
+}
+// A reaction decided by the director (music, tasks, reminders, moments...). Same shape the controller already plays.
+const offPerform = R.onPerform((r, origin) => {
+  if (destroyed || origin === 'floating' || !data.opts.enabled || !animating || data.sleeping || data.peeking || busy || dragging || menuOpen || covered) return;
+  if (document.body.classList.contains('keyboard-open') || document.body.classList.contains('rumi-open')) return;
+  react(r);
+});
+const offStore = R.subscribe((section, meta) => {
+  if (destroyed) return;
+  if (section === 'appearance' || section === 'overlay' || section === 'all') applyLook();
+  if (section === 'runtime' || section === 'settings' || section === 'all') { applyIntensity(); syncMusic(); }
+  if (section === 'settings' || section === 'all') {
+    brain.setFrequency(cfg().frequency);
+    if (data.opts.enabled !== wasEnabled) { wasEnabled = data.opts.enabled; applyEnabled(); }
+    if (!cfg().bubbles) hideBubble();
+    syncSettings();
+  }
+  if (section === 'presence' && meta && meta.origin !== 'companion') followPresence();
+  if (section === 'all' && !(meta && meta.external === false)) followPresence();
+});
+
 function init() {
+  applyLook(); applyIntensity(); syncMusic();
   root.classList.toggle('is-disabled', !data.opts.enabled);
   placeFromStored(false);
   if (data.sleeping) showSleepingPod();
@@ -568,7 +614,7 @@ function destroy() {
   document.removeEventListener('pointerdown', onOutsidePointer, true); document.removeEventListener('keydown', onKey);
   document.removeEventListener('visibilitychange', onVisibility); window.removeEventListener('shytphone:notification-added', onNotifEvt);
   window.removeEventListener('resize', reflow); window.removeEventListener('orientationchange', reflow); window.removeEventListener('pagehide', persist);
-  shadeObs?.disconnect(); root.remove(); probe.remove(); window.__shyCompanionLoaded = false; delete window.ShytphoneCompanion;
+  offPerform(); offStore(); shadeObs?.disconnect(); root.remove(); probe.remove(); window.__shyCompanionLoaded = false; delete window.ShytphoneCompanion;
 }
 
 window.ShytphoneCompanion = {

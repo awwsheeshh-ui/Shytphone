@@ -34,6 +34,8 @@
   const goalsView = document.getElementById('goalsView');
   const recordsView = document.getElementById('recordsView');
   const browserView = document.getElementById('browserView');
+  const rumiView = document.getElementById('rumiView');
+  const publish = (source, type, detail) => { try { window.ShytphoneActivity?.publish(source, type, detail); } catch (_) {} };
   const noteEditor = document.getElementById('noteEditor');
   const taskEditor = document.getElementById('taskEditor');
   const recentApps = document.getElementById('recentApps');
@@ -149,6 +151,7 @@
         document.getElementById('galleryViewerImage').src=item.dataUrl;
         document.getElementById('galleryViewerCaption').textContent=item.caption||'';
         viewer?.classList.remove('hidden');
+        publish('gallery','viewed',{});
       });
       grid.appendChild(card);
     });
@@ -252,7 +255,7 @@
     document.documentElement.dataset.theme=theme;document.body.dataset.theme=theme;
     if(!phoneUi.autoHideNavigation)document.body.classList.remove('nav-auto-hidden');
   }
-  function savePhoneUi(){scopedStorage.setItem(PHONE_UI_KEY,JSON.stringify(phoneUi));applyPhoneUi();renderPhoneSettings()}
+  function savePhoneUi(){scopedStorage.setItem(PHONE_UI_KEY,JSON.stringify(phoneUi));applyPhoneUi();renderPhoneSettings();publish('settings','changed',{})}
   function renderPhoneSettings(){
     const theme=document.getElementById('themeToggle'),nav=document.getElementById('navAutoHideToggle');
     if(theme){theme.classList.toggle('is-on',phoneUi.theme==='light');theme.setAttribute('aria-checked',String(phoneUi.theme==='light'));theme.setAttribute('aria-label',phoneUi.theme==='light'?'Switch to dark theme':'Switch to white theme');theme.onclick=()=>{phoneUi.theme=phoneUi.theme==='light'?'dark':'light';savePhoneUi()}}
@@ -274,6 +277,7 @@
      closeApp and window.ShytphoneLauncher (apps/install/remove/uninstall).
      ------------------------------------------------------------------ */
   const storeIcons={
+    rumi:'<path d="M5 10 6 4l5 3h2l5-3 1 6"/><path d="M4 14a8 7 0 0 0 16 0c0-4-3.600-7-8-7s-8 3-8 7z"/><path d="M9 13.500v.01M15 13.500v.01M10.500 16.500q1.500 1.200 3 0"/>',
     gallery:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',
     journal:'<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19l-4 1z"/><path d="m14 7 3 3"/>',
     sheeshLyf:'<path d="M12 21v-9"/><path d="M12 13c0-4-3-6-7-6 0 4 3 6 7 6z"/><path d="M12 11c0-3 2-5 6-5 0 3-2 5-6 5z"/>',
@@ -300,6 +304,7 @@
     sheeshLyf2:{category:'Personal',tone:['#0d7c7a','#17a3a0'],tagline:'Tasks, habits, goals and plans in one place.',description:'A planner where tasks, habits, goals and plans link together. Plans can have subpages, and tags work across everything.',highlights:['Today brings tasks, habits and goals together','Plans with subpages, like a bucket list','Tags across everything']},
     notes:{category:'Productivity',tone:['#ffd77f','#df8d43'],tagline:'Save thoughts before they disappear.',description:'Create searchable notes, organize your ideas, archive older pages and pick up where you left off.',highlights:['Fast, searchable notes','Organize ideas and archive old pages','Pick up exactly where you left off']},
     settings:{category:'Utilities',tone:['#a6a5ff','#6157c9'],tagline:'Make Shytphone feel like yours.',description:'Choose your appearance and control how phone navigation behaves while you scroll.',highlights:['Light and dark appearance','Control how navigation behaves','Applied across the whole phone']},
+    rumi:{category:'Personal',tone:['#ffb3cf','#e86a98'],badge:'New',tagline:'Your companion’s cozy little world.',description:'Visit Rumi at home, customise how she looks and talks, teach her what to remember, and watch her react to your music, tasks and apps.',highlights:['Customise her colours, outfits and personality','Memories you choose, stored on your device','Reacts to real activity in Shytphone']},
     todo:{category:'Productivity',tone:['#83e2b0','#359b7e'],tagline:'A clear plan for what comes next.',description:'Organize tasks by list, set priorities and due dates, track subtasks and keep today in view.',highlights:['Lists, priorities and due dates','Subtasks for bigger jobs','Keep today in view on your home screen']},
     widgets:{category:'Utilities',tone:['#c3a9ff','#7657d2'],tagline:'Shape the home screen around you.',description:'Add, arrange and personalize useful home-screen widgets, from your To-Do list to clocks.',highlights:['Add and arrange widgets','To-Do and clock widgets','Personalize every size and style']},
     music:{category:'Personal',tone:['#e1b7ff','#8959c6'],tagline:'Your own music library and player.',description:'Save songs from your bot chat, build a personal library and play them inside Shytphone.',highlights:['Save songs from your bot chat','A personal music library','Built-in player']},
@@ -387,7 +392,10 @@
     unmountLyfTodo();window.ShytphoneGoals?.unmountEmbedded?.();window.ShytphoneRecords?.close?.();
     if(name!=='notes')closeSecretNotes();
     trackRecentApp(name);
-    [galleryView, musicView, musicV2View, appStoreView, notesView, claudeJournalView, sheeshLyfView, sheeshLyf2View, todoView, widgetsView, calculatorView, clockView, shytLyfView, settingsView, goalsView, recordsView, browserView].forEach(v => v && v.classList.add('hidden'));
+    if (name !== 'rumi') { try { window.ShytphoneRumiHome?.close?.(); } catch (_) {} }
+    [galleryView, musicView, musicV2View, appStoreView, notesView, claudeJournalView, sheeshLyfView, sheeshLyf2View, todoView, widgetsView, calculatorView, clockView, shytLyfView, settingsView, goalsView, recordsView, browserView, rumiView].forEach(v => v && v.classList.add('hidden'));
+    publish('app', 'opened', { app: name });
+    if (name === 'rumi') { rumiView?.classList.remove('hidden'); try { window.ShytphoneRumiHome?.open(); } catch (e) { console.warn('Rumi failed to open', e); } }
     if (name === 'appstore') { appStoreView?.classList.remove('hidden'); renderStore(); }
     if (name === 'gallery') { galleryView?.classList.remove('hidden'); loadGallery(); }
     if (name === 'music') { musicView?.classList.remove('hidden'); window.ShytphoneMusic?.open(); }
@@ -402,7 +410,7 @@
     if (name === 'widgets') { widgetsView?.classList.remove('hidden'); window.ShytphoneWidgets?.open(); }
     if (name === 'calculator') calculatorView?.classList.remove('hidden');
     if (name === 'clock') { clockView?.classList.remove('hidden'); try{startClockApp()}catch(_){} }
-    if (name === 'todo') { todoView?.classList.remove('hidden'); todoTab = 'today'; try { renderTodos(); loadTodosCloud(); } catch(_){} }
+    if (name === 'todo') { todoView?.classList.remove('hidden'); todoTab = 'today'; try { renderTodos(); loadTodosCloud(); } catch(_){} publish('todo', 'opened', { pending: todos.filter(t => !t.completed).length }); }
     if (name === 'shytlyf') { shytLyfView?.classList.remove('hidden'); if(!lyfLoaded)loadShytLyfFromCloud(); else renderShytLyf(); }
     if (name === 'settings') { settingsView?.classList.remove('hidden'); renderPhoneSettings(); }
     if (name === 'goals') { goalsView?.classList.remove('hidden'); window.ShytphoneGoals?.open(); }
@@ -417,9 +425,11 @@
     try { window.ShytphoneClaudeJournal?.close(); } catch (_) {}
     unmountLyfTodo();window.ShytphoneGoals?.unmountEmbedded?.();
     closeSecretNotes();
+    try { window.ShytphoneRumiHome?.close?.(); } catch (_) {}
     if (taskEditor && !taskEditor.classList.contains('hidden')) { saveCurrentTask(); closeTaskEditor(); }
     if (currentNoteId && !noteEditor?.classList.contains('hidden')) { saveCurrentNote(); noteEditor?.classList.add('hidden'); currentNoteId = null; }
-    [galleryView, musicView, musicV2View, appStoreView, aboutView, notesView, claudeJournalView, todoView, widgetsView, calculatorView, clockView, shytLyfView, settingsView, goalsView, recordsView, browserView, noteEditor, taskEditor, recentApps, listSheet].forEach(v => v && v.classList.add('hidden'));
+    [galleryView, musicView, musicV2View, appStoreView, aboutView, notesView, claudeJournalView, todoView, widgetsView, calculatorView, clockView, shytLyfView, settingsView, goalsView, recordsView, browserView, rumiView, noteEditor, taskEditor, recentApps, listSheet].forEach(v => v && v.classList.add('hidden'));
+    publish('app', 'home', {});
     try { tg?.BackButton?.hide(); } catch (_) {}
   }
   document.querySelectorAll('[data-open]').forEach(btn => btn.addEventListener('click', () => openApp(btn.dataset.open)));
@@ -434,6 +444,7 @@
     if (!taskEditor?.classList.contains('hidden')) { try{saveCurrentTask()}catch(_){} closeTaskEditor(); return; }
     if (!noteEditor?.classList.contains('hidden')) { try{saveCurrentNote()}catch(_){} noteEditor.classList.add('hidden');currentNoteId=null;formatToolbar?.classList.remove('open');return; }
     if (goalsView && !goalsView.classList.contains('hidden') && window.ShytphoneGoals?.back()) return;
+    if (rumiView && !rumiView.classList.contains('hidden') && window.ShytphoneRumiHome?.back()) return;
     closeApp();
   }
   document.getElementById('navBack')?.addEventListener('click', navigateBack);
@@ -690,7 +701,7 @@
     const plain = (editorContent?.innerText || '').trim();
     if (!n.title && !plain && !savedContent?.querySelector('img')) notes = notes.filter(x => x.id !== currentNoteId);
     saveNotes(); renderNotes();
-    if(n.title!==previousTitle||n.content!==previousContent)window.ShytphoneNotifications?.notify({app:'Notes',title:'Note saved',body:n.title||'Your note was saved.'});
+    if(n.title!==previousTitle||n.content!==previousContent)window.ShytphoneNotifications?.notify({app:'Notes',title:'Note saved',body:n.title||'Your note was saved.'}),publish('notes','saved',{});
   }
   document.getElementById('notesFab')?.addEventListener('click', () => openNoteEditor(null));
   const notesSearchBtn=document.getElementById('notesSearchBtn');
@@ -1015,6 +1026,7 @@
     const t = { id: uid(), title: '', notes: '', completed: false, starred: false, priority: 'none', due: '', listId: 'personal', subtasks: [], created: Date.now(), updated: Date.now(), ...partial };
     todos.unshift(t); saveTodos();
     if(t.title)window.ShytphoneNotifications?.notify({app:'To-Do',title:'Task added',body:t.title});
+    publish('todo', 'created', {});
     return t;
   }
   function updateTask(id, changes) {
@@ -1022,9 +1034,19 @@
     if (i === -1) return null;
     const wasCompleted=!!todos[i].completed;
     todos[i] = { ...todos[i], ...changes, updated: Date.now() }; saveTodos();
-    if(!wasCompleted&&todos[i].completed)window.ShytphoneNotifications?.notify({app:'To-Do',title:'Task completed',body:todos[i].title||'You completed a task.'});
+    if(!wasCompleted&&todos[i].completed){window.ShytphoneNotifications?.notify({app:'To-Do',title:'Task completed',body:todos[i].title||'You completed a task.'});publish('todo', 'completed', { title: todos[i].title || '' })}
     return todos[i];
   }
+  // Read-only snapshot of real task data (also used by Rumi); available from startup, not only after To-Do is opened.
+  window.ShytphoneTodos={list:()=>todos.map(t=>({...t,subtasks:(t.subtasks||[]).map(x=>({...x}))})),create:partial=>createTask(partial),update:(id,changes)=>updateTask(id,changes)};
+  let lastOverdueKey='';
+  function checkOverdueTodos(){
+    const overdue=todos.filter(t=>!t.completed&&String(t.title||'').trim()&&t.due&&isPast(t.due));
+    const key=overdue.map(t=>t.id).sort().join(',');
+    if(key===lastOverdueKey)return;lastOverdueKey=key;
+    if(overdue.length)publish('todo','overdue',{count:overdue.length,title:overdue.sort((a,b)=>a.due<b.due?-1:1)[0].title||''});
+  }
+  setTimeout(checkOverdueTodos,4000);setInterval(checkOverdueTodos,60000);
   function deleteTask(id) { todos = todos.filter(t => t.id !== id); saveTodos(); }
   function createNextRecurringTask(task){
     const repeat=task.repeat||'none';if(repeat==='none')return;

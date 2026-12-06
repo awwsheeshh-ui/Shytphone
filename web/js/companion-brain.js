@@ -91,6 +91,7 @@
 
     // Pick a line from a pool, avoiding the last few used.
     function line(kind) {
+      if (options.lineProvider) { var custom = options.lineProvider(kind); if (custom) { s.recent.push(custom); if (s.recent.length > 5) s.recent.shift(); return custom; } }
       var pool = LINES[kind] || LINES.tap;
       var fresh = pool.filter(function (l) { return s.recent.indexOf(l) === -1; });
       var list = fresh.length ? fresh : pool;

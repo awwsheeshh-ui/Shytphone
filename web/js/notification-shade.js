@@ -61,7 +61,7 @@
     const duration=Math.max(0,Number(media.duration)||0),current=Math.max(0,Number(media.currentTime)||0);
     $('simMediaSeek').value=duration?Math.round(current/duration*1000):0;
   }
-  function toggleQuick(name){quick[name]=!quick[name];try{localStorage.setItem(quickKey,JSON.stringify(quick))}catch(_){}renderQuick()}
+  function toggleQuick(name){quick[name]=!quick[name];try{localStorage.setItem(quickKey,JSON.stringify(quick))}catch(_){}renderQuick();try{if(name==='focus')window.ShytphoneActivity?.publish('system','focusChanged',{on:!!quick.focus});if(name==='battery')window.ShytphoneActivity?.publish('system','batterySaver',{on:!!quick.battery})}catch(_){}}
   document.querySelectorAll('[data-quick]').forEach(button=>button.addEventListener('click',()=>toggleQuick(button.dataset.quick)));
   $('simClearNotifications').addEventListener('click',()=>{notifications=[];persist();renderNotifications()});
   $('simShadeBackdrop').addEventListener('click',close);

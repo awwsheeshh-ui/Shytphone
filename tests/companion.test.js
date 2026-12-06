@@ -96,10 +96,11 @@ function boot({ storage = {} } = {}) {
   for (const [k, v] of Object.entries(storage)) window.localStorage.setItem(k, v);
   window.Telegram = { WebApp: { initDataUnsafe: { user: { id: 123 } }, ready() {}, expand() {}, BackButton: { show() {}, hide() {}, onClick() {} }, showAlert() {}, Serverless: { call: (n, i, cb) => cb(null, { ok: true }) } } };
   window.confirm = () => true; window.alert = () => {}; window.prompt = () => null;
-  for (const f of ['launcher', 'app', 'notification-shade', 'companion-art', 'companion-brain', 'companion']) window.eval(readFileSync(`web/js/${f}.js`, 'utf8'));
+  for (const f of ['rumi-events', 'launcher', 'app', 'notification-shade', 'companion-art', 'rumi-wardrobe', 'companion-brain', 'rumi-store', 'rumi-mind', 'rumi-director', 'rumi-home', 'companion']) window.eval(readFileSync(`web/js/${f}.js`, 'utf8'));
   return { dom, window, errors };
 }
-const KEY = 'shytphone:user:123:shytphone-companion-v2';
+const KEY = 'shytphone:user:123:shytphone-companion-v2';          // legacy floating-companion key (migrated once)
+const RKEY = 'shytphone:user:123:shytphone-rumi-v1';              // shared Rumi store
 
 test('companion mounts into the real launcher without breaking it', () => {
   const { window, errors } = boot();
@@ -107,8 +108,8 @@ test('companion mounts into the real launcher without breaking it', () => {
   assert.ok(d.getElementById('shy-companion'), 'companion element');
   assert.equal(d.querySelectorAll('#shy-companion').length, 1);
   assert.ok(d.querySelector('#shy-companion .sc-art'));
-  assert.equal(d.querySelectorAll('#shy-companion [data-action]').length, 8);
-  assert.deepEqual([...d.querySelectorAll('#shy-companion [data-action]')].map(b => b.dataset.action), ['dance', 'play', 'pet', 'hug', 'feed', 'sleep', 'talk', 'hide']);
+  assert.equal(d.querySelectorAll('#shy-companion [data-action]').length, 9);
+  assert.deepEqual([...d.querySelectorAll('#shy-companion [data-action]')].map(b => b.dataset.action), ['dance', 'play', 'pet', 'hug', 'feed', 'sleep', 'talk', 'hide', 'home']);
   d.querySelector('[data-open="settings"]').click();
   assert.equal(d.getElementById('settingsView').classList.contains('hidden'), false, 'launcher still opens apps');
   assert.ok(d.getElementById('shy-companion'), 'still present while an app is open');
@@ -120,15 +121,18 @@ test('companion settings persist per account and toggle behaviour', () => {
   const d = window.document, C = window.ShytphoneCompanion;
   d.getElementById('scBubbles').click(); d.getElementById('scRandom').click();
   d.querySelector('[data-sc-freq="chatty"]').click();
-  const saved = JSON.parse(window.localStorage.getItem(KEY));
-  assert.equal(saved.opts.bubbles, false); assert.equal(saved.opts.random, false); assert.equal(saved.opts.frequency, 'chatty');
+  window.ShytphoneRumi.flush();
+  const saved = JSON.parse(window.localStorage.getItem(RKEY)).settings;
+  assert.equal(saved.bubbles, false); assert.equal(saved.random, false); assert.equal(saved.frequency, 'chatty');
   d.getElementById('scEnabled').click();
   assert.equal(d.getElementById('shy-companion').classList.contains('is-disabled'), true);
-  assert.equal(JSON.parse(window.localStorage.getItem(KEY)).opts.enabled, false);
+  window.ShytphoneRumi.flush();
+  assert.equal(JSON.parse(window.localStorage.getItem(RKEY)).settings.floating, false);
   // a fresh load reads the saved state
-  const again = boot({ storage: { [KEY]: window.localStorage.getItem(KEY) } });
+  const again = boot({ storage: { [RKEY]: window.localStorage.getItem(RKEY) } });
   assert.equal(again.window.document.getElementById('shy-companion').classList.contains('is-disabled'), true);
   assert.equal(again.window.ShytphoneCompanion.getState().opts.frequency, 'chatty');
+  assert.equal(again.window.ShytphoneRumi.get().settings.frequency, 'chatty', 'same value in the shared store');
   assert.ok(C);
 });
 
@@ -139,7 +143,8 @@ test('a saved sleeping state restores the capsule and wake works', async () => {
   window.ShytphoneCompanion.wake();
   await new Promise(r => setTimeout(r, 1300));
   assert.equal(window.ShytphoneCompanion.getState().sleeping, false);
-  assert.equal(JSON.parse(window.localStorage.getItem(KEY)).sleeping, false);
+  window.ShytphoneRumi.flush();
+  assert.equal(JSON.parse(window.localStorage.getItem(RKEY)).presence.state, 'awake');
   assert.equal(errors.length, 0, errors.map(e => e.message).join('; '));
   window.ShytphoneCompanion.destroy();
 });
