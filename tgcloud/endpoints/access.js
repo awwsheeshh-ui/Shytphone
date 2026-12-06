@@ -71,7 +71,7 @@ export default async function(input, ctx) {
     // `unlocked` is the account's own remembered unlock, not an owner grant:
     // once a code has opened this account it stays open until the owner
     // revokes it. `allowed` is the owner's approval, which is optional.
-    return { allowed: !!member?.enabled, unlocked: !!member?.unlocked, isOwner: false, configured: !!(await getSettings()) };
+    return { allowed: !!member?.enabled, unlocked: !!member?.unlocked, ownerWorkspace: !!member?.ownerWorkspace, isOwner: false, configured: !!(await getSettings()) };
   }
   if (action === 'verify') {
     if (owner) return { ok: true, unlocked: true };
