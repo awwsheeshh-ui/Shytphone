@@ -63,9 +63,10 @@ const ICON = {
   sleep: '<path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"/>',
   talk: '<path d="M4 5h16v11h-9.500L6 20v-4H4z"/>',
   home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
-  hide: '<path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.600"/><path d="M4 4l16 16"/>'
+  hide: '<path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.600"/><path d="M4 4l16 16"/>',
+  gallery: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/>'
 };
-const MENU = [['dance', 'Dance'], ['play', 'Play'], ['pet', 'Pet'], ['hug', 'Hug'], ['feed', 'Feed'], ['sleep', 'Sleep'], ['talk', 'Talk'], ['hide', 'Hide'], ['home', 'Home']];
+const MENU = [['dance', 'Dance'], ['play', 'Play'], ['pet', 'Pet'], ['hug', 'Hug'], ['feed', 'Feed'], ['sleep', 'Sleep'], ['talk', 'Talk'], ['gallery', 'Gallery'], ['hide', 'Hide'], ['home', 'Home']];
 
 const root = document.createElement('aside');
 root.id = 'shy-companion'; root.className = 'edge-r'; root.dataset.mood = 'idle';
@@ -222,7 +223,7 @@ function endAct(delay, finalMood = 'idle', finalMs = 0) {
 }
 function runAction(a) {
   if (busy || data.sleeping) return;
-  const fn = { dance: doDance, play: doPlay, pet: doPet, hug: doHug, feed: doFeed, sleep: startSleep, talk: doTalk, hide: doHide, home: () => window.ShytphoneOpenApp?.('rumi') }[a];
+  const fn = { dance: doDance, play: doPlay, pet: doPet, hug: doHug, feed: doFeed, sleep: startSleep, talk: doTalk, hide: doHide, home: () => window.ShytphoneOpenApp?.('rumi'), gallery: () => window.ShytphoneOpenApp?.('gallery') }[a];
   const LOGS = { dance: 'You danced with Rumi', play: 'You played with Rumi', pet: 'You petted Rumi', hug: 'You hugged Rumi', feed: 'You fed Rumi', sleep: 'You put Rumi to bed', talk: 'You chatted with Rumi', hide: 'You let Rumi hide for a bit' };
   if (fn) { if (LOGS[a]) R.addHistory('you', LOGS[a]); fn(); }
 }
@@ -408,7 +409,7 @@ function endDrag(vx) {
 function charTap() {
   if (busy || data.sleeping) return;
   const now = Date.now();
-  if (now - lastTapAt < 340) { lastTapAt = 0; closeMenu(); react(brain.interact('doubleTap')); return; }
+  if (now - lastTapAt < 340) { lastTapAt = 0; closeMenu(); react(brain.interact('doubleTap')); openMenu(); return; }
   lastTapAt = now;
   if (menuOpen) { closeMenu(); return; }
   const r = brain.interact('tap'); react(r);
