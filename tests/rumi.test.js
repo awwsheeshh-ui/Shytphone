@@ -352,6 +352,10 @@ test('Rumi: daily check-in saves a real mood/note and Play & Chat has a working 
   assert.equal(saved.mood, 'tired');
   assert.equal(saved.note, 'A long day, need a little rest.');
   assert.equal(saved.day, w.ShytphoneRumi.dayStr(new Date()));
+  w.ShytphoneRumi.flush();
+  const restored = boot({ [RKEY]: w.localStorage.getItem(RKEY) });
+  assert.equal(restored.w.ShytphoneRumi.get().runtime.dailyCheckin.mood, 'tired', 'check-in survives a reload');
+  assert.equal(restored.w.ShytphoneRumi.get().runtime.dailyCheckin.note, 'A long day, need a little rest.');
   assert.match(d.getElementById('rmBody').textContent, /check-in for today/i);
   d.querySelector('[data-rm-back]').click();
   d.querySelector('[data-go="play"]').click();
