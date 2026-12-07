@@ -186,3 +186,54 @@
   #rumiView .rm-nav-copy small{white-space:normal}
   #rumiView .rm-home-nav button{min-height:68px}
 }
+
+
+/* Guided check-in and Rumi chat — shared Strawberry/Lavender companion theme. */
+#rumiView .rm-checkin-card{border:1px solid rgba(232,106,152,.3);background:linear-gradient(145deg,rgba(255,244,249,.9),rgba(232,220,255,.72))}
+#rumiView.rm-dim .rm-checkin-card{background:linear-gradient(145deg,rgba(105,55,88,.38),rgba(87,74,130,.38))}
+#rumiView .rm-checkin-card .rm-btn{width:100%;margin-top:10px}
+#rumiView .rm-checkin-intro{text-align:center;padding:8px 8px 14px}
+#rumiView .rm-checkin-intro h3,#rumiView .rm-checkin-done h3{font-size:21px;line-height:1.2;margin:5px 0 8px}
+#rumiView .rm-checkin-intro p:last-child,#rumiView .rm-checkin-done>p{font-size:13px;line-height:1.5;opacity:.76}
+#rumiView .rm-checkin-heart{font-size:30px;margin:0 auto 8px;text-align:center}
+#rumiView .rm-checkin-form fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}
+#rumiView .rm-checkin-form legend{font-size:14px;font-weight:800;margin-bottom:10px}
+#rumiView .rm-checkin-moods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#rumiView .rm-mood-choice{display:grid;gap:5px;justify-items:center;align-content:center;min-height:78px;padding:9px 4px;border:2px solid transparent;border-radius:15px;background:rgba(232,106,152,.09);color:inherit}
+#rumiView.rm-dim .rm-mood-choice{background:rgba(255,255,255,.08)}
+#rumiView .rm-mood-choice span{font-size:25px}
+#rumiView .rm-mood-choice b{font-size:11px}
+#rumiView .rm-mood-choice.is-on{border-color:#e86a98;background:rgba(232,106,152,.2)}
+#rumiView .rm-checkin-form textarea{resize:vertical;min-height:86px}
+#rumiView .rm-checkin-form .rm-btn{width:100%}
+#rumiView .rm-checkin-done{text-align:center}
+#rumiView .rm-checkin-done .rm-card{margin:14px 0;text-align:left}
+#rumiView .rm-checkin-done>.rm-btn{width:100%;margin-top:9px}
+#rumiView .rm-chat-card{padding:12px;overflow:hidden}
+#rumiView .rm-chat-card .rm-card-head{display:grid;gap:3px;align-items:start}
+#rumiView .rm-chat-card .rm-card-head small{font-size:10px;opacity:.65}
+#rumiView .rm-chat-messages{display:flex;flex-direction:column;gap:9px;max-height:34vh;min-height:150px;overflow-y:auto;padding:12px 2px;overscroll-behavior:contain;scroll-behavior:smooth}
+#rumiView .rm-chat-msg{display:grid;gap:4px;width:fit-content;max-width:88%;padding:9px 12px;border:1px solid rgba(232,106,152,.2);border-radius:16px 16px 16px 5px;background:linear-gradient(145deg,#fff7fb,#f4edff);color:#4a2a3a;box-shadow:0 3px 10px rgba(60,30,60,.06)}
+#rumiView .rm-chat-msg.you{align-self:flex-end;border-radius:16px 16px 5px 16px;background:linear-gradient(145deg,#f8e5f0,#e9e1ff)}
+#rumiView .rm-chat-who{font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+#rumiView .rm-chat-msg p{font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+#rumiView .rm-chat-photo{display:block;width:min(220px,65vw);max-height:220px;object-fit:cover;border-radius:11px}
+#rumiView.rm-dim .rm-chat-msg{background:linear-gradient(145deg,rgba(75,48,76,.95),rgba(56,48,82,.95));color:#fff3fa;border-color:#ffffff20}
+#rumiView.rm-dim .rm-chat-msg.you{background:linear-gradient(145deg,rgba(104,63,105,.95),rgba(75,65,118,.95))}
+#rumiView .rm-chat-typing{align-self:flex-start;display:flex;align-items:center;gap:4px;padding:9px 12px;border-radius:15px;background:rgba(232,106,152,.12);font-size:11px}
+#rumiView .rm-chat-typing span{width:5px;height:5px;border-radius:50%;background:#d85d91;animation:rm-chat-dot .9s ease-in-out infinite alternate}
+#rumiView .rm-chat-typing span:nth-child(2){animation-delay:.15s}#rumiView .rm-chat-typing span:nth-child(3){animation-delay:.3s}
+#rumiView .rm-chat-typing em{font-style:normal;margin-left:4px;opacity:.7}
+@keyframes rm-chat-dot{to{transform:translateY(-4px);opacity:.35}}
+#rumiView .rm-chat-composer{display:grid;gap:8px;padding:9px;border:1px solid var(--rm-line);border-radius:17px;background:rgba(255,255,255,.55)}
+#rumiView.rm-dim .rm-chat-composer{background:rgba(255,255,255,.08)}
+#rumiView .rm-chat-input-wrap textarea{display:block;width:100%;min-height:38px;max-height:100px;resize:vertical;border:0;outline:0;background:transparent;color:inherit;font:500 14px/1.4 system-ui,sans-serif;padding:8px;box-sizing:border-box}
+#rumiView .rm-chat-input-wrap textarea::placeholder{color:inherit;opacity:.5}
+#rumiView .rm-chat-tools{display:flex;align-items:center;gap:7px}
+#rumiView .rm-chat-tool{display:flex;align-items:center;gap:5px;padding:7px 10px;border-radius:12px;background:rgba(232,106,152,.12);color:inherit;font-size:12px;font-weight:700}
+#rumiView .rm-chat-send{margin-left:auto;width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#f58bb0,#9b83df);color:#fff;font-size:19px;font-weight:900}
+#rumiView .rm-chat-note{font-size:10px;line-height:1.4;opacity:.58;margin:8px 2px 0}
+#rumiView .rm-play{margin-top:10px}
+#rumiView .rm-play button{min-height:68px;touch-action:manipulation}
+#rumiView .rm-play button:active,#rumiView .rm-chat-tool:active,#rumiView .rm-chat-send:active{transform:scale(.96)}
+@media(max-width:360px){#rumiView .rm-chat-tool{padding:7px 8px;font-size:11px}#rumiView .rm-chat-messages{max-height:30vh}}
