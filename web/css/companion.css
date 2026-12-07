@@ -200,8 +200,9 @@ body.keyboard-open #shy-companion,#shy-companion.is-covered{opacity:0;visibility
   opacity:0;animation:sc-toy 1.5s ease-in-out forwards;box-shadow:inset -3px -3px 0 #7865d133}
 
 /* ---------- speech bubble ---------- */
-.sc-bubble{position:absolute;bottom:calc(100% + 6px);max-width:min(210px,calc(100vw - 32px));width:max-content;
-  padding:8px 13px;border-radius:17px;background:#fff8fb;color:#5a3a37;border:2px solid #f3b4c8;
+.sc-bubble{position:absolute;bottom:calc(100% + 6px);width:max-content;min-width:76px;max-width:min(230px,calc(100vw - 32px));box-sizing:border-box;
+  padding:9px 14px;border-radius:18px;background:linear-gradient(145deg,#fff8fc,#ffe8f0);color:#553247;border:1.5px solid #efa9c3;
+  overflow-wrap:anywhere;white-space:normal;text-align:center;
   font:700 13px/1.3 system-ui,-apple-system,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.28);
   pointer-events:none;opacity:0;transform:translateY(6px) scale(.9);transform-origin:50% 100%;
   transition:opacity .2s ease,transform .25s cubic-bezier(.3,1.5,.5,1);z-index:2}
@@ -390,3 +391,16 @@ body[data-theme="light"] .sc-btn-row button{background:#7865d114;color:#5a47b8;b
 }
 /* One Rumi on screen at a time: the floating companion steps aside while her Home is open. */
 body.rumi-open #shy-companion{opacity:0;visibility:hidden;pointer-events:none}
+
+/* Rumi's interaction tray: soft strawberry glass, never a harsh radial wheel. */
+#shy-companion .sc-menu{width:264px;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:12px;border:1px solid #f4b7cd88;background:linear-gradient(155deg,rgba(255,247,251,.97),rgba(255,226,238,.97));color:#593448;box-shadow:0 14px 34px rgba(143,67,100,.24),inset 0 1px 0 #fff;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#shy-companion .sc-menu-title{color:#a45b7b}
+#shy-companion .sc-menu-title::before{background:#e879a3;box-shadow:0 0 0 4px #e879a31c}
+#shy-companion .sc-menu button{min-height:58px;border-radius:15px;color:#593448;font-size:11px}
+#shy-companion .sc-menu button svg{color:#d66f98}
+#shy-companion .sc-menu button:nth-child(odd) svg{color:#9a79c9}
+#shy-companion .sc-menu button:hover,#shy-companion .sc-menu button:focus-visible{background:#f5bfd433}
+#shy-companion .sc-menu button:active{background:#f2a9c833}
+body[data-theme="dark"] #shy-companion .sc-menu{background:linear-gradient(155deg,rgba(63,43,62,.98),rgba(39,31,49,.98));color:#fff0f6;border-color:#f5b8d044}
+body[data-theme="dark"] #shy-companion .sc-menu-title{color:#f2b5cf}
+body[data-theme="dark"] #shy-companion .sc-menu button{color:#fff0f6}

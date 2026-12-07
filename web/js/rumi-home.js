@@ -286,7 +286,7 @@ view.addEventListener('click', e => {
   if (q('[data-rm-back]')) { if (!back()) document.getElementById('navHome')?.click(); return; }
   if ((el = q('[data-go]'))) return void go(el.dataset.go);
   if ((el = q('[data-presence]'))) return void setPresence(el.dataset.presence);
-  if (q('[data-daily]')) { rt()?.director.completeDaily(); return void render(); }
+  if (q('[data-daily]')) { e.preventDefault(); e.stopPropagation(); rt()?.director.completeDaily(); render(); return; }
   if (q('[data-clear-history]')) { store.clearHistory(); return; }
   if ((el = q('[data-set]'))) { const k = el.dataset.set, S = store.get().settings;
     if (k === 'emoji') store.patch('personality', { emoji: !store.get().personality.emoji });
