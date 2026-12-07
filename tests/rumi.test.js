@@ -257,7 +257,7 @@ test('launcher: Rumi’s Home is a real app that opens, navigates and closes wit
   assert.ok(w.ShytphoneLauncher.apps().some(a => a.route === 'rumi'), 'registered with the app registry (Shyt Store)');
   icon.click(); const view = d.getElementById('rumiView'); assert.equal(view.classList.contains('hidden'), false);
   assert.ok(view.querySelector('.sc-art'), 'animated character is rendered'); assert.ok(view.querySelector('.rm-greet'));
-  assert.deepEqual([...view.querySelectorAll('[data-go]')].map(b => b.dataset.go), ['play', 'customize', 'memories', 'activities', 'settings']);
+  assert.deepEqual([...view.querySelectorAll('.rm-home-nav [data-go]')].map(b => b.dataset.go), ['play', 'customize', 'memories', 'activities', 'settings']);
   for (const s of ['play', 'customize', 'memories', 'activities', 'settings']) { view.querySelector(`[data-go="${s}"]`).click(); assert.ok(view.querySelector('.rm-title h2').textContent.length); d.getElementById('navBack').click(); }
   assert.match(view.querySelector('.rm-title h2').textContent, /Rumi’s Home/);
   d.getElementById('navHome').click(); assert.equal(view.classList.contains('hidden'), true);

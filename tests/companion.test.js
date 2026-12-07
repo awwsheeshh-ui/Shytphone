@@ -108,8 +108,8 @@ test('companion mounts into the real launcher without breaking it', () => {
   assert.ok(d.getElementById('shy-companion'), 'companion element');
   assert.equal(d.querySelectorAll('#shy-companion').length, 1);
   assert.ok(d.querySelector('#shy-companion .sc-art'));
-  assert.equal(d.querySelectorAll('#shy-companion [data-action]').length, 9);
-  assert.deepEqual([...d.querySelectorAll('#shy-companion [data-action]')].map(b => b.dataset.action), ['dance', 'play', 'pet', 'hug', 'feed', 'sleep', 'talk', 'hide', 'home']);
+  assert.equal(d.querySelectorAll('#shy-companion [data-action]').length, 10);
+  assert.deepEqual([...d.querySelectorAll('#shy-companion [data-action]')].map(b => b.dataset.action), ['dance', 'play', 'pet', 'hug', 'feed', 'sleep', 'talk', 'gallery', 'hide', 'home']);
   d.querySelector('[data-open="settings"]').click();
   assert.equal(d.getElementById('settingsView').classList.contains('hidden'), false, 'launcher still opens apps');
   assert.ok(d.getElementById('shy-companion'), 'still present while an app is open');
