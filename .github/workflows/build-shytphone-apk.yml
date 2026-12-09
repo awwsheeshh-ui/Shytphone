@@ -18,8 +18,11 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v3
       - uses: android-actions/setup-android@v3
-      - name: Sync web assets
-        run: bash android/sync-web-assets.sh web
+      - name: Sync latest main web app into APK
+        run: |
+          git fetch origin main
+          git checkout origin/main -- web
+          bash android/sync-web-assets.sh web
       - name: Create Gradle wrapper
         working-directory: android
         run: gradle wrapper --gradle-version 8.5
