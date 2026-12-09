@@ -178,3 +178,21 @@ test('Orbi quick action preferences are validated and persist per account', () =
   assert.equal(restored.settings.quickAction, 'gallery', 'unknown routes fall back safely');
   assert.equal(restored.settings.quickActionEnabled, true);
 });
+
+test('Orbies settings expose a toggle and app picker for the sixth quick action', () => {
+  const { window } = boot();
+  const d = window.document;
+  d.querySelector('[data-open="rumi"]').click();
+  d.querySelector('#rumiView [data-go="settings"]').click();
+  const toggle = d.querySelector('#rumiView [data-set="quickActionEnabled"]');
+  const picker = d.querySelector('#rumiView [data-quick-action]');
+  assert.ok(toggle, 'quick action can be switched on or off in Orbies');
+  assert.ok(picker, 'quick action destination can be selected');
+  picker.value = 'notes';
+  picker.dispatchEvent(new window.Event('change', { bubbles: true }));
+  toggle.click();
+  window.ShytphoneRumi.flush();
+  const settings = JSON.parse(window.localStorage.getItem(RKEY)).settings;
+  assert.equal(settings.quickAction, 'notes');
+  assert.equal(settings.quickActionEnabled, false);
+});
