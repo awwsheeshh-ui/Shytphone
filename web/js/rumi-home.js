@@ -86,7 +86,7 @@ const lowMotion = () => store.get().settings.animation === 'low' || store.get().
 const stack = ['home'];
 let main = null, preview = null, draft = null, studioTab = 'identity', lookCat = 'head', memEdit = null, game = null, toastT = 0, ticker = 0, unsubs = [];
 const screen = () => stack[stack.length - 1];
-const titles = { home: 'Rumi’s Home', customize: 'Customize', memories: 'Memories', activities: 'Activities', settings: 'Settings', play: 'Play' };
+const titles = { home: 'Orbies', customize: 'Customize', memories: 'Memories', activities: 'Activities', settings: 'Settings', play: 'Play' };
 const cloneAppearance = () => JSON.parse(JSON.stringify(store.get().appearance));
 const name = () => store.displayName();
 const scene = () => store.SCENES.find(s => s.id === (draft && screen() === 'customize' ? draft.scene : store.get().appearance.scene)) || store.SCENES[0];
@@ -148,7 +148,7 @@ function badges() { const b = $('#rmBadges'); if (b) b.textContent = store.get()
 function renderHome(body) {
   const st = store.get(), pres = st.presence.state, daily = rt()?.director.dailyMessage();
   body.innerHTML = `<section class="rm-hero"><div class="rm-greet" id="rmGreet">${greeting()}</div><div class="rm-stage ${pres}" id="rmStage"></div><div class="rm-chips" id="rmChips">${chips()}</div></section>` +
-    `<div class="rm-home-intro"><p class="eyebrow">YOUR SPACE WITH RUMI</p><p>Choose what you want to do. Each part of her world has its own quiet place.</p></div>` +
+    `<div class="rm-home-intro"><p class="eyebrow">YOUR ORBIES SPACE</p><p>Choose what you want to do. Each part of her world has its own quiet place.</p></div>` +
     `<nav class="rm-home-nav" aria-label="Rumi sections">${[['play', 'Play & chat', '🎾', 'Pet, hug, feed, dance or play Star Catcher'], ['customize', 'Make her yours', '🎨', 'Her name, personality, colours and wardrobe'], ['memories', 'Memories', '💭', 'Teach her what matters to you'], ['activities', 'Activities', '⚡', 'Choose which apps she can react to'], ['settings', 'Settings', '⚙️', 'Presence, quiet hours and privacy']].map(([id, l, e, d]) => `<button type="button" data-go="${id}"><span class="rm-nav-icon">${e}</span><span class="rm-nav-copy"><strong>${l}</strong><small>${d}</small></span><span class="rm-nav-arrow" aria-hidden="true">›</span></button>`).join('')}</nav>` +
     `<div class="rm-presence"><span>${pres === 'awake' ? '☀️ Awake and with you' : pres === 'sleeping' ? '💤 Sleeping peacefully' : '🙈 Hidden for now'}</span>${pres === 'awake' ? '<button type="button" data-presence="sleeping">Put to sleep</button><button type="button" data-presence="hidden">Hide</button>' : pres === 'sleeping' ? '<button type="button" class="primary" data-presence="awake">Wake her up</button>' : '<button type="button" class="primary" data-presence="awake">Bring her back</button>'}</div>` +
     (daily ? `<section class="rm-card daily"><p class="eyebrow">TODAY’S LITTLE NOTE</p><p class="rm-daily">${esc(daily.text)}</p>${daily.done ? '<p class="rm-done">✓ Done today — Rumi is proud of you!</p>' : `<button type="button" class="rm-btn" data-daily>${esc(daily.cta)}</button>`}</section>` : '') +
