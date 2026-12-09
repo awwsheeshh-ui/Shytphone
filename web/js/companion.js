@@ -55,18 +55,14 @@ const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
 const POD_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><g class="pod-base"><path d="M10 54A40 40 0 0 0 90 54Z" fill="#fbf8f8" stroke="#4a3a3d" stroke-width="3" stroke-linejoin="round"/><path d="M64 90A40 40 0 0 0 90 54L74 60Z" fill="#e9dfe2" opacity=".7"/><ellipse cx="50" cy="54" rx="40" ry="9" fill="#5b3a42" stroke="#4a3a3d" stroke-width="3"/><ellipse cx="50" cy="55" rx="31" ry="6" fill="#f6b8c6"/><ellipse class="pod-glow" cx="50" cy="54" rx="36" ry="8" fill="#fff0f4" opacity=".85"/></g><g class="pod-lid"><path d="M10 54A40 40 0 0 1 90 54A40 9 0 0 1 10 54Z" fill="#ea4a4f" stroke="#4a3a3d" stroke-width="3" stroke-linejoin="round"/><path d="M19 40A34 34 0 0 1 44 20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/><path d="M10 54A40 9 0 0 0 90 54" fill="none" stroke="#3a2f33" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="63" r="9.5" fill="#fff" stroke="#3a2f33" stroke-width="3"/><circle class="pod-led" cx="50" cy="63" r="4.6" stroke="#3a2f33" stroke-width="1.6"/></g></svg>';
 const BOW_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#6b463f" stroke-width="2.2" stroke-linejoin="round"><path d="M19 19C12 9 4 11 4 19C4 28 13 28 19 21Z" fill="#f49bb4"/><path d="M21 19C28 9 36 11 36 19C36 28 27 28 21 21Z" fill="#f49bb4"/><ellipse cx="20" cy="20" rx="4" ry="4" fill="#ea7d9d"/></g></svg>';
 const ICON = {
-  dance: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
-  play: '<circle cx="12" cy="12" r="8"/><path d="M4.6 9.5C9 10 14 14 15 19.6M8 4.6c.5 4 3.5 8 11.4 9"/>',
-  pet: '<ellipse cx="12" cy="16.5" rx="5" ry="3.8"/><circle cx="5.5" cy="11" r="1.9"/><circle cx="9.5" cy="6.8" r="1.9"/><circle cx="14.5" cy="6.8" r="1.9"/><circle cx="18.5" cy="11" r="1.9"/>',
-  hug: '<path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.400-7 10-7 10z"/>',
-  feed: '<path d="M12 21c-4-2-6.200-6-6-9 .1-2 2.200-3 6-3s5.900 1 6 3c.2 3-2 7-6 9z"/><path d="M8.500 8.500 12 5l3.500 3.500M12 5V3"/>',
-  sleep: '<path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"/>',
-  talk: '<path d="M4 5h16v11h-9.500L6 20v-4H4z"/>',
-  home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
-  hide: '<path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.600"/><path d="M4 4l16 16"/>',
-  gallery: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/>'
+  screenshot: '<rect x="3" y="6" width="18" height="13" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6M18 3l1 1m-1 0 1-1"/>',
+  todo: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 10 2 2 5-5M8 16h8"/>',
+  hide: '<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 4l16 16"/>',
+  pat: '<path d="M12 20c-3.8 0-6.5-2.5-6.5-5.6 0-2.3 1.6-3.8 3.4-3.8 1.3 0 2.2.8 3.1 1.8.9-1 1.8-1.8 3.1-1.8 1.8 0 3.4 1.5 3.4 3.8C18.5 17.5 15.8 20 12 20z"/><circle cx="5.5" cy="7" r="1.5"/><circle cx="9.5" cy="4.5" r="1.5"/><circle cx="14.5" cy="4.5" r="1.5"/><circle cx="18.5" cy="7" r="1.5"/>',
+  note: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+  quick: '<path d="m13 2-9 12h7l-1 8 10-13h-7z"/>'
 };
-const MENU = [['dance', 'Dance'], ['play', 'Play'], ['pet', 'Pet'], ['hug', 'Hug'], ['feed', 'Feed'], ['sleep', 'Sleep'], ['talk', 'Talk'], ['gallery', 'Gallery'], ['hide', 'Hide'], ['home', 'Home']];
+const MENU = [['screenshot', 'Screenshot'], ['todo', 'To-do'], ['hide', 'Hide'], ['pat', 'Pat'], ['note', 'Note'], ['quick', 'Quick action']];
 
 const root = document.createElement('aside');
 root.id = 'shy-companion'; root.className = 'edge-r'; root.dataset.mood = 'idle';
@@ -75,9 +71,9 @@ root.innerHTML =
   '<div class="sc-stage"><div class="sc-shadow"></div>' +
   '<div class="sc-pod-wrap"><button type="button" class="sc-pod pod-closed" aria-label="Wake her up">' + POD_SVG + '<span class="sc-zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span></button></div>' +
   '<div class="sc-float"><div class="sc-travel"><div class="sc-actor"><button type="button" class="sc-character" aria-label="Companion — tap for actions, drag to move">' + Art.svg() + '</button></div></div></div>' +
-  '<div class="sc-fx" aria-hidden="true"></div></div>' +
+  '<div class="sc-fx" aria-hidden="true"></div><div class="sc-camera-effect" aria-hidden="true">📸</div></div>' +
   '<div class="sc-bubble" role="status" aria-live="polite"></div>' +
-  '<div class="sc-menu" role="menu" aria-label="Companion actions"><div class="sc-menu-title">Companion</div>' +
+  '<div class="sc-menu" role="menu" aria-label="Orbi quick actions"><div class="sc-menu-title">' + R.displayName() + ' · Quick actions</div>' +
   MENU.map(([id, label]) => '<button type="button" role="menuitem" data-action="' + id + '"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[id] + '</svg>' + label + '</button>').join('') + '</div>' +
   '<button type="button" class="sc-peek" aria-label="Bring her back">' + BOW_SVG + '</button>';
 document.body.appendChild(root);
@@ -223,9 +219,37 @@ function endAct(delay, finalMood = 'idle', finalMs = 0) {
 }
 function runAction(a) {
   if (busy || data.sleeping) return;
-  const fn = { dance: doDance, play: doPlay, pet: doPet, hug: doHug, feed: doFeed, sleep: startSleep, talk: doTalk, hide: doHide, home: () => window.ShytphoneOpenApp?.('rumi'), gallery: () => window.ShytphoneOpenApp?.('gallery') }[a];
+  const fn = { screenshot: doScreenshot, todo: openLyfTodo, hide: doHide, pat: doPat, note: () => window.ShytphoneOpenApp?.('notes'), quick: runQuickAction }[a];
   const LOGS = { dance: 'You danced with Rumi', play: 'You played with Rumi', pet: 'You petted Rumi', hug: 'You hugged Rumi', feed: 'You fed Rumi', sleep: 'You put Rumi to bed', talk: 'You chatted with Rumi', hide: 'You let Rumi hide for a bit' };
   if (fn) { if (LOGS[a]) R.addHistory('you', LOGS[a]); fn(); }
+}
+function openLyfTodo() {
+  window.ShytphoneOpenApp?.('shytlyf');
+  window.ShytphoneLyf?.showTab?.('todo');
+}
+function runQuickAction() {
+  const settings = R.get().settings;
+  if (settings.quickActionEnabled === false) { say('Quick action is turned off in Orbies settings.', 2400, true); return; }
+  const route = settings.quickAction || 'gallery';
+  if (typeof window.ShytphoneOpenApp !== 'function') { say('That app is not available right now.', 2200, true); return; }
+  window.ShytphoneOpenApp(route);
+}
+function doScreenshot() {
+  const capture = window.ShytphoneNative?.captureScreenshot;
+  if (typeof capture !== 'function') { say('Screenshot capture is available in the Shytphone APK.', 2600, true); return; }
+  let started = false;
+  try { started = capture.call(window.ShytphoneNative) !== false; } catch (_) { started = false; }
+  if (!started) { say('Could not capture the screen. Try again.', 2200, true); return; }
+  beginAct(); root.classList.add('camera-capture'); setMood('excited');
+  playAnim('a-hop2'); say('Say cheese! 📸', 1500, true);
+  later(() => { root.classList.remove('camera-capture'); releaseAct(); setMood('happy', 1300); emit('star'); }, 1050);
+}
+function doPat() {
+  const r = brain.interact('pet'); beginAct(); hideBubble();
+  setMood('blushing', 2100); emit('hand');
+  later(() => { playAnim('a-squish'); emit('heart'); }, 260);
+  later(() => { playAnim('a-squish'); emit('heart'); say(r.say || 'That feels nice…', 1500, true); }, 820);
+  endAct(1750, 'blushing', 1500);
 }
 function doDance() {
   const r = brain.interact('dance'); beginAct(); hideBubble();
@@ -409,11 +433,10 @@ function endDrag(vx) {
 function charTap() {
   if (busy || data.sleeping) return;
   const now = Date.now();
-  if (now - lastTapAt < 340) { lastTapAt = 0; closeMenu(); react(brain.interact('doubleTap')); openMenu(); return; }
+  if (now - lastTapAt < 340) { lastTapAt = 0; closeMenu(); react(brain.interact('doubleTap')); return; }
   lastTapAt = now;
   if (menuOpen) { closeMenu(); return; }
   const r = brain.interact('tap'); react(r);
-  if (!r.tantrum) openMenu();
 }
 function charLong() { if (busy || data.sleeping) return; react(brain.interact('longPress')); openMenu(); }
 bindPointer(character, { onTap: charTap, onLong: charLong, canDrag: () => !busy });
