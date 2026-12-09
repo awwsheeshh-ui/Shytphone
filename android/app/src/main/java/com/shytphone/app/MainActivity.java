@@ -7,6 +7,7 @@ import android.graphics.Canvas;
 import android.os.Build;
 import android.os.Environment;
 import android.content.ContentValues;
+import android.content.Intent;
 import android.net.Uri;
 import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
@@ -76,6 +77,25 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private final class ShytphoneBridge {
+
+        @JavascriptInterface
+        public boolean openSheeshNotes() {
+            try {
+                Intent launch = getPackageManager().getLaunchIntentForPackage("com.awwsheeshh.sheeshsphone");
+                if (launch == null) {
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this, "Sheesh's Phone is not installed", Toast.LENGTH_SHORT).show());
+                    return false;
+                }
+                launch.putExtra("open_sheesh_notes", true);
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(launch);
+                return true;
+            } catch (Exception error) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Could not open Sheesh's Phone", Toast.LENGTH_SHORT).show());
+                return false;
+            }
+        }
+
         @JavascriptInterface
         public boolean captureScreenshot() {
             runOnUiThread(() -> {
