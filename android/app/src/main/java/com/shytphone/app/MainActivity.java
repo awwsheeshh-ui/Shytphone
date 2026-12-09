@@ -74,6 +74,28 @@ public class MainActivity extends AppCompatActivity {
         root.addView(webView);
         setContentView(root);
         webView.loadUrl("file:///android_asset/index.html");
+        dispatchShytLyfTodoIntent(getIntent());
+    }
+
+
+    private void dispatchShytLyfTodoIntent(Intent intent) {
+        if (intent == null || !intent.getBooleanExtra("open_shytlyf_todo", false)) return;
+        final String ready = "(function(){return typeof window.ShytphoneOpenApp==='function'})()";
+        final String open = "(function(){window.ShytphoneOpenApp('shytlyf');setTimeout(function(){window.ShytphoneLyf?.showTab?.('todo')},350)})()";
+        webView.postDelayed(new Runnable() {
+            int tries = 0;
+            @Override public void run() {
+                if (webView == null || !intent.getBooleanExtra("open_shytlyf_todo", false)) return;
+                webView.evaluateJavascript(ready, result -> {
+                    if ("true".equals(result)) {
+                        webView.evaluateJavascript(open, null);
+                        intent.removeExtra("open_shytlyf_todo");
+                    } else if (tries++ < 24) {
+                        webView.postDelayed(this, 500L);
+                    }
+                });
+            }
+        }, 700L);
     }
 
     private final class ShytphoneBridge {
