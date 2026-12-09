@@ -227,13 +227,21 @@ function endAct(delay, finalMood = 'idle', finalMs = 0) {
 }
 function runAction(a) {
   if (busy || data.sleeping) return;
-  const fn = { screenshot: doScreenshot, todo: openLyfTodo, hide: doHide, pat: doPat, note: () => window.ShytphoneOpenApp?.('notes'), quick: runQuickAction }[a];
+  const fn = { screenshot: doScreenshot, todo: openLyfTodo, hide: doHide, pat: doPat, note: openSheeshNotes, quick: runQuickAction }[a];
   const LOGS = { dance: 'You danced with Rumi', play: 'You played with Rumi', pet: 'You petted Rumi', hug: 'You hugged Rumi', feed: 'You fed Rumi', sleep: 'You put Rumi to bed', talk: 'You chatted with Rumi', hide: 'You let Rumi hide for a bit' };
   if (fn) { if (LOGS[a]) R.addHistory('you', LOGS[a]); fn(); }
 }
 function openLyfTodo() {
-  window.ShytphoneOpenApp?.('shytlyf');
   window.ShytphoneLyf?.showTab?.('todo');
+  window.ShytphoneOpenApp?.('shytlyf');
+}
+function openSheeshNotes() {
+  if (typeof window.ShytphoneNative?.openSheeshNotes === 'function') {
+    const ok = window.ShytphoneNative.openSheeshNotes();
+    if (ok === false) say("Sheesh's Phone isn't installed yet.", 2400, true);
+    return;
+  }
+  say("Open Notes from Sheesh's Phone APK to use this shortcut.", 2400, true);
 }
 function runQuickAction() {
   const settings = R.get().settings;
