@@ -198,6 +198,14 @@ function hideBubble() { clearTimeout(bubbleT); bubble.classList.remove('show'); 
 /* -------------------------------------------------------------------- menu */
 function openMenu() {
   if (busy || data.sleeping) return;
+  const colors = R.get().appearance?.colors || {};
+  root.style.setProperty('--orbi-primary', colors.primary || '#ffdce2');
+  root.style.setProperty('--orbi-secondary', colors.secondary || '#f49bb4');
+  root.style.setProperty('--orbi-accent', colors.accent || '#f26d8b');
+  const heading = menu.querySelector('.sc-menu-title');
+  if (heading) heading.textContent = R.displayName() + ' · Quick actions';
+  const quick = menu.querySelector('[data-action="quick"]');
+  if (quick) quick.disabled = R.get().settings.quickActionEnabled === false;
   updateSides(); hideBubble(); menuOpen = true; root.classList.add('menu-open');
   clearTimeout(menuT); menuT = setTimeout(closeMenu, 9000);
 }
