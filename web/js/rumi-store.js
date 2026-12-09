@@ -48,7 +48,7 @@
         scene: 'blossom'
       },
       settings: {
-        enabled: true, floating: true, reactions: true, random: true, bubbles: true, reminders: true,
+        enabled: true, floating: true, reactions: true, random: true, bubbles: true, reminders: true, quickActionEnabled: true, quickAction: 'gallery',
         frequency: 'normal', animation: 'normal', sound: false, battery: false,
         quiet: { on: false, from: '22:00', to: '07:00' },
         sources: SOURCES.reduce(function (o, s) { o[s] = true; return o; }, {})
@@ -87,7 +87,8 @@
     ['primary', 'secondary', 'accent', 'eyes'].forEach(function (k) { if (a.colors && HEX.test(a.colors[k] || '')) d.appearance.colors[k] = a.colors[k].toLowerCase(); });
     Object.keys(d.appearance.items).forEach(function (k) { var v = a.items && a.items[k]; if (typeof v === 'string' && /^[a-zA-Z0-9-]{1,24}$/.test(v)) d.appearance.items[k] = v; });
     d.appearance.scene = SCENES.some(function (x) { return x.id === a.scene; }) ? a.scene : 'blossom';
-    ['enabled', 'floating', 'reactions', 'random', 'bubbles', 'reminders', 'sound', 'battery'].forEach(function (k) { d.settings[k] = bool(s[k], d.settings[k]); });
+    ['enabled', 'floating', 'reactions', 'random', 'bubbles', 'reminders', 'sound', 'battery', 'quickActionEnabled'].forEach(function (k) { d.settings[k] = bool(s[k], d.settings[k]); });
+    d.settings.quickAction = oneOf(s.quickAction, ['gallery','music','musicV2','notes','journal','shytlyf','todo','goals','clock','calculator','browser','widgets','records','sheeshLyf','sheeshLyf2','appstore'], 'gallery');
     d.settings.frequency = oneOf(s.frequency, FREQS, 'normal'); d.settings.animation = oneOf(s.animation, INTENSITY, 'normal');
     if (s.quiet) { d.settings.quiet.on = bool(s.quiet.on, false); if (TIME.test(s.quiet.from || '')) d.settings.quiet.from = s.quiet.from; if (TIME.test(s.quiet.to || '')) d.settings.quiet.to = s.quiet.to; }
     SOURCES.forEach(function (k) { if (s.sources) d.settings.sources[k] = bool(s.sources[k], true); });
