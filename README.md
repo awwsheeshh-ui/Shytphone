@@ -31,3 +31,7 @@ A pink, cat-like companion floats above the launcher and every app. Code: `web/j
 ## Rumi's Home
 
 Rumi (the floating companion) now has her own app, **Rumi's Home**, with a shared state manager (`web/js/rumi-store.js`), a central activity bus (`web/js/rumi-events.js`) and one director (`web/js/rumi-director.js`) that drives both the app and the floating companion. Customization, memories, personality, quiet hours and activity reactions are documented in `docs/rumi.md`. Rumi's data is stored locally per account and is not part of cloud preference sync. Tests: `tests/rumi.test.js`.
+
+## Android parity features
+
+Journal 2, Toolbox (incl. a PDF compressor), Re-Focus (Focus Guard), Gallery Pro, Backup & restore and grouped Settings were ported from the Android app. Android-only parts were replaced with Mini App bypasses or skipped; see `docs/miniapp-parity.md`.
