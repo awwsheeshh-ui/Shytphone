@@ -29,7 +29,8 @@ jobs:
         run: |
           git fetch origin main
           git checkout origin/main -- web
-          bash android/sync-web-assets.sh web
+          cd android
+          bash sync-web-assets.sh ../web
       - name: Create Gradle wrapper
         working-directory: android
         run: gradle wrapper --gradle-version 8.5
