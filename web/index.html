@@ -12,6 +12,9 @@
 <link rel="stylesheet" href="/css/sheesh-lyf.css">
 <link rel="stylesheet" href="/css/music.css">
 <link rel="stylesheet" href="/css/music-v2.css">
+<link rel="stylesheet" href="/css/journal2.css">
+<link rel="stylesheet" href="/css/toolbox.css">
+<link rel="stylesheet" href="/css/refocus.css">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     /* Keep the launcher hidden until the server confirms an unlocked session. */
@@ -34,6 +37,7 @@
             <span class="app-art music-art"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M19 34.5V11.2c0-1 .7-1.7 1.7-1.9l16-3.2c1.2-.2 2.3.6 2.3 1.8V29" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="13.5" cy="35" rx="6.5" ry="5.2" fill="#fff"/><ellipse cx="34" cy="31" rx="6.5" ry="5.2" fill="#fff"/></svg></span><b>Music</b>
           </button>
           <button class="app-icon" data-open="musicV2"><span class="app-art musicv2-art"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M8 27a16 16 0 0 1 32 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="5" y="25" width="9" height="15" rx="4.5" fill="#fff"/><rect x="34" y="25" width="9" height="15" rx="4.5" fill="#fff"/><path d="M14 36a14 14 0 0 0 10 4" fill="none" stroke="#00000030" stroke-width="2" stroke-linecap="round"/></svg></span><b>Music v2</b></button>          <button class="app-icon" data-open="journal"><span class="app-art journal-art"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M24 14c-4.5-3.2-10-4-16-3.2V37c6-.8 11.5 0 16 3.2 4.5-3.2 10-4 16-3.2V10.8c-6-.8-11.5 0-16 3.2z" fill="#fff"/><path d="M24 14v26" stroke="#00000030" stroke-width="1.6"/><path d="M11 18h8M11 23h8M29 18h8M29 23h8" stroke="#00000030" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>Journal</b></button>
+          <button class="app-icon" data-open="journal2"><span class="app-art journal-art"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M24 14c-4.5-3.2-10-4-16-3.2V37c6-.8 11.5 0 16 3.2 4.5-3.2 10-4 16-3.2V10.8c-6-.8-11.5 0-16 3.2z" fill="#fff"/><path d="M24 14v26" stroke="#00000030" stroke-width="1.6"/><path d="M11 18h8M11 23h8M29 18h8M29 23h8" stroke="#00000030" stroke-width="1.6" stroke-linecap="round"/><circle cx="37" cy="11" r="7" fill="#c9764f"/><text x="37" y="14.6" font-size="10" font-weight="800" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif">2</text></svg></span><b>Journal 2</b></button>
           <button class="app-icon" data-open="sheeshLyf"><span class="app-art sheesh-lyf-art"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="15" r="7" fill="#ffd24d" stroke="none"/><path d="M24 40V28M24 32c0-6-4-8-10-8 0 6 4 8 10 8zM24 30c0-5 3-7 9-7 0 5-3 7-9 7z"/></svg></span><b>Sheesh's Lyf</b></button>
           <button class="app-icon" data-open="notes">
             <span class="app-art notes-art"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M11 6h19l8 8v26a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="#fff"/><path d="M30 6v8h8z" fill="#00000030"/><path d="M15 22h18M15 28h18M15 34h11" stroke="#00000030" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>Notes</b>
@@ -93,6 +97,10 @@
           <button class="app-icon" data-open="shytlyf">
             <span class="app-art shytlyf-art"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M24 4l4.6 12.4L41 21l-12.4 4.6L24 38l-4.6-12.4L7 21l12.4-4.6z" fill="#fff"/><path d="M38 33l1.8 4.6L44.4 39l-4.6 1.8L38 45.4l-1.8-4.6L31.6 39l4.6-1.4z" fill="#fff" opacity=".75"/></svg></span><b>Shyt Lyf</b>
           </button>
+          <button class="app-icon" data-open="toolbox" aria-label="Open Toolbox">
+            <span class="app-art toolbox-art"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="15" width="36" height="27" rx="6"/><path d="M17 15v-4a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v4M6 25h36M20 25v5h8v-5"/></svg></span><b>Toolbox</b>
+          </button>
+          <button class="app-icon" data-open="refocus"><span class="app-art refocus-art"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6h22M13 42h22"/><path d="M15 6c0 9 6 12 9 18-3 6-9 9-9 18M33 6c0 9-6 12-9 18 3 6 9 9 9 18"/><path d="M19 38c3-3 7-3 10 0" fill="currentColor" stroke="none"/></svg></span><b>Re-Focus</b></button>
         </div>
 </section>
     </div>
@@ -354,13 +362,19 @@
       <div class="mx-sheet-body" id="v2_mxSheetBody"></div>
     </div>
   </section>
-  <section class="app-view hidden" id="galleryView"><div class="gallery-header"><button class="back-btn" data-close>←</button><div class="gallery-title"><p class="eyebrow">YOUR STORAGE</p><h2>Gallery</h2></div><button class="gallery-sync" id="gallerySync" aria-label="Sync gallery"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 11.9-3"/></svg></button></div><div class="gallery-status" id="galleryStatus">Your private Gallery · DM the bot /gallery to add photos</div><div class="gallery-selection-bar hidden" id="gallerySelectionBar"><span id="gallerySelectionCount">0 selected</span><button type="button" id="gallerySelectionCancel">Cancel</button><button type="button" id="gallerySelectionDelete">Delete</button></div><div class="gallery-grid" id="galleryGrid"></div><button type="button" class="hidden" id="galleryMore">Load more</button><div class="gallery-empty hidden" id="galleryEmpty"><strong>No photos yet</strong><p>Open your Shytphone bot chat, send <b>/gallery</b>, then send photos or image files. Send <b>/done</b> when finished, then sync here.</p></div><div class="gallery-viewer hidden" id="galleryViewer"><button id="galleryViewerClose" aria-label="Close">×</button><img id="galleryViewerImage" alt="Gallery image"><p id="galleryViewerCaption"></p></div></section>
+  <section class="app-view hidden" id="galleryView"><div class="gallery-header"><button class="back-btn" data-close>←</button><div class="gallery-title"><p class="eyebrow">YOUR STORAGE</p><h2>Gallery</h2></div><button class="gallery-sync" id="gallerySync" aria-label="Sync gallery"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 11.9-3"/></svg></button></div><div class="gallery-status" id="galleryStatus">Your private Gallery · DM the bot /gallery to add photos</div><div class="gallery-selection-bar hidden" id="gallerySelectionBar"><span id="gallerySelectionCount">0 selected</span><button type="button" id="gallerySelectionCancel">Cancel</button><button type="button" id="gallerySelectionDelete">Delete</button></div><div class="gallery-grid" id="galleryGrid"></div><button type="button" class="hidden" id="galleryMore">Load more</button><div class="gallery-empty hidden" id="galleryEmpty"><strong>No photos yet</strong><p>Open your Shytphone bot chat, send <b>/gallery</b>, then send photos or image files. Send <b>/done</b> when finished, then sync here. You can also tap <b>+</b> to import photos from this device.</p></div><div class="gallery-viewer hidden" id="galleryViewer"><button id="galleryViewerClose" aria-label="Close">×</button><img id="galleryViewerImage" alt="Gallery image"><p id="galleryViewerCaption"></p></div></section>
   <section class="app-view hidden" id="settingsView">
     <div class="settings-screen">
       <header class="settings-header"><div><p class="eyebrow">PHONE</p><h2>Settings</h2></div></header>
+      <h3 class="sc-settings-title" id="appearanceSettingsTitle">Appearance</h3>
       <section class="settings-card"><span class="settings-icon">◐</span><div><strong>Appearance</strong><small>Choose your app theme</small></div><button type="button" id="themeToggle" class="settings-toggle" role="switch" aria-checked="false"><span></span></button></section>
       <section class="settings-card"><span class="settings-icon">↕</span><div><strong>Auto-hide navigation</strong><small>Hide the phone buttons while scrolling</small></div><button type="button" id="navAutoHideToggle" class="settings-toggle" role="switch" aria-checked="false"><span></span></button></section>
       <p class="settings-note">Navigation buttons return when scrolling stops.</p>
+      <h3 class="sc-settings-title" id="backupSettingsTitle">Backup &amp; restore</h3>
+      <section class="settings-card backup-card"><span class="settings-icon">⇩</span><div><strong>Device backup</strong><small>Saves settings, Re-Focus data and everything kept only on this device. Notes, To-Do, Goals and Journal already sync to your account. Telegram cannot save files directly, so the backup is sent to your chat with the bot.</small>
+        <input id="backupPass" class="backup-pass" type="password" autocomplete="new-password" maxlength="100" placeholder="Passphrase (optional, encrypts the file)" aria-label="Backup passphrase">
+        <div class="sc-btn-row"><button type="button" id="backupCreate">Create backup</button><button type="button" id="backupRestore">Restore…</button></div>
+        <p class="backup-status" id="backupStatus" role="status" aria-live="polite"></p></div></section>
     </div>
   </section>
 
@@ -396,6 +410,41 @@
     <button type="button" class="sync-conflict hidden" id="claudeJournalSyncResolve">Resolve Journal sync conflict</button>
     <button type="button" class="sync-conflict hidden" id="claudeJournalSyncBackup">Download Journal conflict backup</button>
   </section>
+
+  <section class="app-view hidden" id="journal2View" aria-label="Journal 2">
+    <button type="button" class="sync-conflict hidden" id="journal2SyncResolve">Resolve Journal 2 sync conflict</button>
+    <button type="button" class="sync-conflict hidden" id="journal2SyncBackup">Download Journal 2 conflict backup</button>
+  </section>
+
+  <section class="app-view hidden" id="toolboxView" aria-label="Toolbox">
+    <div class="toolbox-screen" id="toolboxHome">
+      <header class="toolbox-head"><div><p class="eyebrow">EVERYDAY UTILITIES</p><h1>Toolbox</h1></div><button class="toolbox-close" data-close aria-label="Close Toolbox">×</button></header>
+      <p class="toolbox-subtitle">Simple tools. Real results. Process files right on your phone. Nothing is uploaded.</p>
+      <div class="toolbox-grid" aria-label="Available tools">
+        <button class="toolbox-tile" type="button" data-toolbox-tool="pdf"><span class="toolbox-tile-icon"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M9 14h8M9 17h5"/></svg></span><span><strong>PDF Compressor</strong><small>Reduce PDF size</small></span></button>
+        <button class="toolbox-tile" type="button" data-toolbox-tool="resize"><span class="toolbox-tile-icon"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></span><span><strong>Image Resizer</strong><small>Set exact dimensions</small></span></button>
+        <button class="toolbox-tile" type="button" data-toolbox-tool="compress"><span class="toolbox-tile-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h11M4 17h7M18 10l2 2-2 2"/></svg></span><span><strong>Image Compressor</strong><small>Reduce image size</small></span></button>
+
+      </div>
+    </div>
+    <div class="toolbox-work hidden" id="toolboxWork">
+      <header class="toolbox-work-head"><button type="button" class="tb-back" id="tbBack" aria-label="Back to Toolbox">←</button><div><h2 class="tb-work-title" id="tbTitle">Tool</h2><p class="tb-work-detail" id="tbDetail"></p></div></header>
+      <div class="tb-card">
+        <div class="tb-file-area" id="tbFileArea"><span class="tb-file-mark">＋</span><strong>Select a file</strong><p id="tbFileName">Choose a PDF or image from your device</p><button type="button" class="tb-secondary" id="tbChoose" style="margin-top:14px">Browse files</button></div>
+        <input id="tbFile" type="file" hidden>
+        <p class="tb-hint" id="tbSelected">No file selected</p>
+        <div class="tb-preview-wrap hidden" id="tbPreviewWrap"><img class="tb-preview" id="tbPreview" alt="Selected image preview"></div>
+        <button type="button" class="tb-secondary" id="tbChooseAgain" style="margin-top:10px">Choose another image</button>
+      </div>
+      <div class="tb-card" id="tbSettings"></div>
+      <button type="button" class="tb-primary" id="tbRun" disabled>Process file</button>
+      <p class="tb-status" id="tbStatus" role="status" aria-live="polite">Choose a file to get started.</p>
+    </div>
+  </section>
+
+  <section class="app-view hidden" id="refocusView" aria-label="Re-Focus"></section>
+
+
 
   <section class="app-view hidden" id="sheeshLyfView" aria-label="Sheesh's Lyf"></section>
 
@@ -612,6 +661,9 @@
         <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="todo"><div class="recent-card-screen todo"><span class="screen-bar">Today</span><i></i><i></i><i class="short"></i></div><span class="recent-card-label"><span class="recent-icon todo-art">✓</span>To-Do</span></button><button type="button" class="recent-card-close" data-dismiss-recent="todo" aria-label="Dismiss To-Do">×</button></article>
         <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="sheeshLyf"><div class="recent-card-screen"><strong>❀</strong></div><span class="recent-card-label">Sheesh's Lyf</span></button><button type="button" class="recent-card-close" data-dismiss-recent="sheeshLyf" aria-label="Dismiss Sheesh's Lyf">×</button></article>
         <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="journal"><div class="recent-card-screen"><strong>✎</strong></div><span class="recent-card-label">Journal</span></button><button type="button" class="recent-card-close" data-dismiss-recent="journal" aria-label="Dismiss Journal">×</button></article>
+        <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="journal2"><div class="recent-card-screen"><strong>✎</strong></div><span class="recent-card-label">Journal 2</span></button><button type="button" class="recent-card-close" data-dismiss-recent="journal2" aria-label="Dismiss Journal 2">×</button></article>
+        <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="toolbox"><div class="recent-card-screen"><strong>⚒</strong></div><span class="recent-card-label">Toolbox</span></button><button type="button" class="recent-card-close" data-dismiss-recent="toolbox" aria-label="Dismiss Toolbox">×</button></article>
+        <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="refocus"><div class="recent-card-screen"><strong>⏳</strong></div><span class="recent-card-label">Re-Focus</span></button><button type="button" class="recent-card-close" data-dismiss-recent="refocus" aria-label="Dismiss Re-Focus">×</button></article>
         <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="widgets"><div class="recent-card-screen"><strong>▦</strong></div><span class="recent-card-label">Widgets</span></button><button type="button" class="recent-card-close" data-dismiss-recent="widgets" aria-label="Dismiss Widgets">×</button></article>
         <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="goals"><div class="recent-card-screen"><strong>✦</strong></div><span class="recent-card-label">Goals</span></button><button type="button" class="recent-card-close" data-dismiss-recent="goals" aria-label="Dismiss Goals">×</button></article>
         <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="shytlyf"><div class="recent-card-screen"><strong>☘</strong></div><span class="recent-card-label">Shyt Lyf</span></button><button type="button" class="recent-card-close" data-dismiss-recent="shytlyf" aria-label="Dismiss Shyt Lyf">×</button></article>
@@ -629,6 +681,16 @@
 <script src="/js/music-v2.js"></script>
 <script src="/js/claude-journal-assets.js"></script>
 <script src="/js/claude-journal.js"></script>
+<script src="/js/tg-compat.js"></script>
+<script src="/js/backup.js"></script>
+<script src="/js/toolbox-pdf.js"></script>
+<script src="/js/toolbox.js"></script>
+<script src="/js/journal2-assets.js"></script>
+<script src="/js/journal2.js"></script>
+<script src="/js/journal2-editor.js"></script>
+<script src="/js/refocus-web.js"></script>
+<script src="/js/refocus.js"></script>
+<script src="/js/gallery-pro.js"></script>
 <script src="/js/claude-journal-editor.js"></script>
 <script src="/js/sheesh-lyf-core.js"></script>
 <script src="/js/sheesh-lyf.js"></script>

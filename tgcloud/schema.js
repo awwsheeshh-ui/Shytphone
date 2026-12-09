@@ -50,6 +50,13 @@ export const userClaudeJournal = table('user_claude_journal', {
   updatedAt: integer('updated_at').notNull().default(sql`(unixepoch())`),
 });
 
+// Journal 2 keeps its snapshot separate from the original Journal apps.
+export const userClaudeJournal2 = table('user_claude_journal2', {
+  userId: integer('user_id').primaryKey(),
+  entries: json('entries').notNull(),
+  updatedAt: integer('updated_at').notNull().default(sql`(unixepoch())`),
+});
+
 // Sheesh's Lyf is a separate app from Shyt Lyf (user_shyt_lyf).
 export const userSheeshLyf = table('user_sheesh_lyf', {
   userId: integer('user_id').primaryKey(),
