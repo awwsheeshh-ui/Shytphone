@@ -108,8 +108,8 @@ test('companion mounts into the real launcher without breaking it', () => {
   assert.ok(d.getElementById('shy-companion'), 'companion element');
   assert.equal(d.querySelectorAll('#shy-companion').length, 1);
   assert.ok(d.querySelector('#shy-companion .sc-art'));
-  assert.equal(d.querySelectorAll('#shy-companion [data-action]').length, 9);
-  assert.deepEqual([...d.querySelectorAll('#shy-companion [data-action]')].map(b => b.dataset.action), ['dance', 'play', 'pet', 'hug', 'feed', 'sleep', 'talk', 'hide', 'home']);
+  assert.equal(d.querySelectorAll('#shy-companion [data-action]').length, 6);
+  assert.deepEqual([...d.querySelectorAll('#shy-companion [data-action]')].map(b => b.dataset.action), ['screenshot', 'todo', 'hide', 'pat', 'note', 'quick']);
   d.querySelector('[data-open="settings"]').click();
   assert.equal(d.getElementById('settingsView').classList.contains('hidden'), false, 'launcher still opens apps');
   assert.ok(d.getElementById('shy-companion'), 'still present while an app is open');
@@ -163,4 +163,18 @@ test('destroy() removes the element and its listeners cleanly', () => {
   window.ShytphoneCompanion.destroy();
   assert.equal(window.document.getElementById('shy-companion'), null);
   assert.equal(window.__shyCompanionLoaded, false);
+});
+
+test('Orbi quick action preferences are validated and persist per account', () => {
+  const { window } = boot();
+  const R = window.ShytphoneRumi;
+  R.setSetting('quickAction', 'shytlyf');
+  R.setSetting('quickActionEnabled', false);
+  R.flush();
+  const saved = JSON.parse(window.localStorage.getItem(RKEY)).settings;
+  assert.equal(saved.quickAction, 'shytlyf');
+  assert.equal(saved.quickActionEnabled, false);
+  const restored = window.ShytphoneRumiStore.sanitize({ settings: { quickAction: 'not-an-app', quickActionEnabled: true } });
+  assert.equal(restored.settings.quickAction, 'gallery', 'unknown routes fall back safely');
+  assert.equal(restored.settings.quickActionEnabled, true);
 });
