@@ -2,6 +2,19 @@ package com.shytphone.app;
 
 import android.annotation.SuppressLint;
 import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.os.Build;
+import android.os.Environment;
+import android.content.ContentValues;
+import android.net.Uri;
+import android.provider.MediaStore;
+import android.webkit.JavascriptInterface;
+import android.widget.Toast;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 import android.os.Bundle;
 import android.view.ViewGroup;
 import android.webkit.WebChromeClient;
@@ -49,6 +62,7 @@ public class MainActivity extends AppCompatActivity {
         s.setDisplayZoomControls(false);
 
         webView.setWebChromeClient(new WebChromeClient());
+        webView.addJavascriptInterface(new ShytphoneBridge(), "ShytphoneNative");
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -59,6 +73,50 @@ public class MainActivity extends AppCompatActivity {
         root.addView(webView);
         setContentView(root);
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    private final class ShytphoneBridge {
+        @JavascriptInterface
+        public boolean captureScreenshot() {
+            runOnUiThread(() -> {
+                if (webView == null || webView.getWidth() <= 0 || webView.getHeight() <= 0) {
+                    Toast.makeText(MainActivity.this, "Screenshot unavailable", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                    Toast.makeText(MainActivity.this, "Screenshot saving requires Android 10 or newer", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                Bitmap bitmap = Bitmap.createBitmap(webView.getWidth(), webView.getHeight(), Bitmap.Config.ARGB_8888);
+                webView.draw(new Canvas(bitmap));
+                String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date());
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, "Shytphone-" + stamp + ".png");
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Shytphone");
+                values.put(MediaStore.Images.Media.IS_PENDING, 1);
+                Uri uri = null;
+                try {
+                    uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                    if (uri == null) throw new IllegalStateException("Could not create image");
+                    try (OutputStream output = getContentResolver().openOutputStream(uri)) {
+                        if (output == null || !bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) {
+                            throw new IllegalStateException("Could not write image");
+                        }
+                    }
+                    ContentValues ready = new ContentValues();
+                    ready.put(MediaStore.Images.Media.IS_PENDING, 0);
+                    getContentResolver().update(uri, ready, null, null);
+                    Toast.makeText(MainActivity.this, "Screenshot saved to Pictures/Shytphone", Toast.LENGTH_SHORT).show();
+                } catch (Exception error) {
+                    if (uri != null) getContentResolver().delete(uri, null, null);
+                    Toast.makeText(MainActivity.this, "Could not save screenshot", Toast.LENGTH_SHORT).show();
+                } finally {
+                    bitmap.recycle();
+                }
+            });
+            return true;
+        }
     }
 
     @Override
