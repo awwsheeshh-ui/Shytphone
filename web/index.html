@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#11131b">
 <title>Shytphone</title>
 <link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/store-redesign.css">
 <link rel="stylesheet" href="/css/puter-chat.css">
 <link rel="stylesheet" href="/css/shyt-lyf-redesign.css">
 <link rel="stylesheet" href="/css/journal.css">
@@ -118,14 +119,28 @@
   <section class="app-view hidden" id="appStoreView" aria-label="Shyt Store">
     <div class="store-scroll">
       <div class="store-inner">
-        <header class="store-header"><div><p class="eyebrow">MADE FOR THIS PHONE</p><h1>Shyt Store</h1><p class="store-subtitle" id="storeSubtitle">Only the apps that live in Shytphone.</p></div><button type="button" class="store-close" data-close aria-label="Close store">×</button></header>
-        <div class="store-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="storeSearch" type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off"><button type="button" class="store-search-clear" id="storeSearchClear" aria-label="Clear search" hidden>×</button></div>
+        <header class="store-header">
+          <div class="store-brand">
+            <span class="store-brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M9 15h30l-3 25H12L9 15Z"/><path d="M17 16a7 7 0 0 1 14 0M17 25h14M24 21v10"/></svg></span>
+            <div><p class="eyebrow">MADE FOR SHY_PHONE</p><h1>ShytStore</h1></div>
+          </div>
+          <button type="button" class="store-profile" data-store-profile aria-label="Store profile">S</button>
+        </header>
+        <div class="store-welcome"><div><strong>Discover something new</strong><span id="storeSubtitle">Your apps, all in one place.</span></div><span class="store-welcome-spark" aria-hidden="true">✦</span></div>
+        <div class="store-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="storeSearch" type="search" placeholder="Search apps & experiences" aria-label="Search apps" autocomplete="off"><button type="button" class="store-search-clear" id="storeSearchClear" aria-label="Clear search" hidden>×</button><span class="store-search-shortcut" aria-hidden="true">⌕</span></div>
         <div class="store-categories" id="storeCategories" role="group" aria-label="App categories"></div>
-        <div class="store-featured" id="storeFeatured" aria-label="Featured apps"></div>
-        <div class="store-list-head"><h2 id="storeListTitle">Explore apps</h2><span id="storeCount"></span></div>
+        <section class="store-feature-section"><div class="store-section-heading"><div><span class="store-kicker">HAND-PICKED FOR YOU</span><h2>Featured</h2></div><span class="store-section-note">Swipe to explore</span></div><div class="store-featured" id="storeFeatured" aria-label="Featured apps"></div></section>
+        <div class="store-list-head"><div><span class="store-kicker">THE COLLECTION</span><h2 id="storeListTitle">Explore apps</h2></div><span id="storeCount"></span></div>
         <div class="store-list" id="storeList"></div>
+        <footer class="store-footer"><span>SHYTSTORE</span><span>Made with care for Sheesh's phone</span></footer>
       </div>
     </div>
+    <nav class="store-bottom-nav" aria-label="Store navigation">
+      <button type="button" class="active" data-store-nav="home"><span>⌂</span><small>Home</small></button>
+      <button type="button" data-store-nav="apps"><span>▦</span><small>Apps</small></button>
+      <button type="button" data-store-nav="search"><span>⌕</span><small>Search</small></button>
+      <button type="button" data-store-nav="you"><span>◉</span><small>You</small></button>
+    </nav>
     <div class="store-detail hidden" id="storeDetail"></div>
   </section>
 
