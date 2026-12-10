@@ -377,16 +377,27 @@
     const [status,off]=storeStatus(a);
     return `<article class="store-app-row"><button type="button" class="store-app-main" data-store-detail="${a.id}"><span class="store-app-icon" style="${storeTone(a)}">${storeIcon(a.route)}</span><span class="store-app-copy"><strong>${escapeHtml(a.title)}</strong><small>${escapeHtml(a.tagline)}</small><em><i class="store-dot ${off}"></i>${status}</em></span></button><button type="button" class="store-app-action ${a.installed&&a.onHome?'installed':''}" data-store-action="${a.id}">${storeActionLabel(a)}</button></article>`;
   }
+  function storeAndroidUrl(a){
+    const raw=a.androidApkUrl||a.androidUrl||a.apkUrl||'';
+    try{const u=new URL(raw,location.href);return u.protocol==='https:'?u.href:''}catch(_){return ''}
+  }
   function storeDetailHtml(a){
-    const [status,off]=storeStatus(a);
-    const manage=a.installed?`<div class="store-detail-section"><h3>Manage</h3><div class="store-card store-manage">${a.onHome?`<button type="button" class="store-remove" data-store-remove="${a.id}">Remove from home screen</button>`:''}<button type="button" class="store-uninstall" data-store-uninstall="${a.id}">Uninstall app</button></div></div>`:'';
-    return `<header class="store-detail-top"><button type="button" data-store-back aria-label="Back to store">‹</button><span>APP DETAILS</span><button type="button" data-store-back aria-label="Close details">×</button></header>`+
-    `<div class="store-detail-body" style="${storeTone(a)}"><div class="store-hero"><span class="store-detail-icon">${storeIcon(a.route)}</span><span class="store-category-label">${a.category} · SHYTPHONE</span><h2>${escapeHtml(a.title)}</h2><p class="store-detail-tagline">${escapeHtml(a.tagline)}</p><span class="store-status"><i class="store-dot ${off}"></i>${status}</span></div>`+
-    `<div class="store-detail-actions"><button type="button" class="store-primary" data-store-action="${a.id}">${a.installed?(a.onHome?'Open app':'Add to home screen'):'Reinstall app'}</button></div>`+
-    `<div class="store-detail-section"><h3>About</h3><p class="store-detail-description">${escapeHtml(a.description)}</p></div>`+
-    `<div class="store-detail-section"><h3>Highlights</h3><ul class="store-card store-highlights">${a.highlights.map(h=>'<li>'+escapeHtml(h)+'</li>').join('')}</ul></div>`+
-    `<div class="store-detail-section"><h3>Good to know</h3><div class="store-card store-detail-facts"><div><strong>Built in</strong><span>Designed for Shytphone</span></div><div><strong>Private by design</strong><span>No external app install required</span></div><div><strong>Your data stays safe</strong><span>Saved data is kept if you uninstall</span></div></div></div>`+
-    manage+`</div>`;
+    const [status,off]=storeStatus(a),androidUrl=storeAndroidUrl(a);
+    const manage=a.installed?'<div class="store-detail-section"><h3>Manage app</h3><div class="store-card store-manage">'+(a.onHome?'<button type="button" class="store-remove" data-store-remove="'+a.id+'">Remove from home screen</button>':'')+'<button type="button" class="store-uninstall" data-store-uninstall="'+a.id+'">Uninstall from Sheesh\'s phone</button></div></div>':'';
+    const androidAction=androidUrl
+      ?'<a class="store-install-android" href="'+escapeHtml(androidUrl)+'" target="_blank" rel="noopener" download><span><strong>Install on your phone (Android)</strong><small>Download the Android APK</small></span><b>↓</b></a>'
+      :'<button type="button" class="store-install-android unavailable" data-store-android="'+a.id+'"><span><strong>Install on your phone (Android)</strong><small>Android APK is not published for this app yet</small></span><b>↗</b></button>';
+    return '<div class="store-detail-shell">'+
+      '<header class="store-detail-top"><button type="button" data-store-back aria-label="Back to store">‹</button><span>APP DETAILS</span><button type="button" data-store-back aria-label="Close details">×</button></header>'+
+      '<div class="store-detail-body" style="'+storeTone(a)+'">'+
+        '<div class="store-detail-cover"><span class="store-cover-orbit orbit-one"></span><span class="store-cover-orbit orbit-two"></span><span class="store-detail-icon">'+storeIcon(a.route)+'</span><span class="store-cover-caption">'+escapeHtml(a.category)+' · SHYTSTORE PICK</span></div>'+
+        '<div class="store-detail-heading"><div><h2>'+escapeHtml(a.title)+'</h2><p>'+escapeHtml(a.tagline)+'</p></div><span class="store-status"><i class="store-dot '+off+'"></i>'+status+'</span></div>'+
+        '<div class="store-detail-actions"><button type="button" class="store-primary" data-store-action="'+a.id+'"><span class="store-primary-icon">✦</span><span><strong>'+(a.installed?(a.onHome?'Open in Sheesh\'s phone':'Install in Sheesh\'s phone'):'Install in Sheesh\'s phone')+'</strong><small>'+(a.installed&&a.onHome?'Launch this app inside Shytphone':'Add this app to your Shytphone home screen')+'</small></span><b>›</b></button>'+androidAction+'</div>'+
+        '<div class="store-detail-section"><h3>About this app</h3><p class="store-detail-description">'+escapeHtml(a.description)+'</p></div>'+
+        '<div class="store-detail-section"><h3>What you can do</h3><ul class="store-card store-highlights">'+a.highlights.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')+'</ul></div>'+
+        '<div class="store-detail-section"><h3>App information</h3><div class="store-card store-detail-facts"><div><strong>Made for Shytphone</strong><span>A built-in experience designed for your phone.</span></div><div><strong>Private by design</strong><span>Your personal app data stays in your Shytphone space.</span></div></div></div>'+
+        manage+
+      '</div></div>';
   }
   function renderStore(){
     if(!appStoreView)return;
@@ -423,11 +434,23 @@
     if(remove){const a=find(remove.dataset.storeRemove);window.ShytphoneLauncher?.remove(remove.dataset.storeRemove);renderStore();storeToast((a?a.title:'App')+' removed from home screen');return}
     const uninstall=t.closest('[data-store-uninstall]');
     if(uninstall){const a=find(uninstall.dataset.storeUninstall);if(confirm('Uninstall this app from Shytphone? Its saved data will be kept. You can install it again from Shyt Store.')){window.ShytphoneLauncher?.uninstall(uninstall.dataset.storeUninstall);renderStore();storeToast((a?a.title:'App')+' uninstalled')}return}
+    const android=t.closest('[data-store-android]');
+    if(android){storeToast('The Android APK for this app has not been published yet.');return}
+    const nav=t.closest('[data-store-nav]');
+    if(nav){
+      const tab=nav.dataset.storeNav;
+      appStoreView.querySelectorAll('[data-store-nav]').forEach(x=>x.classList.toggle('active',x===nav));
+      if(tab==='search'){document.getElementById('storeSearch')?.focus();appStoreView.querySelector('.store-scroll')?.scrollTo({top:0,behavior:'smooth'})}
+      else if(tab==='apps'){storeFilter='All';storeQuery='';const input=document.getElementById('storeSearch');if(input)input.value='';renderStore();document.getElementById('storeList')?.scrollIntoView({behavior:'smooth',block:'start'})}
+      else if(tab==='you'){storeFilter='Installed';storeQuery='';const input=document.getElementById('storeSearch');if(input)input.value='';renderStore()}
+      else{storeFilter='All';storeQuery='';const input=document.getElementById('storeSearch');if(input)input.value='';renderStore();appStoreView.querySelector('.store-scroll')?.scrollTo({top:0,behavior:'smooth'})}
+      return;
+    }
     const action=t.closest('[data-store-action]');
-    if(action){const a=find(action.dataset.storeAction);if(!a)return;if(!a.installed||!a.onHome){window.ShytphoneLauncher?.install(a.id);renderStore();storeToast(a.title+' added to home screen')}else{storeSelected=null;renderStore();closeApp();openApp(a.route)}return}
+    if(action){const a=find(action.dataset.storeAction);if(!a)return;if(!a.installed||!a.onHome){window.ShytphoneLauncher?.install(a.id);storeToast(a.title+' installed in Sheesh\'s phone');renderStore()}else{storeSelected=null;renderStore();closeApp();openApp(a.route)}return}
     const category=t.closest('[data-store-category]');if(category){storeFilter=category.dataset.storeCategory;renderStore();return}
     if(t.closest('#storeSearchClear')){storeQuery='';const s=document.getElementById('storeSearch');if(s){s.value='';s.focus()}renderStore();return}
-    const item=t.closest('[data-store-detail]');if(item){storeSelected=item.dataset.storeDetail;renderStore();const d=document.getElementById('storeDetail');if(d)d.scrollTop=0}
+    const item=t.closest('[data-store-detail]');if(item){storeSelected=item.dataset.storeDetail;renderStore();const d=document.getElementById('storeDetail');if(d)d.scrollTop=0;return}
   });
   document.getElementById('storeSearch')?.addEventListener('input',e=>{storeQuery=e.target.value;renderStore()});
   appStoreView?.addEventListener('keydown',e=>{if(e.key==='Escape'&&storeSelected){e.stopPropagation();storeSelected=null;renderStore()}});
