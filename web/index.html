@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="/css/journal2.css">
 <link rel="stylesheet" href="/css/toolbox.css">
 <link rel="stylesheet" href="/css/refocus.css">
+<link rel="stylesheet" href="/css/refocus-pro.css">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     /* Keep the launcher hidden until the server confirms an unlocked session. */
@@ -107,7 +108,7 @@
           <button class="app-icon" data-open="toolbox" aria-label="Open Toolbox">
             <span class="app-art toolbox-art"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="15" width="36" height="27" rx="6"/><path d="M17 15v-4a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v4M6 25h36M20 25v5h8v-5"/></svg></span><b>Toolbox</b>
           </button>
-          <button class="app-icon" data-open="refocus"><span class="app-art refocus-art"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6h22M13 42h22"/><path d="M15 6c0 9 6 12 9 18-3 6-9 9-9 18M33 6c0 9-6 12-9 18 3 6 9 9 9 18"/><path d="M19 38c3-3 7-3 10 0" fill="currentColor" stroke="none"/></svg></span><b>Re-Focus</b></button>
+          <button class="app-icon" data-open="refocus"><span class="app-art refocus-art"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6h22M13 42h22"/><path d="M15 6c0 9 6 12 9 18-3 6-9 9-9 18M33 6c0 9-6 12-9 18 3 6 9 9 9 18"/><path d="M19 38c3-3 7-3 10 0" fill="currentColor" stroke="none"/></svg></span><b>Refocus Pro</b></button>
         </div>
 </section>
     </div>
@@ -385,7 +386,7 @@
       <section class="sc-settings-card"><div><strong>Rumi’s Home</strong><small>Customize her look, personality, memories and reactions</small></div><div class="sc-btn-row"><button type="button" id="scOpenHome">Open Rumi’s Home</button></div></section>
       <section class="sc-settings-card"><div><strong>Controls</strong><small class="sc-status" id="scStatus" role="status" aria-live="polite">Awake and floating around.</small></div><div class="sc-btn-row"><button type="button" id="scReset">Reset position</button><button type="button" id="scSleep">Put to sleep</button><button type="button" id="scWake">Wake up</button></div></section>
       <h3 class="sc-settings-title" id="backupSettingsTitle">Backup &amp; restore</h3>
-      <section class="settings-card backup-card"><span class="settings-icon">⇩</span><div><strong>Device backup</strong><small>Saves settings, Re-Focus data and everything kept only on this device. Notes, To-Do, Goals and Journal already sync to your account. Telegram cannot save files directly, so the backup is sent to your chat with the bot.</small>
+      <section class="settings-card backup-card"><span class="settings-icon">⇩</span><div><strong>Device backup</strong><small>Saves settings, Refocus Pro data and everything kept only on this device. Notes, To-Do, Goals and Journal already sync to your account. Telegram cannot save files directly, so the backup is sent to your chat with the bot.</small>
         <input id="backupPass" class="backup-pass" type="password" autocomplete="new-password" maxlength="100" placeholder="Passphrase (optional, encrypts the file)" aria-label="Backup passphrase">
         <div class="sc-btn-row"><button type="button" id="backupCreate">Create backup</button><button type="button" id="backupRestore">Restore…</button></div>
         <p class="backup-status" id="backupStatus" role="status" aria-live="polite"></p></div></section>
@@ -459,7 +460,7 @@
     </div>
   </section>
 
-  <section class="app-view hidden" id="refocusView" aria-label="Re-Focus"></section>
+  <section class="app-view hidden" id="refocusView" aria-label="Refocus Pro"></section>
 
 
   <section class="app-view hidden" id="sheeshLyfView" aria-label="Sheesh's Lyf"></section>
@@ -681,7 +682,7 @@
         <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="journal"><div class="recent-card-screen"><strong>✎</strong></div><span class="recent-card-label">Journal</span></button><button type="button" class="recent-card-close" data-dismiss-recent="journal" aria-label="Dismiss Journal">×</button></article>
         <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="journal2"><div class="recent-card-screen"><strong>✎</strong></div><span class="recent-card-label">Journal 2</span></button><button type="button" class="recent-card-close" data-dismiss-recent="journal2" aria-label="Dismiss Journal 2">×</button></article>
         <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="toolbox"><div class="recent-card-screen"><strong>⚒</strong></div><span class="recent-card-label">Toolbox</span></button><button type="button" class="recent-card-close" data-dismiss-recent="toolbox" aria-label="Dismiss Toolbox">×</button></article>
-        <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="refocus"><div class="recent-card-screen"><strong>⏳</strong></div><span class="recent-card-label">Re-Focus</span></button><button type="button" class="recent-card-close" data-dismiss-recent="refocus" aria-label="Dismiss Re-Focus">×</button></article>
+        <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="refocus"><div class="recent-card-screen"><strong>⏳</strong></div><span class="recent-card-label">Refocus Pro</span></button><button type="button" class="recent-card-close" data-dismiss-recent="refocus" aria-label="Dismiss Refocus Pro">×</button></article>
         <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="widgets"><div class="recent-card-screen"><strong>▦</strong></div><span class="recent-card-label">Widgets</span></button><button type="button" class="recent-card-close" data-dismiss-recent="widgets" aria-label="Dismiss Widgets">×</button></article>
         <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="goals"><div class="recent-card-screen"><strong>✦</strong></div><span class="recent-card-label">Goals</span></button><button type="button" class="recent-card-close" data-dismiss-recent="goals" aria-label="Dismiss Goals">×</button></article>
         <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="shytlyf"><div class="recent-card-screen"><strong>☘</strong></div><span class="recent-card-label">Shyt Lyf</span></button><button type="button" class="recent-card-close" data-dismiss-recent="shytlyf" aria-label="Dismiss Shyt Lyf">×</button></article>

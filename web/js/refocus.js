@@ -325,12 +325,12 @@
   const roundStepper = (act, val) => '<div class="rf-rstep"><button data-act="' + act + '" data-arg="-1">−</button><b>' + val + '</b><button data-act="' + act + '" data-arg="1" class="plus">+</button></div>';
   const row = (title, value, act, arg) => '<button class="rf-row2" data-act="' + act + '" data-arg="' + esc(arg || '') + '"><span>' + title + '</span><span class="rf-dim2">' + value + ' ' + svgI('chev', 16) + '</span></button>';
   const sheetHead = (title, closeAct) => '<div class="rf-shead"><h3>' + title + '</h3>' + (closeAct === false ? '' : '<button class="rf-x" data-act="' + (closeAct || 'closeSheet') + '" aria-label="Close">' + svgI('close', 18) + '</button>') + '</div>';
-  const navBar = () => '<nav class="rf-nav"><div class="rf-navpill">' + [['focus', 'hourglass', 'Focus'], ['schedule', 'calendar', 'Schedule'], ['stats', 'chart', 'Stats']]
+  const navBar = () => '<nav class="rf-nav"><div class="rf-navpill">' + [['focus', 'hourglass', 'Rhythm'], ['schedule', 'calendar', 'Plan'], ['stats', 'chart', 'Review']]
     .map(([k, i, l]) => '<button data-act="tab" data-arg="' + k + '" class="' + (ui.tab === k ? 'on' : '') + '">' + svgI(i, 20) + '<span>' + l + '</span></button>').join('') + '</div>' +
-    '<div class="rf-navpill solo"><button data-act="tab" data-arg="blocks" class="' + (ui.tab === 'blocks' ? 'on' : '') + '">' + svgI('block', 20) + '<span>Blocks</span></button></div></nav>';
+    '<div class="rf-navpill solo"><button data-act="tab" data-arg="blocks" class="' + (ui.tab === 'blocks' ? 'on' : '') + '">' + svgI('block', 20) + '<span>Guard</span></button></div></nav>';
   function permBanner() {
     if (!needsBlocking() || permsOk()) return '';
-    const msg = perm.native ? 'Allow the Accessibility permission so Re-Focus can block apps.' : 'Blocking only works in the Android app.';
+    const msg = perm.native ? 'Allow the Accessibility permission so Refocus Pro can block apps.' : 'Blocking only works in the Android app.';
     return '<button class="rf-card rf-warn" data-act="perms"><div class="rf-row"><div class="rf-grow"><strong>Blocking is not active</strong><div class="rf-dim">' + esc(msg) + '</div></div>' + svgI('chev', 16) + '</div></button>';
   }
   const timelineBar = list => {
@@ -355,7 +355,7 @@
       '<button class="rf-card rf-stamp-card" data-act="book"><div><strong>Stamp Book</strong><div class="rf-dim">' + S.stamps.length + ' stamps collected</div></div><span class="rf-bookart">' + bookArt() + '</span></button>' +
       (sch ? '<div class="rf-label">Upcoming schedule</div><div class="rf-card rf-schcard"><div class="rf-row"><span class="rf-schico">' + svgI(sch.s.from < 720 ? 'sun' : sch.s.from < 1020 ? 'cloud' : 'moon', 22) + '</span><div class="rf-grow"><strong>' + esc(sch.s.name) + '</strong><div class="rf-dim">' + fmtTod(sch.s.from) + ' – ' + fmtTod(sch.s.to) + '</div></div>' + pill(sch) + '</div>' +
         (actv && actv.s.breaks ? '<button class="rf-btn mini" data-act="schedBreak" data-arg="' + actv.s.id + '"' + (left <= 0 || actv.s.breakUntil > now ? ' disabled' : '') + '>' + (actv.s.breakUntil > now ? 'On break · ' + fmtDur(actv.s.breakUntil - now) : 'Take a break (' + Math.max(0, left) + ' left)') + '</button>' : '') + '</div>' : '') +
-      '</div>' + (a ? '' : '<div class="rf-ctawrap"><button class="rf-cta" data-act="openStart">Start focus timer<span class="go">' + svgI('play', 20) + '</span></button></div>') + navBar();
+      '</div>' + (a ? '' : '<div class="rf-ctawrap"><button class="rf-cta" data-act="openStart" aria-label="Start focus timer">Start a focus block<span class="go">' + svgI('play', 20) + '</span></button></div>') + navBar();
   }
   const brkUsed = s => (s.breaksDay === dayKey(Date.now()) ? s.breaksUsed || 0 : 0);
 
@@ -431,7 +431,7 @@
   function statsScreen() {
     const m = statsModel(), { sel, wk, weekly } = m;
     const pct = m.prev ? Math.round((m.curAll - m.prev) / m.prev * 100) : 0;
-    return top('Usage Stats', false) + utabs([['daily', 'Daily'], ['weekly', 'Weekly']], ui.statsMode, 'statsMode') + '<div class="rf-scroll">' +
+    return top('Review', false) + utabs([['daily', 'Daily'], ['weekly', 'Weekly']], ui.statsMode, 'statsMode') + '<div class="rf-scroll">' +
       (!perm.usageAccess ? '<button class="rf-card rf-warn" data-act="perms"><strong>Usage Access needed</strong><div class="rf-dim">' + (perm.native ? 'Tap to allow it, then come back.' : 'Stats are only available in the Android app.') + '</div></button>' : '') +
       '<div class="rf-chips2">' + [['all', 'All apps'], ['distracting', 'Distracting'], ['productive', 'Productive'], ['other', 'Others']].map(([k, l]) => '<button class="' + (ui.statsFilter === k ? 'on' : '') + '" data-act="statsFilter" data-arg="' + k + '">' + l + (ui.statsFilter === k ? ' ' + svgI('check', 14) : '') + '</button>').join('') + '</div>' +
       '<div class="rf-statnav"><button data-act="statsShift" data-arg="-1">' + svgI('back', 22) + '</button><div><div class="rf-huge">' + fmtDur(m.total) + '</div><div class="rf-dim2">' + (weekly ? new Date(wk).toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' - ' + new Date(addDays(wk, 6)).toLocaleDateString([], { day: 'numeric', month: 'short' }) : (sel === startOfDay(Date.now()) ? 'Today - ' : '') + new Date(sel).toLocaleDateString([], { weekday: 'short', day: '2-digit', month: 'short' })) + '</div>' +
@@ -530,7 +530,7 @@
       return '<div class="rf-card rf-schcard ' + (paused ? 'dim' : '') + '"><div class="rf-row"><button class="rf-grow rf-blockbtn" data-act="editSched" data-arg="' + s.id + '"><div class="rf-row"><span class="rf-schico">' + schedIcon(s) + '</span><strong class="rf-schname">' + esc(s.name) + '</strong></div><div class="rf-dim" style="margin:6px 0 0 34px">' + fmtTod(s.from) + ' - ' + fmtTod(s.to) + ' | ' + (s.days.length === 7 ? 'Every day' : s.days.length === 5 && !s.days.includes(6) && !s.days.includes(7) ? 'Mon - Fri' : s.days.map(d => DOW_LONG[d - 1].slice(0, 3)).join(', ')) + '</div><div style="margin:10px 0 0 0">' + pill + '</div></button>' + sw(s.enabled && !(s.pausedUntil > now), 'schedToggle', s.id) + '</div></div>';
     }).join('');
     const sug = [['Morning Study', 360, 480], ['Afternoon Study', 840, 960], ['Evening Study', 1080, 1200], ['Night Study', 1260, 1380]].filter(x => !S.schedules.some(s => s.name === x[0]));
-    return top('Focus Schedules', false, '<button class="rf-help" data-act="history">' + svgI('chart', 16) + ' Progress</button>') + '<div class="rf-scroll">' + permBanner() + cards +
+    return top('Plan', false, '<button class="rf-help" data-act="history">' + svgI('chart', 16) + ' Progress</button>') + '<div class="rf-scroll">' + permBanner() + cards +
       (sug.length ? '<div class="rf-label">Suggested schedule</div><div class="rf-carousel">' + sug.map(x => '<div class="rf-sugg"><div><strong>' + x[0] + '</strong><div class="rf-dim">' + fmtTod(x[1]) + ' - ' + fmtTod(x[2]) + ' | Mon - Fri</div></div><button class="rf-plus" data-act="addSuggested" data-arg="' + x.join('|') + '" aria-label="Add">' + svgI('plus', 20) + '</button></div>').join('') + '</div><div class="rf-dots2">' + sug.map((_, i) => '<i class="' + (i === 0 ? 'on' : '') + '"></i>').join('') + '</div>' : '') +
       '</div><div class="rf-ctawrap center"><button class="rf-createbtn" data-act="newSched">Create Schedule</button></div>' + navBar();
   }
@@ -564,12 +564,12 @@
     const sugRows = suggestLimits().map(p => '<div class="rf-card rf-dashed"><div class="rf-row">' + appIcon(p, 46) + '<div class="rf-grow"><strong>' + esc(appLabel(p)) + '</strong><div class="rf-dim">Suggested limit</div></div><button class="rf-addbtn" data-act="addLimitFor" data-arg="' + esc(p) + '">' + svgI('plus', 16) + ' Add</button></div></div>').join('');
     const sh = (key, name, icon, added) => '<div class="rf-card"><div class="rf-row"><span class="rf-bigico ' + key + '">' + svgI(icon, 26) + '</span><strong class="rf-grow">' + name + '</strong>' + (added ? '<button class="rf-addbtn on" data-act="shortsAsk" data-arg="' + key + '">' + svgI('check', 16) + ' Added</button>' : '<button class="rf-addbtn" data-act="shortsAsk" data-arg="' + key + '">' + svgI('plus', 16) + ' Add</button>') + '</div></div>';
     const pr = (key, title, desc) => '<div class="rf-card rf-protect"><div class="rf-grow"><strong>' + title + '</strong><div class="rf-dim">' + desc + '</div></div>' + sw(S.protect[key], 'protect', key) + '</div>';
-    return top('Blocks', false) + '<div class="rf-scroll">' + permBanner() +
+    return top('Guard', false) + '<div class="rf-scroll">' + permBanner() +
       '<div class="rf-sec"><h3>App Limits</h3><button class="rf-greenlink" data-act="newLimit">' + svgI('plus', 16) + ' Add App</button></div>' + limRows + sugRows + (limRows || sugRows ? '' : '<div class="rf-empty">Set a daily limit for any app.</div>') +
       '<div class="rf-sec"><h3>Block Shorts</h3></div>' + sh('youtube', 'YouTube Shorts', 'yt', S.shorts.youtube) + sh('instagram', 'IG Reels', 'reels', S.shorts.instagram) +
       '<div class="rf-sec"><h3>Other blocks</h3></div><div class="rf-card"><div class="rf-row"><span class="rf-bigico">' + svgI('globe', 26) + '</span><strong class="rf-grow">Block Websites</strong><button class="rf-addbtn ' + (S.sites.length ? 'on' : '') + '" data-act="sitesSheet">' + (S.sites.length ? svgI('check', 16) + ' ' + S.sites.length : svgI('plus', 16) + ' Add') + '</button></div></div>' +
       '<div class="rf-sec"><h3>Strict mode protections</h3></div>' +
-      pr('uninstall', 'Block Re-Focus uninstall', 'Cannot uninstall the app while on (uses Device admin)') + pr('split', 'Block split screen', 'Cannot use blocked apps in split screen') + pr('floating', 'Block floating window', 'Cannot use blocked apps in a floating window') +
+      pr('uninstall', 'Block Refocus Pro uninstall', 'Cannot uninstall the app while on (uses Device admin)') + pr('split', 'Block split screen', 'Cannot use blocked apps in split screen') + pr('floating', 'Block floating window', 'Cannot use blocked apps in a floating window') +
       '</div>' + navBar();
   }
 
@@ -577,7 +577,7 @@
   function permsScreen() {
     const row = (ok, title, why, act, label) => '<div class="rf-card"><div class="rf-row"><div class="rf-grow"><strong>' + title + '</strong><div class="rf-dim">' + why + '</div></div>' + (ok ? '<span class="rf-badge">On</span>' : '<button class="rf-addbtn" data-act="' + act + '">' + label + '</button>') + '</div></div>';
     return top('Permissions', true, '') + '<div class="rf-scroll">' +
-      (perm.web ? '<div class="rf-card"><strong>Focus Guard (Telegram Mini App)</strong><div class="rf-dim">Telegram cannot block or measure other Android apps, so nothing needs to be allowed here. Re-Focus guards the apps inside Shytphone, measures time spent in them, and tells you when you leave during a session. Accessibility, usage access, notification and device-admin controls only exist in the Android app.</div></div>' : perm.native ? '' : '<div class="rf-card rf-warn"><strong>Android app only</strong><div class="rf-dim">These switches only exist in the Android app. In a browser the timer and journal still work.</div></div>') +
+      (perm.web ? '<div class="rf-card"><strong>Focus Guard (Telegram Mini App)</strong><div class="rf-dim">Telegram cannot block or measure other Android apps, so nothing needs to be allowed here. Refocus Pro guards the apps inside Shytphone, measures time spent in them, and tells you when you leave during a session. Accessibility, usage access, notification and device-admin controls only exist in the Android app.</div></div>' : perm.native ? '' : '<div class="rf-card rf-warn"><strong>Android app only</strong><div class="rf-dim">These switches only exist in the Android app. In a browser the timer and journal still work.</div></div>') +
       row(perm.accessibility, 'Accessibility service', 'Required for blocking. Detects which app is open and, only if you enable them, the Shorts/Reels player and browser address bar. Never reads typed text.', 'permAccessibility', 'Allow') +
       row(perm.usageAccess, 'Usage access', 'Required for screen time, stats and daily limits.', 'permUsage', 'Allow') +
       row(perm.notificationListener, 'Notification access', 'Optional. Silences notifications from blocked apps during focus. Only the app name is used.', 'permNotif', 'Allow') +
@@ -614,17 +614,17 @@
         inner = seg([['timer', 'Timer'], ['stopwatch', 'Stopwatch'], ['pomodoro', 'Pomodoro']], t.mode, 'timerMode') + '<div class="rf-card rf-rows">' +
           (t.mode === 'timer' ? row('Focus time', t.focusMin + ' mins', 'wheelFocus') + row('Break', t.breaks + ' breaks', 'breakSheet') : '') +
           (t.mode === 'stopwatch' ? row('Break length', t.breakMin + ' mins', 'breakDurSheet') : '') +
-          (t.mode === 'pomodoro' ? '<div class="rf-row2"><span>Focus</span>' + roundStepper('pFocus', t.pomoFocus + 'm') + '</div><div class="rf-row2"><span>Break</span>' + roundStepper('pBreak', t.pomoBreak + 'm') + '</div><div class="rf-row2"><span>Rounds</span>' + roundStepper('pRounds', t.pomoRounds) + '</div>' : '') + '</div>' +
+          (t.mode === 'pomodoro' ? '<div class="rf-row2"><span>Rhythm</span>' + roundStepper('pFocus', t.pomoFocus + 'm') + '</div><div class="rf-row2"><span>Break</span>' + roundStepper('pBreak', t.pomoBreak + 'm') + '</div><div class="rf-row2"><span>Rounds</span>' + roundStepper('pRounds', t.pomoRounds) + '</div>' : '') + '</div>' +
           tiles(S.blocked) + '<button class="rf-btn" data-act="toUltra">Continue</button>'; break;
       }
       case 'ultra': {
         const sess = ui.ctx !== 'sched';
         inner = '<h3 class="c">Ultra Focus Settings</h3>' + ultraRow('strict', 'bolt', 'Strict mode', ui.ctx === 'sched' ? 'No bypass while the schedule runs' : 'You cannot quit till timer ends') +
           ultraRow('youtubeStudy', 'yt', 'YouTube Study Mode', 'Keep YouTube, block Shorts', '<span class="rf-fav">♥ Students’ favorite feature</span>') +
-          ultraRow('uninstallProtection', 'trash', 'Uninstall Protection', 'Cannot uninstall Re-Focus app') + ultraRow('blockNotifications', 'notif', 'Block Notifications', 'Block notifications from apps') + ultraRow('blockHome', 'home', 'Block home screen', 'Pressing Home brings you back') +
+          ultraRow('uninstallProtection', 'trash', 'Uninstall Protection', 'Cannot uninstall Refocus Pro app') + ultraRow('blockNotifications', 'notif', 'Block Notifications', 'Block notifications from apps') + ultraRow('blockHome', 'home', 'Block home screen', 'Pressing Home brings you back') +
           (sess ? '<button class="rf-btn" data-act="startNow">Start Focus Now</button>' : '<button class="rf-btn" data-act="closeSheet">Done</button>'); break;
       }
-      case 'uninstall': inner = sheetHead('Allow these permissions to turn on uninstall protection') + '<div class="rf-row2 plain"><div><strong>Device admin permissions</strong><div class="rf-dim">This helps prevent uninstalling Re-Focus</div></div><button class="rf-allow" data-act="adminAllow">Allow</button></div><button class="rf-why" data-act="why">' + svgI('shield', 18) + ' Why should I give this permission? ' + svgI(ui.why ? 'down' : 'chev', 16) + '</button>' + (ui.why ? '<div class="rf-dim" style="margin:8px 2px">Android only lets an app stop itself being uninstalled if it is a Device admin. Re-Focus requests no other admin power. You can turn it off any time in Permissions.</div>' : ''); break;
+      case 'uninstall': inner = sheetHead('Allow these permissions to turn on uninstall protection') + '<div class="rf-row2 plain"><div><strong>Device admin permissions</strong><div class="rf-dim">This helps prevent uninstalling Refocus Pro</div></div><button class="rf-allow" data-act="adminAllow">Allow</button></div><button class="rf-why" data-act="why">' + svgI('shield', 18) + ' Why should I give this permission? ' + svgI(ui.why ? 'down' : 'chev', 16) + '</button>' + (ui.why ? '<div class="rf-dim" style="margin:8px 2px">Android only lets an app stop itself being uninstalled if it is a Device admin. Refocus Pro requests no other admin power. You can turn it off any time in Permissions.</div>' : ''); break;
       case 'themes': inner = '<h3>Themes</h3>' + ['Nature', 'Lofi'].map(g => '<div class="rf-label">' + g + '</div><div class="rf-themes">' + THEMES.filter(t => t.group === g).map(t => '<button class="' + (S.theme === t.id ? 'on' : '') + '" data-act="setTheme" data-arg="' + t.id + '" style="background:' + t.css + '"><span>' + t.name + '</span></button>').join('') + '</div>').join(''); cls = 'tall'; break;
       case 'blocked': inner = '<h3 class="c">Blocked Apps</h3>' + (S.blocked.length ? S.blocked.map(p => '<div class="rf-prow">' + appIcon(p, 44) + '<div class="rf-grow">' + esc(appLabel(p)) + '</div>' + svgI('lock', 18) + '</div>').join('') : '<div class="rf-empty">No apps selected.</div>'); cls = 'tall'; break;
       case 'allowed': inner = '<h3 class="c">Allowed apps</h3>' + (apps.filter(a => !S.blocked.includes(a.pkg)).map(a => '<button class="rf-prow" data-act="launch" data-arg="' + esc(a.pkg) + '">' + appIcon(a.pkg, 44) + '<div class="rf-grow">' + esc(a.label) + '</div>' + svgI('chev', 16) + '</button>').join('') || '<div class="rf-empty">Open the Android app to launch allowed apps.</div>'); cls = 'tall'; break;
