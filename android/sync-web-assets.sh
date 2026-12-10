@@ -1,8 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
-DEST="$(cd "$(dirname "$0")" && pwd)/app/src/main/assets"
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_WEB="${1:-}"
+
+if [ -n "$REPO_WEB" ] && [ ! -d "$REPO_WEB" ] && [ -d "$SCRIPT_DIR/../$REPO_WEB" ]; then
+  REPO_WEB="$SCRIPT_DIR/../$REPO_WEB"
+fi
+
+cd "$SCRIPT_DIR"
+DEST="$SCRIPT_DIR/app/src/main/assets"
 mkdir -p "$DEST/css" "$DEST/js" "$DEST/assets"
+
 if [ -n "$REPO_WEB" ] && [ -d "$REPO_WEB" ]; then
   cp -a "$REPO_WEB/index.html" "$DEST/"
   cp -a "$REPO_WEB/css/." "$DEST/css/" 2>/dev/null || true
@@ -19,6 +28,7 @@ else
   curl -fsSL -o "$DEST/js/preferences.js" "$BASE/js/preferences.js"
   curl -fsSL -o "$DEST/assets/goals-logo.png" "$BASE/assets/goals-logo.png" || true
 fi
+
 python3 - <<'PY'
 from pathlib import Path
 p = Path("app/src/main/assets/index.html")
