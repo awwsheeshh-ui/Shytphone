@@ -57,7 +57,7 @@
       memoryCategories: CATEGORIES.reduce(function (o, c) { o[c.id] = true; return o; }, {}),
       memories: [],
       history: [],
-      runtime: { bond: null, lastVisit: 0, lastGreetDay: '', overdueDay: '', overdueTeases: 0, taskRemindAt: 0, gameBest: 0, dateRemindDay: '', dailyDone: '' }
+      runtime: { bond: null, lastVisit: 0, lastGreetDay: '', overdueDay: '', overdueTeases: 0, taskRemindAt: 0, gameBest: 0, dateRemindDay: '', dailyDone: '', dailyCheckin: null }
     };
   }
 
@@ -98,6 +98,9 @@
     if (r.bond && typeof r.bond === 'object') d.runtime.bond = { affection: Number(r.bond.affection), energy: Number(r.bond.energy), lastInteraction: Number(r.bond.lastInteraction) };
     ['lastVisit', 'taskRemindAt', 'gameBest', 'overdueTeases'].forEach(function (k) { d.runtime[k] = Math.max(0, Number(r[k]) || 0); });
     ['lastGreetDay', 'overdueDay', 'dateRemindDay', 'dailyDone'].forEach(function (k) { d.runtime[k] = /^\d{4}-\d{2}-\d{2}$/.test(r[k] || '') ? r[k] : ''; });
+    if (r.dailyCheckin && typeof r.dailyCheckin === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(r.dailyCheckin.day || '') && ['great', 'okay', 'tired', 'stressed', 'low'].indexOf(r.dailyCheckin.mood) >= 0) {
+      d.runtime.dailyCheckin = { day: r.dailyCheckin.day, mood: r.dailyCheckin.mood, note: str(r.dailyCheckin.note, 500), at: Math.max(0, Number(r.dailyCheckin.at) || now) };
+    }
     return d;
   }
 

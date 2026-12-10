@@ -257,7 +257,7 @@ test('launcher: Rumi’s Home is a real app that opens, navigates and closes wit
   assert.ok(w.ShytphoneLauncher.apps().some(a => a.route === 'rumi'), 'registered with the app registry (Shyt Store)');
   icon.click(); const view = d.getElementById('rumiView'); assert.equal(view.classList.contains('hidden'), false);
   assert.ok(view.querySelector('.sc-art'), 'animated character is rendered'); assert.ok(view.querySelector('.rm-greet'));
-  assert.deepEqual([...view.querySelectorAll('[data-go]')].map(b => b.dataset.go), ['play', 'customize', 'memories', 'activities', 'settings']);
+  assert.deepEqual([...view.querySelectorAll('.rm-home-nav [data-go]')].map(b => b.dataset.go), ['play', 'customize', 'memories', 'activities', 'settings']);
   for (const s of ['play', 'customize', 'memories', 'activities', 'settings']) { view.querySelector(`[data-go="${s}"]`).click(); assert.ok(view.querySelector('.rm-title h2').textContent.length); d.getElementById('navBack').click(); }
   assert.match(view.querySelector('.rm-title h2').textContent, /Rumi’s Home/);
   d.getElementById('navHome').click(); assert.equal(view.classList.contains('hidden'), true);
@@ -334,4 +334,44 @@ test('integration points exist in the real apps (no simulated events)', () => {
   assert.ok(readFileSync('web/js/music-v2.js', 'utf8').includes("watchAudio(audio"), 'Music v2 publishes');
   const shade = readFileSync('web/js/notification-shade.js', 'utf8'); assert.ok(shade.includes('focusChanged') && shade.includes('batterySaver'));
   assert.equal(/setInterval\([^)]*publish\('(music|clock|weather|calendar)/.test(app), false);
+});
+
+
+test('Rumi: daily check-in saves a real mood/note and Play & Chat has a working themed composer', async () => {
+  const { w, d, errors } = boot();
+  d.querySelector('[data-open="rumi"]').click();
+  const checkin = d.querySelector('.rm-checkin-card [data-go="checkin"]');
+  assert.ok(checkin, 'home has a dedicated daily check-in action');
+  assert.match(checkin.textContent, /check in together/i);
+  checkin.click();
+  assert.ok(d.getElementById('rmCheckinForm'), 'opens the guided check-in, not the old one-tap daily challenge');
+  d.querySelector('[data-checkin-mood="tired"]').click();
+  d.getElementById('rmCheckinNote').value = 'A long day, need a little rest.';
+  d.getElementById('rmCheckinForm').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  const saved = w.ShytphoneRumi.get().runtime.dailyCheckin;
+  assert.equal(saved.mood, 'tired');
+  assert.equal(saved.note, 'A long day, need a little rest.');
+  assert.equal(saved.day, w.ShytphoneRumi.dayStr(new Date()));
+  w.ShytphoneRumi.flush();
+  const restored = boot({ [RKEY]: w.localStorage.getItem(RKEY) });
+  assert.equal(restored.w.ShytphoneRumi.get().runtime.dailyCheckin.mood, 'tired', 'check-in survives a reload');
+  assert.equal(restored.w.ShytphoneRumi.get().runtime.dailyCheckin.note, 'A long day, need a little rest.');
+  assert.match(d.getElementById('rmBody').textContent, /check-in for today/i);
+  d.querySelector('[data-rm-back]').click();
+  d.querySelector('[data-go="play"]').click();
+  assert.ok(d.getElementById('rmChatForm'), 'Play & Chat includes a message composer');
+  assert.ok(d.querySelector('[data-chat-gallery]'), 'Gallery shortcut is visible in chat');
+  const photo = d.getElementById('rmChatPhoto');
+  assert.equal(photo.getAttribute('accept'), 'image/*');
+  assert.equal(photo.getAttribute('capture'), 'environment', 'camera action requests the rear camera through the platform picker');
+  const input = d.getElementById('rmChatInput'); input.value = 'I feel tired after work';
+  input.dispatchEvent(new w.Event('input', { bubbles: true }));
+  assert.equal(d.querySelector('#rmStage .sc-art').dataset.expr, 'thinking', 'Rumi reacts while the user types');
+  d.getElementById('rmChatForm').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  assert.match(d.getElementById('rmChatMessages').textContent, /I feel tired after work/);
+  assert.match(d.getElementById('rmChatMessages').textContent, /thinking/i);
+  await new Promise(resolve => setTimeout(resolve, 950));
+  assert.doesNotMatch(d.getElementById('rmChatMessages').textContent, /thinking/i);
+  assert.ok(d.getElementById('rmChatMessages').querySelector('.rm-chat-msg.rumi'), 'Rumi replies in the conversation');
+  assert.equal(errors.length, 0, errors.join('; '));
 });

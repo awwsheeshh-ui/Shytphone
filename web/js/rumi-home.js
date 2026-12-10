@@ -85,8 +85,9 @@ const lowMotion = () => store.get().settings.animation === 'low' || store.get().
 /* ----------------------------------------------------------------- state */
 const stack = ['home'];
 let main = null, preview = null, draft = null, studioTab = 'identity', lookCat = 'head', memEdit = null, game = null, toastT = 0, ticker = 0, unsubs = [];
+let checkinMood = '', checkinEditing = false, chatMessages = [], chatReplyTimer = 0, chatTyping = false;
 const screen = () => stack[stack.length - 1];
-const titles = { home: 'Rumi’s Home', customize: 'Customize', memories: 'Memories', activities: 'Activities', settings: 'Settings', play: 'Play' };
+const titles = { home: 'Rumi’s Home', customize: 'Customize', memories: 'Memories', activities: 'Activities', settings: 'Settings', play: 'Play & chat', checkin: 'Daily check-in' };
 const cloneAppearance = () => JSON.parse(JSON.stringify(store.get().appearance));
 const name = () => store.displayName();
 const scene = () => store.SCENES.find(s => s.id === (draft && screen() === 'customize' ? draft.scene : store.get().appearance.scene)) || store.SCENES[0];
@@ -116,7 +117,8 @@ function shell() {
 function render() {
   preview?.destroy(); main?.destroy(); preview = main = null;
   shell(); const body = $('#rmBody');
-  ({ home: renderHome, customize: renderCustomize, memories: renderMemories, activities: renderActivities, settings: renderSettings, play: renderPlay }[screen()])(body);
+  if (screen() !== 'play') { clearTimeout(chatReplyTimer); chatTyping = false; }
+  ({ home: renderHome, customize: renderCustomize, memories: renderMemories, activities: renderActivities, settings: renderSettings, play: renderPlay, checkin: renderCheckin }[screen()])(body);
   badges(); body.scrollTop = 0;
 }
 
@@ -147,11 +149,13 @@ function badges() { const b = $('#rmBadges'); if (b) b.textContent = store.get()
 
 function renderHome(body) {
   const st = store.get(), pres = st.presence.state, daily = rt()?.director.dailyMessage();
+  const saved = st.runtime.dailyCheckin, today = store.dayStr(new Date()), checkedIn = saved && saved.day === today;
   body.innerHTML = `<section class="rm-hero"><div class="rm-greet" id="rmGreet">${greeting()}</div><div class="rm-stage ${pres}" id="rmStage"></div><div class="rm-chips" id="rmChips">${chips()}</div></section>` +
     `<div class="rm-home-intro"><p class="eyebrow">YOUR SPACE WITH RUMI</p><p>Choose what you want to do. Each part of her world has its own quiet place.</p></div>` +
-    `<nav class="rm-home-nav" aria-label="Rumi sections">${[['play', 'Play & chat', '🎾', 'Pet, hug, feed, dance or play Star Catcher'], ['customize', 'Make her yours', '🎨', 'Her name, personality, colours and wardrobe'], ['memories', 'Memories', '💭', 'Teach her what matters to you'], ['activities', 'Activities', '⚡', 'Choose which apps she can react to'], ['settings', 'Settings', '⚙️', 'Presence, quiet hours and privacy']].map(([id, l, e, d]) => `<button type="button" data-go="${id}"><span class="rm-nav-icon">${e}</span><span class="rm-nav-copy"><strong>${l}</strong><small>${d}</small></span><span class="rm-nav-arrow" aria-hidden="true">›</span></button>`).join('')}</nav>` +
+    `<nav class="rm-home-nav" aria-label="Rumi sections">${[['play', 'Play & chat', '🎾', 'Talk, share a photo, or play together'], ['customize', 'Make her yours', '🎨', 'Her name, personality, colours and wardrobe'], ['memories', 'Memories', '💭', 'Teach her what matters to you'], ['activities', 'Activities', '⚡', 'Choose which apps she can react to'], ['settings', 'Settings', '⚙️', 'Presence, quiet hours and privacy']].map(([id, l, e, d]) => `<button type="button" data-go="${id}"><span class="rm-nav-icon">${e}</span><span class="rm-nav-copy"><strong>${l}</strong><small>${d}</small></span><span class="rm-nav-arrow" aria-hidden="true">›</span></button>`).join('')}</nav>` +
     `<div class="rm-presence"><span>${pres === 'awake' ? '☀️ Awake and with you' : pres === 'sleeping' ? '💤 Sleeping peacefully' : '🙈 Hidden for now'}</span>${pres === 'awake' ? '<button type="button" data-presence="sleeping">Put to sleep</button><button type="button" data-presence="hidden">Hide</button>' : pres === 'sleeping' ? '<button type="button" class="primary" data-presence="awake">Wake her up</button>' : '<button type="button" class="primary" data-presence="awake">Bring her back</button>'}</div>` +
-    (daily ? `<section class="rm-card daily"><p class="eyebrow">TODAY’S LITTLE NOTE</p><p class="rm-daily">${esc(daily.text)}</p>${daily.done ? '<p class="rm-done">✓ Done today — Rumi is proud of you!</p>' : `<button type="button" class="rm-btn" data-daily>${esc(daily.cta)}</button>`}</section>` : '') +
+    `<section class="rm-card daily rm-checkin-card"><p class="eyebrow">DAILY CHECK-IN</p><p class="rm-daily">${checkedIn ? 'You checked in today. Rumi is glad you shared how you feel.' : 'How are you feeling today? Take a quiet moment with Rumi.'}</p>${checkedIn ? `<p class="rm-done">✓ Saved · ${esc(saved.mood)}\</p><button type="button" class="rm-btn ghost" data-go="checkin">View check-in</button>` : '<button type="button" class="rm-btn" data-go="checkin">Let’s check in together 💗</button>'}</section>` +
+    (daily ? `<section class="rm-card daily"><p class="eyebrow">TODAY’S LITTLE NOTE</p><p class="rm-daily">${esc(daily.text)}</p>${daily.done ? '<p class="rm-done">✓ Done today — Rumi is proud of you!</p>' : `<button type="button" class="rm-btn ghost" data-daily>${esc(daily.cta)}</button>`}</section>` : '') +
     `<details class="rm-card rm-collapsible"><summary><span><b>Recent moments</b><small>${st.history.length ? `${st.history.length} saved interaction${st.history.length === 1 ? '' : 's'}` : 'Nothing here yet'}</small></span><i>⌄</i></summary><div class="rm-collapsible-body"><div class="rm-card-head">${st.history.length ? '<button type="button" class="rm-link" data-clear-history>Clear history</button>' : ''}</div><ul class="rm-history" id="rmHistory">${historyHtml()}</ul></div></details>` +
     '<p class="rm-foot">Everything Rumi knows stays on this device.</p>';
   main = makeChar($('#rmStage'), { interactive: true });
@@ -159,6 +163,57 @@ function renderHome(body) {
   else if (pres === 'hidden') main.expr('idle');
   else { const m = store.runtime.mood; main.expr(m.until > Date.now() ? m.expr : 'idle'); }
   bindChar(main);
+}
+function renderCheckin(body) {
+  const today = store.dayStr(new Date()), saved = store.get().runtime.dailyCheckin;
+  const done = saved && saved.day === today && !checkinEditing;
+  const moods = [['great','Wonderful','🤩'],['okay','Okay','🙂'],['tired','Tired','😴'],['stressed','Stressed','😵‍💫'],['low','A bit low','💗']];
+  if (done) {
+    body.innerHTML = '<div class="rm-checkin-done"><div class="rm-stage small" id="rmCheckinStage"></div><div class="rm-checkin-heart">💗</div><p class="eyebrow">THANK YOU FOR SHARING</p><h3>That’s your check-in for today.</h3><p>Rumi will keep this little note here on this device. You can update it whenever you need.</p><div class="rm-card"><strong>' + esc(saved.mood) + '</strong>' + (saved.note ? '<p>' + esc(saved.note) + '</p>' : '') + '</div><button type="button" class="rm-btn ghost" data-checkin-edit>Edit today’s check-in</button><button type="button" class="rm-btn" data-rm-back>Back to Rumi’s Home</button></div>';
+    main = makeChar($('#rmCheckinStage'), { interactive: false }); main.expr('love');
+    return;
+  }
+  if (!checkinMood && saved && saved.day === today) checkinMood = saved.mood;
+  body.innerHTML = '<div class="rm-stage small" id="rmCheckinStage"></div><div class="rm-checkin-intro"><div class="rm-checkin-heart">🌷</div><p class="eyebrow">A MOMENT FOR YOU</p><h3>How are you really feeling?</h3><p>No pressure to be cheerful. Pick what feels closest — you can tell Rumi a little more if you want.</p></div>' +
+    '<form id="rmCheckinForm" class="rm-card rm-checkin-form"><fieldset><legend>Today I feel…</legend><div class="rm-checkin-moods">' +
+    moods.map(([id,label,emoji]) => '<button type="button" class="rm-mood-choice' + (checkinMood === id ? ' is-on' : '') + '" data-checkin-mood="' + id + '" aria-pressed="' + (checkinMood === id) + '"><span>' + emoji + '</span><b>' + label + '</b></button>').join('') +
+    '</div></fieldset><label class="rm-field"><span>Anything on your mind? <small>(optional)</small></span><textarea id="rmCheckinNote" maxlength="500" rows="4" placeholder="You can write a little, or leave this blank…">' + esc(saved && saved.day === today ? saved.note : '') + '</textarea></label><button type="submit" class="rm-btn" id="rmCheckinSave">Save my check-in</button><p class="rm-hint">This stays in Rumi’s local profile. It won’t create tasks or send anything to another app.</p></form>';
+  main = makeChar($('#rmCheckinStage'), { interactive: false }); main.expr('curious');
+}
+function renderChatMessages() {
+  const box = $('#rmChatMessages'); if (!box) return;
+  box.replaceChildren();
+  chatMessages.forEach(msg => {
+    const row = document.createElement('article'); row.className = 'rm-chat-msg ' + msg.kind;
+    const who = document.createElement('span'); who.className = 'rm-chat-who'; who.textContent = msg.kind === 'you' ? 'You' : 'Rumi'; row.appendChild(who);
+    if (msg.imageUrl) { const img = document.createElement('img'); img.className = 'rm-chat-photo'; img.src = msg.imageUrl; img.alt = 'Photo shared with Rumi'; row.appendChild(img); }
+    if (msg.text) { const p = document.createElement('p'); p.textContent = msg.text; row.appendChild(p); }
+    box.appendChild(row);
+  });
+  if (chatTyping) {
+    const typing = document.createElement('div'); typing.className = 'rm-chat-typing'; typing.setAttribute('aria-label','Rumi is thinking');
+    typing.innerHTML = '<span></span><span></span><span></span><em>Rumi is thinking…</em>'; box.appendChild(typing);
+  }
+  box.scrollTop = box.scrollHeight;
+}
+function replyToChat(text) {
+  const v = text.toLowerCase();
+  if (/(sad|low|down|tired|stress|anxious|overwhelm|bad day|cry)/.test(v)) return rt()?.mind.line('supportive', { plain: true }) || 'I’m here with you. We can take this one little step at a time. 💗';
+  if (/(happy|great|good|excited|amazing|yay|wonderful)/.test(v)) return 'Aaaa, that makes me happy too! ✨ Tell me what made it good?';
+  if (/(task|todo|to-do|work|study|focus|deadline)/.test(v)) return 'One small step at a time. Want to open your To-Do or Study Mode together? 🌷';
+  if (/(how are you|how r u|you doing)/.test(v)) return 'I’m doing better now that we’re chatting. Hehe. 💗';
+  return 'I’m listening. Want to tell me a little more? I’m right here. 🌸';
+}
+function attachChatPhoto(file) {
+  if (!file) return;
+  if (!/^image\//i.test(file.type || '')) { toast('Please choose an image.'); return; }
+  if (file.size > 8 * 1024 * 1024) { toast('That photo is too large. Choose one under 8 MB.'); return; }
+  const imageUrl = URL.createObjectURL(file);
+  chatMessages.push({ kind: 'you', text: file.name || 'Photo shared', imageUrl: imageUrl });
+  store.addHistory('you', 'Shared a photo with Rumi');
+  chatMessages.push({ kind: 'rumi', text: 'Ooh, a photo! I can see it here in our chat. 💗' });
+  store.addHistory('rumi', 'Ooh, a photo! I can see it here in our chat.');
+  renderChatMessages(); main?.react({ mood: 'excited', anim: 'a-hop', fx: ['heart'], ms: 2200 });
 }
 function historyHtml() {
   const h = store.get().history.slice(0, 6);
@@ -251,9 +306,18 @@ function renderSettings(body) {
 /* ------------------------------------------------------------------ play */
 function renderPlay(body) {
   const best = store.get().runtime.gameBest;
-  body.innerHTML = `<div class="rm-stage small" id="rmStage"></div><div class="rm-play">${[['pet', 'Pet', '🖐️'], ['hug', 'Hug', '🤗'], ['feed', 'Feed', '🍓'], ['dance', 'Dance', '💃'], ['play', 'Fetch', '🧶'], ['talk', 'Chat', '💬']].map(([id, l, e]) => `<button type="button" data-play="${id}"><span>${e}</span>${l}</button>`).join('')}</div>` +
-    `<section class="rm-card"><div class="rm-card-head"><p class="eyebrow">STAR CATCHER</p><small>Best: ${best}</small></div><p class="rm-hint">Catch as many stars as you can in 20 seconds. Rumi cheers you on!</p><div class="rm-arena" id="rmArena" aria-live="polite"><button type="button" class="rm-btn" data-game-start>Start</button></div></section>`;
+  if (!chatMessages.length) chatMessages.push({ kind: 'rumi', text: 'Hewwooo! 💗 I’m here. Tell me what’s on your mind, or pick something fun for us to do.' });
+  body.innerHTML = '<div class="rm-stage small" id="rmStage"></div>' +
+    '<section class="rm-card rm-chat-card"><div class="rm-card-head"><p class="eyebrow">A LITTLE CHAT WITH RUMI</p><small>Just between us · saved on this device</small></div>' +
+    '<div class="rm-chat-messages" id="rmChatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>' +
+    '<form id="rmChatForm" class="rm-chat-composer"><label class="rm-chat-input-wrap"><span class="sr-only">Message Rumi</span><textarea id="rmChatInput" rows="1" maxlength="500" placeholder="Message Rumi…" autocomplete="off"></textarea></label>' +
+    '<div class="rm-chat-tools"><button type="button" class="rm-chat-tool" data-chat-camera aria-label="Take or attach a photo">📷 <span>Camera</span></button><input type="file" id="rmChatPhoto" accept="image/*" capture="environment" hidden>' +
+    '<button type="button" class="rm-chat-tool" data-chat-gallery>▧ <span>Gallery</span></button><button type="submit" class="rm-chat-send" aria-label="Send message">➤</button></div></form>' +
+    '<p class="rm-chat-note">Rumi’s replies here are local companion responses, not a live AI service. She can’t see typing in other apps.</p></section>' +
+    '<div class="rm-play">' + [['pet', 'Pet', '🖐️'], ['hug', 'Hug', '🤗'], ['feed', 'Feed', '🍓'], ['dance', 'Dance', '💃'], ['play', 'Fetch', '🧶'], ['talk', 'Chat', '💬']].map(([id, l, e]) => '<button type="button" data-play="' + id + '"><span>' + e + '</span>' + l + '</button>').join('') + '</div>' +
+    '<section class="rm-card"><div class="rm-card-head"><p class="eyebrow">STAR CATCHER</p><small>Best: ' + best + '</small></div><p class="rm-hint">Catch as many stars as you can in 20 seconds. Rumi cheers you on!</p><div class="rm-arena" id="rmArena" aria-live="polite"><button type="button" class="rm-btn" data-game-start>Start</button></div></section>';
   main = makeChar($('#rmStage'), { interactive: true }); main.expr('happy', 1800); bindChar(main);
+  renderChatMessages();
 }
 function startGame() {
   const arena = $('#rmArena'); if (!arena || game) return;
@@ -287,6 +351,15 @@ view.addEventListener('click', e => {
   if ((el = q('[data-go]'))) return void go(el.dataset.go);
   if ((el = q('[data-presence]'))) return void setPresence(el.dataset.presence);
   if (q('[data-daily]')) { e.preventDefault(); e.stopPropagation(); rt()?.director.completeDaily(); render(); return; }
+  if ((el = q('[data-checkin-mood]'))) {
+    checkinMood = el.dataset.checkinMood;
+    view.querySelectorAll('[data-checkin-mood]').forEach(b => { const on = b === el; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+    main?.react({ mood: checkinMood === 'low' || checkinMood === 'stressed' ? 'love' : 'happy', anim: 'a-nod', ms: 1200 });
+    return;
+  }
+  if (q('[data-checkin-edit]')) { checkinEditing = true; return void render(); }
+  if (q('[data-chat-camera]')) { $('#rmChatPhoto')?.click(); return; }
+  if (q('[data-chat-gallery]')) { window.ShytphoneOpenApp?.('gallery'); return; }
   if (q('[data-clear-history]')) { store.clearHistory(); return; }
   if ((el = q('[data-set]'))) { const k = el.dataset.set, S = store.get().settings;
     if (k === 'emoji') store.patch('personality', { emoji: !store.get().personality.emoji });
@@ -320,15 +393,51 @@ view.addEventListener('click', e => {
 });
 view.addEventListener('input', e => {
   const t = e.target;
-  if (t.dataset.id) { store.patch('identity', { [t.dataset.id]: t.value }); clearTimeout(view._idT); view._idT = setTimeout(() => { toast('Saved 💾'); if (t.dataset.id === 'name' && !t.value.trim()) return; }, 700); }
+  if (t.id === 'rmChatInput') {
+    if (t.value.trim()) { main?.expr('thinking'); main?.play('a-tilt-r'); }
+    else { main?.expr('idle'); main?.play('stop'); }
+  } else if (t.id === 'rmCheckinNote') {
+    // The check-in note is intentionally saved only when the user submits.
+  } else if (t.dataset.id) { store.patch('identity', { [t.dataset.id]: t.value }); clearTimeout(view._idT); view._idT = setTimeout(() => { toast('Saved 💾'); if (t.dataset.id === 'name' && !t.value.trim()) return; }, 700); }
   else if (t.dataset.color) { draft.colors[t.dataset.color] = t.value; refreshPreview(); }
 });
 view.addEventListener('change', e => {
   const t = e.target;
-  if (t.dataset.quiet) { store.patch('settings', { quiet: { [t.dataset.quiet]: t.value } }); render(); }
+  if (t.id === 'rmChatPhoto') { attachChatPhoto(t.files && t.files[0]); t.value = ''; }
+  else if (t.dataset.quiet) { store.patch('settings', { quiet: { [t.dataset.quiet]: t.value } }); render(); }
   else if (t.matches('[data-mem-import]')) importMemories(t.files && t.files[0]);
 });
 view.addEventListener('submit', e => {
+  if (e.target.id === 'rmChatForm') {
+    e.preventDefault();
+    const input = $('#rmChatInput'), text = String(input?.value || '').trim();
+    if (!text) return;
+    chatMessages.push({ kind: 'you', text: text }); store.addHistory('you', text); input.value = '';
+    chatTyping = true; renderChatMessages(); main?.expr('thinking'); main?.play('a-tilt-r');
+    clearTimeout(chatReplyTimer);
+    chatReplyTimer = setTimeout(() => {
+      if (screen() !== 'play') return;
+      const reply = replyToChat(text);
+      chatTyping = false; chatMessages.push({ kind: 'rumi', text: reply }); store.addHistory('rumi', reply);
+      renderChatMessages(); main?.expr('happy', 1800); main?.play('a-nod'); main?.say(reply, 2600);
+    }, 850);
+    return;
+  }
+  if (e.target.id === 'rmCheckinForm') {
+    e.preventDefault();
+    if (!checkinMood) return void toast('Pick the feeling that fits best first 💗');
+    const note = String($('#rmCheckinNote')?.value || '').trim().slice(0, 500);
+    const saved = { day: store.dayStr(new Date()), mood: checkinMood, note: note, at: Date.now() };
+    store.setRuntimeSaved('dailyCheckin', saved);
+    store.addHistory('you', 'Daily check-in: ' + checkinMood + (note ? ' · ' + note.slice(0, 90) : ''));
+    const reply = checkinMood === 'low' || checkinMood === 'stressed' || checkinMood === 'tired'
+      ? (rt()?.mind.line('supportive', { plain: true }) || 'I’m here with you. One gentle step at a time. 💗')
+      : checkinMood === 'great' ? 'Yay! I’m so glad there’s a little sunshine in your day. ✨'
+      : 'Thank you for telling me. We can take today at your pace. 🌷';
+    store.addHistory('rumi', reply); store.perform({ mood: checkinMood === 'low' || checkinMood === 'stressed' ? 'love' : 'happy', anim: 'a-hop', say: reply, fx: ['heart'], ms: 2600 }, 'home');
+    checkinEditing = false; toast('Your check-in is saved 💗'); render();
+    return;
+  }
   if (e.target.id !== 'rmMemForm') return; e.preventDefault();
   const f = new FormData(e.target), m = { category: f.get('category'), text: f.get('text'), date: f.get('date') || '', yearly: f.get('yearly') === 'on' };
   const saved = memEdit ? store.memories.update(memEdit, m) : store.memories.add(m);
