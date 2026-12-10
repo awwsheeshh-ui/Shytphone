@@ -4,8 +4,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_WEB="${1:-}"
 
-if [ -n "$REPO_WEB" ] && [ ! -d "$REPO_WEB" ] && [ -d "$SCRIPT_DIR/../$REPO_WEB" ]; then
-  REPO_WEB="$SCRIPT_DIR/../$REPO_WEB"
+if [ -n "$REPO_WEB" ] && [ -d "$REPO_WEB" ]; then
+  REPO_WEB="$(cd "$REPO_WEB" && pwd)"
+elif [ -n "$REPO_WEB" ] && [ -d "$SCRIPT_DIR/../$REPO_WEB" ]; then
+  REPO_WEB="$(cd "$SCRIPT_DIR/../$REPO_WEB" && pwd)"
 fi
 
 cd "$SCRIPT_DIR"
