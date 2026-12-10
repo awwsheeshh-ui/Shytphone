@@ -1,0 +1,52 @@
+/* Refocus Pro — new product layer
+   The legacy selectors remain intentionally stable; this file changes the persona,
+   hierarchy and interaction language without touching the focus engine. */
+#refocusView{--bg:#f4f1ea;--card:#fffdf8;--card2:#e8e3d9;--line:#1f2a2a20;--text:#1f2a2a;--dim:#697270;--green:#2f7667;--yellow:#d9a441;--orange:#cf6a4b;--gray:#87908b;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em}
+#refocusView:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#1f2a2a 0.45px,transparent .45px);background-size:7px 7px;mix-blend-mode:multiply}
+#refocusView *{box-sizing:border-box}
+#refocusView button{color:inherit}
+#refocusView .rf-scroll{padding:8px 18px 26px;position:relative}
+#refocusView .rf-homehead{padding:24px 20px 6px;display:block;position:relative}
+#refocusView .rf-homehead:before{content:"REFOCUS PRO";display:block;font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--green);margin-bottom:10px}
+#refocusView .rf-homehead:after{content:"Make room for what matters.";display:block;font-family:Georgia,serif;font-size:28px;line-height:1.02;max-width:260px;color:var(--text);margin-bottom:6px}
+#refocusView .rf-avatar{position:absolute;right:20px;top:30px;width:42px;height:42px;background:var(--card);border:1px solid var(--line);box-shadow:0 3px 0 #1f2a2a12}
+#refocusView .rf-avatar svg{filter:hue-rotate(100deg) saturate(.35)}
+#refocusView .rf-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px 16px;margin:10px 0;box-shadow:0 3px 0 #1f2a2a0a}
+#refocusView .rf-card h3{font-family:Georgia,serif;font-size:18px;font-weight:400}
+#refocusView .rf-dim,#refocusView .rf-dim2{color:var(--dim)}
+#refocusView .rf-med{font-family:Georgia,serif;font-size:28px;font-weight:400}
+#refocusView .rf-huge{font-family:Georgia,serif;font-size:42px;font-weight:400}
+#refocusView .rf-label{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--green);margin:22px 4px 8px}
+#refocusView .rf-badge{border-radius:5px;background:#2f766719;color:var(--green);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+#refocusView .rf-ringbtn{width:min(72vw,270px);margin:14px auto 18px}
+#refocusView .rf-bigring text{fill:var(--text);font-family:Georgia,serif;font-weight:400}
+#refocusView .rf-bigring circle[stroke="#7ed957"]{stroke:#2f7667}
+#refocusView .rf-bar3{height:8px;gap:3px}.rf-bar3 i{border-radius:0!important}
+#refocusView .rf-stamp-card{background:#273b3a;color:#fffdf8;border:0;box-shadow:none}.rf-stamp-card .rf-dim{color:#b8c8c3}
+#refocusView .rf-schcard{border-left:4px solid var(--yellow)}
+#refocusView .rf-spill{border-radius:4px;background:#1f2a2a0d;color:var(--dim)}#refocusView .rf-spill.on{background:#2f766719;color:var(--green)}
+#refocusView .rf-ctawrap{padding:8px 18px 10px;position:relative}
+#refocusView .rf-cta{border-radius:10px;background:#cf6a4b;color:#fffdf8;font-size:16px;padding:10px 10px 10px 18px;box-shadow:0 4px 0 #994b36;transition:transform .15s,box-shadow .15s}
+#refocusView .rf-cta:active{transform:translateY(3px);box-shadow:0 1px 0 #994b36}
+#refocusView .rf-cta .go{width:42px;height:38px;border-radius:7px;background:#fffdf8;color:#cf6a4b}
+#refocusView .rf-nav{padding:8px 14px calc(env(safe-area-inset-bottom) + 12px);gap:7px;background:#f4f1eaee;backdrop-filter:blur(12px);position:relative}
+#refocusView .rf-navpill{background:#fffdf8;border:1px solid var(--line);border-radius:11px;padding:3px;box-shadow:0 3px 0 #1f2a2a0b}
+#refocusView .rf-navpill.solo{flex:1}.rf-navpill button{border-radius:8px!important;color:var(--dim)!important;padding:8px 3px!important;font-size:10px!important;gap:3px!important}.rf-navpill button.on{background:#273b3a!important;color:#fffdf8!important}
+#refocusView .rf-top{padding:18px 18px 10px;min-height:66px;position:relative}.rf-top h2{font-family:Georgia,serif!important;font-size:28px!important;font-weight:400!important}.rf-help{border-radius:6px!important;background:#1f2a2a0b!important;font-size:12px!important}
+#refocusView .rf-back-btn{background:#fffdf8;border:1px solid var(--line);border-radius:8px}
+#refocusView .rf-seg{background:#e5e0d6;border-radius:8px;padding:3px}.rf-seg button{border-radius:6px!important;font-size:13px!important}.rf-seg button.on{background:#fffdf8!important;color:var(--text)!important;box-shadow:0 2px 0 #1f2a2a13}
+#refocusView .rf-utabs{border-color:var(--line)}.rf-utabs button.on{color:var(--text)!important;border-color:var(--orange)!important}
+#refocusView .rf-btn,#refocusView .rf-createbtn{border-radius:9px;background:#273b3a;color:#fffdf8;font-size:15px;padding:14px 18px;box-shadow:0 3px 0 #182726}.rf-btn.mini{padding:9px 13px}
+#refocusView .rf-addbtn{border-radius:6px;background:#1f2a2a0d;color:var(--green);font-weight:800;font-size:12px;padding:9px 11px}.rf-addbtn.on{background:#2f766719;color:var(--green)}
+#refocusView .rf-greenlink{color:var(--green);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+#refocusView .rf-switch{width:43px;height:24px;border:0;background:#c9cec8}.rf-switch:after{width:18px;height:18px;background:#fff;top:3px;left:3px}.rf-switch.on{background:var(--green)}.rf-switch.on:after{transform:translateX(19px);background:#fff}
+#refocusView .rf-chips2{padding:12px 0 4px;gap:7px}.rf-chips2 button{border-radius:6px!important;background:#fffdf8!important;border:1px solid var(--line);font-size:12px!important;padding:9px 12px!important}.rf-chips2 button.on{background:#273b3a!important;color:#fffdf8}
+#refocusView .rf-schart{margin-top:10px}.rf-schart rect{fill:#2f7667!important}.rf-legend b{font-family:Georgia,serif;font-size:20px;font-weight:400}.rf-search{background:#fffdf8;border:1px solid var(--line);border-radius:8px!important}.rf-approw{border-color:var(--line)}
+#refocusView .rf-sec{margin:24px 2px 7px}.rf-sec h3{font-family:Georgia,serif!important;font-size:20px!important;font-weight:400!important}.rf-dashed{border:1px dashed #2f766766;background:transparent}.rf-limfoot{background:#1f2a2a0b;border-radius:5px}
+#refocusView .rf-tile{border-radius:11px!important;box-shadow:none!important}.rf-tile.green{background:#d7e7df!important;border:1px solid #2f766733!important;color:#1f2a2a}.rf-tile.yellow{background:#e2b35a!important;color:#1f2a2a}.rf-count{background:#fffdf8!important;color:var(--green)!important}
+#refocusView .rf-sheet{background:#f4f1ea;border-radius:18px 18px 0 0;color:var(--text);border-top:1px solid var(--line)}.rf-sheet:before{background:#1f2a2a33}.rf-radio,.rf-urow{background:#fffdf8!important;border:1px solid var(--line);border-radius:10px!important}.rf-radio.on{background:#d7e7df!important}.rf-radio.on i{border-color:var(--green)}.rf-radio.on i:after{background:var(--green)}.rf-row2{border-color:var(--line)}.rf-wheelbox .rf-wband{background:#d7e7df}.rf-wheel div.sel{color:var(--text)}
+#refocusView .rf-stage{background:#273b3a!important;color:#fffdf8}.rf-shade{background:linear-gradient(#273b3a55,#273b3a00 35%,#182726aa)!important}.rf-toppill{background:#fffdf81a;border:1px solid #fffdf833;border-radius:9px}.rf-circle{border:1px solid #fffdf8!important;background:#fffdf80f!important;box-shadow:inset 0 0 0 8px #fffdf80a}.rf-clock{font-family:Georgia,serif;font-weight:400!important}.rf-pause{background:#cf6a4b!important;border:0!important}.rf-bubble{background:#fffdf814;border:1px solid #fffdf822;border-radius:9px}.rf-stage-bar>button{background:#fffdf814;border:1px solid #fffdf822}.rf-allowed{color:#fffdf8}.rf-summary{background:#273b3a!important}.rf-summary .rf-bigring circle[stroke="#7ed957"]{stroke:#e2b35a}
+#refocusView .rf-bookscreen,#refocusView .rf-edit{background:#f4f1ea;color:var(--text)}.rf-book{border-color:#cf6a4b!important;box-shadow:8px 8px 0 #273b3a}.rf-date-tab{background:#fffdf8}.rf-btn.bookbtn{background:#cf6a4b}
+#refocusView .rf-toast{background:#273b3a;color:#fffdf8;border-radius:7px}.rf-warn{background:#f3dfc3!important;border-color:#cf6a4b55!important}
+#refocusView .rf-card,#refocusView .rf-sugg,#refocusView .rf-navpill,#refocusView .rf-sheet,#refocusView input{animation:rf-in .22s ease both}@keyframes rf-in{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(min-width:560px){#refocusView .rf-scroll{max-width:620px;margin:auto}#refocusView .rf-nav,#refocusView .rf-ctawrap{max-width:620px;margin:auto}}
