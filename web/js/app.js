@@ -379,6 +379,7 @@
   }
   function storeAndroidUrl(a){
     const raw=a.androidApkUrl||a.androidUrl||a.apkUrl||'';
+    if(!raw)return '';
     try{const u=new URL(raw,location.href);return u.protocol==='https:'?u.href:''}catch(_){return ''}
   }
   function storeDetailHtml(a){
