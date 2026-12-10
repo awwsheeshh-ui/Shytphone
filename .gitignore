@@ -4,3 +4,7 @@ node_modules/
 .env.*
 *.log
 .DS_Store
+
+# Android release signing material must never be committed.
+android/*.jks
+android/*.keystore
