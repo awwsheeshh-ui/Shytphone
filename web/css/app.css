@@ -2088,3 +2088,21 @@ body[data-theme="light"] .backup-pass{background:#fff;border-color:#20233420}
 .backup-status{margin:8px 0 0;font-size:12px;color:var(--muted,#888);min-height:1em}
 .backup-status[data-kind="error"]{color:#ff7a8a}
 .backup-status[data-kind="ok"]{color:#6fd49b}
+
+/* Responsive device canvas: preserve component sizing across phones/tablets. */
+.device{width:100%;max-width:430px;min-width:0}
+@media (min-width:600px) and (orientation:portrait){
+  .device{max-width:760px}
+  .page{padding-left:30px;padding-right:30px}
+  .app-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 14px}
+  .app-art{width:62px;height:62px}
+}
+@media (orientation:landscape) and (min-width:600px){
+  .device{width:100%;max-width:1120px}
+  .page{padding:14px clamp(24px,4vw,54px) 78px}
+  .app-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 14px;max-width:1000px}
+  .app-art{width:58px;height:58px}
+}
+@media (min-width:1121px){
+  .device{max-width:1120px}
+}

@@ -314,3 +314,59 @@
 .rf-guard-card button{display:block;width:100%;min-height:46px;border-radius:15px;margin-top:8px;font-weight:700;background:#7ed957;color:#10210a}
 .rf-guard-card button.ghost{background:#ffffff14;color:#e5ece3}
 .rf-guard-toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99991;max-width:min(360px,90vw);padding:12px 16px;border-radius:14px;background:#171a17;color:#f2f6f0;font-size:13px;border:1px solid #7ed95733}
+
+/* Landscape layouts: deliberately reflow Re-Focus instead of stretching
+   the portrait stack across a short viewport. */
+@media (orientation:landscape) and (min-width:600px){
+  #refocusView:has(.rf-homehead){
+    display:grid;
+    grid-template-columns:minmax(0,1.12fr) minmax(260px,.88fr);
+    grid-template-rows:auto minmax(0,1fr) auto;
+    column-gap:clamp(16px,3vw,36px);
+    padding-inline:clamp(18px,3.5vw,48px);
+    width:100%;
+    max-width:1180px;
+    margin-inline:auto;
+  }
+  #refocusView .rf-homehead{grid-column:1/-1;grid-row:1;padding:7px 0 3px}
+  #refocusView .rf-scroll{grid-column:1;grid-row:2;min-height:0;padding:4px 0 14px}
+  #refocusView .rf-ringbtn{width:min(38vh,220px);margin:4px auto}
+  #refocusView .rf-ctawrap{grid-column:2;grid-row:2;align-self:center;padding:16px 0}
+  #refocusView .rf-cta{min-height:76px;padding-left:24px}
+  #refocusView .rf-nav{grid-column:1/-1;grid-row:3;padding:5px 0 calc(env(safe-area-inset-bottom) + 7px)}
+  #refocusView:not(:has(.rf-homehead)) .rf-scroll{max-width:100%;width:100%}
+  #refocusView .rf-stage{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
+    align-items:center;
+    gap:5px clamp(14px,3vw,34px);
+    padding:calc(env(safe-area-inset-top) + 8px) clamp(16px,3vw,38px) calc(env(safe-area-inset-bottom) + 7px);
+  }
+  #refocusView .rf-toppill{grid-column:1/-1;grid-row:1;padding:9px 15px;font-size:14px}
+  #refocusView .rf-dots{grid-column:1/-1;grid-row:2;margin:2px 0}
+  #refocusView .rf-circle{grid-column:1;grid-row:3/6;width:min(43vh,230px);margin:0 auto;gap:7px}
+  #refocusView .rf-clock{font-size:clamp(32px,6vh,44px)}
+  #refocusView .rf-lbl{font-size:13px}
+  #refocusView .rf-bubble{grid-column:2;grid-row:3;align-self:end;margin:0 auto 4px;max-width:94%;font-size:14px}
+  #refocusView .rf-stage-bar{grid-column:2;grid-row:4;margin:0}
+  #refocusView .rf-pause{grid-column:2;grid-row:5;width:100%;margin:0;padding:13px;border-radius:22px}
+  #refocusView .rf-allowed{grid-column:2;grid-row:6;margin:0;padding:4px 0}
+  #refocusView .rf-summary{padding:12px;gap:10px}
+  #refocusView .rf-summary .rf-bigring{width:min(46vh,220px)}
+  #refocusView .rf-bookscreen{padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 8px)}
+  #refocusView .rf-book{width:min(76vw,760px);max-height:none;margin:0 auto}
+  #refocusView .rf-bookfoot{bottom:12px}
+  #refocusView .rf-edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.7fr);grid-template-rows:auto minmax(0,1fr) auto;padding:0 16px}
+  #refocusView .rf-edtop{grid-column:1/-1}
+  #refocusView .rf-edbody{grid-column:1;grid-row:2;min-height:0}
+  #refocusView .rf-stamp-preview{height:min(48vh,300px)}
+  #refocusView .rf-edfoot{grid-column:2;grid-row:2/4;align-self:center}
+  #refocusView .rf-camframe{width:42%;aspect-ratio:380/260}
+  #refocusView .rf-frame{width:auto;height:68%;aspect-ratio:380/260}
+  #refocusView .rf-camfoot{bottom:calc(env(safe-area-inset-bottom) + 8px);left:auto;right:20px}
+}
+@media (min-width:900px) and (orientation:landscape){
+  #refocusView:has(.rf-homehead){grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr)}
+  #refocusView .rf-ringbtn{width:min(36vh,250px)}
+}
