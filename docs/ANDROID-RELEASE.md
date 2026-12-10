@@ -17,7 +17,7 @@ Example key generation:
 
 ```bash
 keytool -genkeypair -v -keystore shytphone-release.jks \
-  -storetype JKS -keyalg RSA -keysize 3072 -validity 10000 \
+  -storetype PKCS12 -keyalg RSA -keysize 3072 -validity 10000 \
   -alias shytphone-release
 base64 -w0 shytphone-release.jks
 ```
