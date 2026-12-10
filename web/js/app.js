@@ -66,6 +66,7 @@
   const recordsView = document.getElementById('recordsView');
   const browserView = document.getElementById('browserView');
   const rumiView = document.getElementById('rumiView');
+  const puterChatView = document.getElementById('puterChatView');
   const publish = (source, type, detail) => { try { window.ShytphoneActivity?.publish(source, type, detail); } catch (_) {} };
   const noteEditor = document.getElementById('noteEditor');
   const taskEditor = document.getElementById('taskEditor');
@@ -326,6 +327,7 @@
     widgets:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 13v8M13 17h8"/>',
     music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
     about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
+    puterChat:'<path d="M4 12a8 8 0 0 1 8-8h.5a8 8 0 0 1 7.5 8 8 8 0 0 1-8 8H8l-4 2 1-5a8 8 0 0 1-1-5z"/><path d="M8 11h8M8 14h5"/>',
     browser:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
     calculator:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
     clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -350,6 +352,7 @@
     widgets:{category:'Utilities',tone:['#c3a9ff','#7657d2'],tagline:'Shape the home screen around you.',description:'Add, arrange and personalize useful home-screen widgets, from your To-Do list to clocks.',highlights:['Add and arrange widgets','To-Do and clock widgets','Personalize every size and style']},
     music:{category:'Personal',tone:['#e1b7ff','#8959c6'],tagline:'Your own music library and player.',description:'Save songs from your bot chat, build a personal library and play them inside Shytphone.',highlights:['Save songs from your bot chat','A personal music library','Built-in player']},
     about:{category:'Utilities',tone:['#b7c5d8','#657c9e'],tagline:'A small corner for Shytphone.',description:'Learn about the phone and explore the built-in tools and experiences.',highlights:['Learn about your Shytphone','Explore built-in tools','A quick tour of the experience']},
+    puterChat:{category:'Productivity',tone:['#a7c7ff','#6656c9'],badge:'AI',tagline:'A multi-model AI chat workspace.',description:'Chat with AI models from multiple providers through Puter.js. Stream replies, switch models and keep conversations synced to your Puter account.',highlights:['Multiple AI models and providers','Streaming conversations','Chat history synced to your Puter account']},
     browser:{category:'Utilities',tone:['#8be0e8','#348cb6'],tagline:'A quick window to the web.',description:'Open a website or search from inside your phone.',highlights:['Open any website','Search without leaving the phone','No app switching']},
     calculator:{category:'Utilities',tone:['#a7caff','#557ac4'],tagline:'Everyday maths, close at hand.',description:'A simple calculator for quick sums and small calculations.',highlights:['Quick sums and small calculations','Clean, simple keypad','Always one tap away']},
     clock:{category:'Utilities',tone:['#f4ca83','#cb785d'],tagline:'Keep an eye on the time.',description:'Check the time with a clean clock screen and choose the home clock style in Widgets.',highlights:['A clean, glanceable clock screen','Pick the home clock style in Widgets','Time at a glance']},
@@ -438,9 +441,10 @@
     if (name !== 'rumi') { try { window.ShytphoneRumiHome?.close?.(); } catch (_) {} }
     if (name !== 'journal2') { try { window.ShytphoneJournal2?.close?.(); } catch (_) {} }
     if (name !== 'refocus') { try { window.ShytphoneRefocus?.close?.(); } catch (_) {} }
-    [galleryView, musicView, musicV2View, appStoreView, toolboxView, notesView, claudeJournalView, journal2View, sheeshLyfView, sheeshLyf2View, todoView, widgetsView, calculatorView, clockView, shytLyfView, settingsView, goalsView, refocusView, recordsView, browserView, rumiView].forEach(v => v && v.classList.add('hidden'));
+    [galleryView, musicView, musicV2View, appStoreView, toolboxView, notesView, claudeJournalView, journal2View, sheeshLyfView, sheeshLyf2View, todoView, widgetsView, calculatorView, clockView, shytLyfView, settingsView, goalsView, refocusView, recordsView, browserView, rumiView, puterChatView].forEach(v => v && v.classList.add('hidden'));
     publish('app', 'opened', { app: name });
     if (name === 'rumi') { rumiView?.classList.remove('hidden'); try { window.ShytphoneRumiHome?.open(); } catch (e) { console.warn('Rumi failed to open', e); } }
+    if (name === 'puterChat') { puterChatView?.classList.remove('hidden'); try { window.PuterChatApp?.open(); } catch (e) { console.warn('Puter AI failed to open', e); } }
     if (name === 'appstore') { appStoreView?.classList.remove('hidden'); renderStore(); }
     if (name === 'gallery') { galleryView?.classList.remove('hidden'); loadGallery(); }
     if (name === 'music') { musicView?.classList.remove('hidden'); window.ShytphoneMusic?.open(); }
@@ -479,7 +483,7 @@
     try { window.ShytphoneRumiHome?.close?.(); } catch (_) {}
     if (taskEditor && !taskEditor.classList.contains('hidden')) { saveCurrentTask(); closeTaskEditor(); }
     if (currentNoteId && !noteEditor?.classList.contains('hidden')) { saveCurrentNote(); noteEditor?.classList.add('hidden'); currentNoteId = null; }
-    [galleryView, musicView, musicV2View, appStoreView, toolboxView, aboutView, notesView, claudeJournalView, journal2View, todoView, widgetsView, calculatorView, clockView, shytLyfView, settingsView, goalsView, refocusView, recordsView, browserView, rumiView, noteEditor, taskEditor, recentApps, listSheet].forEach(v => v && v.classList.add('hidden'));
+    [galleryView, musicView, musicV2View, appStoreView, toolboxView, aboutView, notesView, claudeJournalView, journal2View, todoView, widgetsView, calculatorView, clockView, shytLyfView, settingsView, goalsView, refocusView, recordsView, browserView, rumiView, puterChatView, noteEditor, taskEditor, recentApps, listSheet].forEach(v => v && v.classList.add('hidden'));
     publish('app', 'home', {});
     try { tg?.BackButton?.hide(); } catch (_) {}
   }
