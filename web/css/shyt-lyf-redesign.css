@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap');
+
 /* Shyt Lyf — unified professional workspace refresh.
    Visual language is adapted from Sheesh's Lyf's consistency and spacing,
    without its garden/plant/game motif. Existing data and interaction logic remain intact. */
@@ -380,3 +382,314 @@ body[data-theme="light"] #shytLyfView .lyf-schedule-pop{background:#17203380}
   background:color-mix(in srgb,var(--lyf-accent) 20%,var(--lyf-surface));color:var(--lyf-accent);font-size:18px
 }
 @media(max-width:350px){#shytLyfView .lyf-quick-add-options{grid-template-columns:1fr}}
+
+
+
+/* Sheesh's Lyf visual language — translated into Shyt Lyf's own dark mode.
+   This is a presentation-only layer: no app structure, data, or interactions change. */
+#shytLyfView{
+  --lyf-bg:#11182a;
+  --lyf-surface:#1b2540;
+  --lyf-surface-2:#242f50;
+  --lyf-line:#34415f;
+  --lyf-ink:#f1f2ff;
+  --lyf-muted:#a5abc4;
+  --lyf-accent:#e8c77f;
+  --lyf-accent-ink:#17204d;
+  --lyf-green:#75c5a6;
+  --lyf-amber:#ffae1f;
+  --lyf-red:#e58c98;
+  --lyf-shadow:0 8px 24px #080d1d38;
+  --lyf-display:'Bricolage Grotesque',ui-rounded,'Trebuchet MS',system-ui,sans-serif;
+  background:var(--lyf-bg)!important;
+  color:var(--lyf-ink)!important;
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+#shytLyfView h1,#shytLyfView h2,#shytLyfView h3,
+#shytLyfView .lyf-shell-head h1,#shytLyfView .lyf-panel-heading h3,
+#shytLyfView .lyf-habits-head h2,#shytLyfView .lyf-plans-header h2,
+#shytLyfView #lyfPanel>#goalsView .goals-top h1,
+#shytLyfView #lyfPanel>#goalsView .goals-top h2{
+  font-family:var(--lyf-display);letter-spacing:-.025em;
+}
+#shytLyfView>.lyf-scroll{padding-left:18px!important;padding-right:18px!important}
+#shytLyfView .lyf-shell-head{
+  padding-top:calc(env(safe-area-inset-top) + 21px);
+  padding-bottom:19px;gap:14px
+}
+#shytLyfView .lyf-shell-kicker{font-size:11px;letter-spacing:2px;color:#aab1cb}
+#shytLyfView .lyf-shell-head h1{font-size:29px;line-height:1.08;font-weight:800;letter-spacing:-.9px}
+#shytLyfView .lyf-shell-head p{font-size:14px;line-height:1.45;color:var(--lyf-muted)}
+#shytLyfView .lyf-shell-add{
+  width:52px;height:52px;flex-basis:52px;border-radius:19px;
+  border:1px solid #3b4767;background:#202b48;color:var(--lyf-ink);
+  font-size:28px;box-shadow:0 5px 16px #080d1d35
+}
+#shytLyfView .lyf-shell-add:active{background:var(--lyf-accent);color:var(--lyf-accent-ink)}
+#shytLyfView .lyf-tabs{
+  gap:4px;margin:0 -1px 19px;padding:7px;
+  border:1px solid #35415f;border-radius:25px;background:#19233a;
+  box-shadow:0 5px 18px #080d1d2b
+}
+#shytLyfView .lyf-tabs button{
+  min-height:54px;padding:8px 4px;gap:7px;border-radius:19px;
+  font-size:13px;font-weight:650;color:#a9b0c8;
+  transition:background .22s ease,color .22s ease,transform .22s ease
+}
+#shytLyfView .lyf-tabs button svg{width:21px;height:21px;stroke-width:1.9}
+#shytLyfView .lyf-tabs button.active{
+  background:var(--lyf-accent);color:var(--lyf-accent-ink);
+  box-shadow:0 4px 13px #090d1d35;font-weight:800
+}
+#shytLyfView .lyf-kicker{font-size:11px;letter-spacing:1.6px;color:var(--lyf-muted)}
+#shytLyfView .lyf-section,
+#shytLyfView .lyf-habit-summary>div,
+#shytLyfView .lyf-habit-metrics>div,
+#shytLyfView .lyf-habit-panel,
+#shytLyfView .lyf-goal-card,
+#shytLyfView .lyf-habit-card{
+  background:var(--lyf-surface);border:1px solid var(--lyf-line);
+  border-radius:22px;box-shadow:var(--lyf-shadow)
+}
+#shytLyfView .lyf-section{padding:19px;margin-bottom:14px}
+#shytLyfView .lyf-section h3,#shytLyfView .lyf-panel-heading h3{font-size:19px;font-weight:750}
+#shytLyfView .lyf-section-head{margin-bottom:14px}
+#shytLyfView .lyf-section-head button,
+#shytLyfView .lyf-goal-actions button,
+#shytLyfView .lyf-section>button:not(.lyf-primary){
+  min-height:40px;padding:0 15px;border:0;border-radius:22px;
+  background:var(--lyf-surface-2);color:var(--lyf-ink);
+  font-size:13px;font-weight:700
+}
+#shytLyfView .lyf-primary,
+#shytLyfView .lyf-plan-form .lyf-primary,
+#shytLyfView .lyf-habit-sheet .lyf-primary{
+  min-height:49px;padding:0 23px;border:0;border-radius:26px;
+  background:var(--lyf-accent);color:var(--lyf-accent-ink);
+  font-size:15px;font-weight:800;box-shadow:0 6px 16px #080d1d38
+}
+#shytLyfView .lyf-empty{
+  padding:34px 20px;border:1px dashed #495573;border-radius:22px;
+  background:var(--lyf-surface);color:var(--lyf-ink)
+}
+#shytLyfView .lyf-empty strong{font-family:var(--lyf-display);font-size:18px}
+#shytLyfView .lyf-empty p{font-size:13px;line-height:1.6}
+
+/* Embedded To-do retains its original controls and task lifecycle. */
+#shytLyfView .lyf-embedded-todo .todo-title-wrap .eyebrow{font-size:11px;letter-spacing:1.6px}
+#shytLyfView .lyf-embedded-todo .todo-title-wrap h2{font:800 26px/1.12 var(--lyf-display);letter-spacing:-.7px}
+#shytLyfView .lyf-embedded-todo .todo-progress{font-size:13px;gap:12px;margin-bottom:17px}
+#shytLyfView .lyf-embedded-todo .todo-progress-bar{height:8px;border-radius:20px;background:#26324e}
+#shytLyfView .lyf-embedded-todo .todo-progress-fill{background:var(--lyf-green);border-radius:20px}
+#shytLyfView .lyf-embedded-todo .todo-list{gap:10px}
+#shytLyfView .lyf-embedded-todo .todo-item{
+  min-height:76px;padding:14px 13px;border:1px solid var(--lyf-line);
+  border-radius:20px;background:var(--lyf-surface);box-shadow:var(--lyf-shadow)
+}
+#shytLyfView .lyf-embedded-todo .todo-item-title{font-size:15px;font-weight:750}
+#shytLyfView .lyf-embedded-todo .todo-item-meta{font-size:12px}
+#shytLyfView .lyf-embedded-todo .todo-check{width:27px;height:27px;border-radius:10px;border:2px solid #8792b0}
+#shytLyfView .lyf-embedded-todo .todo-check.checked{background:var(--lyf-green);border-color:var(--lyf-green)}
+#shytLyfView .lyf-embedded-todo .todo-star-btn{width:39px;height:39px;border-radius:14px;background:var(--lyf-surface-2)}
+#shytLyfView .lyf-embedded-todo .fab{
+  width:58px;height:58px;border-radius:21px;
+  background:var(--lyf-accent);color:var(--lyf-accent-ink);
+  box-shadow:0 9px 24px #080d1d55
+}
+#shytLyfView .lyf-embedded-todo .task-editor{border-radius:22px}
+#shytLyfView .lyf-embedded-todo .task-save{border-radius:22px;background:var(--lyf-accent);color:var(--lyf-accent-ink)}
+#shytLyfView .lyf-embedded-todo .task-top-actions .icon-btn{border-radius:13px}
+
+/* Goals, habits and plans share the same calm card and control language. */
+#shytLyfView .lyf-habits-head h2,#shytLyfView .lyf-plans-header h2{font-size:27px}
+#shytLyfView .lyf-habits-head p,#shytLyfView .lyf-plans-header p{font-size:13px}
+#shytLyfView .lyf-habit-add,#shytLyfView .lyf-plan-add{
+  min-height:47px;padding:0 19px;border-radius:25px;
+  background:var(--lyf-accent);color:var(--lyf-accent-ink);font-size:14px;font-weight:800
+}
+#shytLyfView .lyf-habit-summary>div,#shytLyfView .lyf-habit-metrics>div{border-radius:18px;padding:15px 12px}
+#shytLyfView .lyf-habit-summary strong,#shytLyfView .lyf-habit-metrics strong{font:800 25px var(--lyf-display)}
+#shytLyfView .lyf-habit-card-v2{
+  min-height:82px;padding:13px;border-radius:20px;
+  background:var(--lyf-surface);border-color:var(--lyf-line);box-shadow:var(--lyf-shadow)
+}
+#shytLyfView .lyf-habit-symbol{border-radius:16px}
+#shytLyfView .lyf-habit-main strong,#shytLyfView .lyf-plan-main strong{font-size:15px;font-weight:750}
+#shytLyfView .lyf-habit-detail-hero{border-radius:23px}
+#shytLyfView .lyf-habit-panel{padding:19px;border-radius:22px}
+#shytLyfView .lyf-habit-check{min-height:51px;border-radius:25px;font-size:15px}
+#shytLyfView .lyf-plan-filters{padding:5px;border-radius:20px;background:#19233a;border-color:var(--lyf-line)}
+#shytLyfView .lyf-plan-filters button{min-height:40px;border-radius:17px;font-size:13px}
+#shytLyfView .lyf-plan-filters button.active{background:var(--lyf-accent);color:var(--lyf-accent-ink)}
+#shytLyfView .lyf-plan-card{min-height:72px;padding:14px;border-radius:20px;background:var(--lyf-surface);border-color:var(--lyf-line)}
+#shytLyfView .lyf-plan-form{padding:19px;border-radius:22px}
+#shytLyfView .lyf-plan-form input,#shytLyfView .lyf-plan-form textarea,#shytLyfView .lyf-plan-form select,
+#shytLyfView .lyf-habit-sheet input:not([type=file]),#shytLyfView .lyf-habit-sheet select,
+#shytLyfView .lyf-schedule-card select,#shytLyfView .lyf-schedule-card input{
+  border-radius:15px;background:#151e34;border-color:#3a4766
+}
+#shytLyfView #lyfPanel>#goalsView .lg-card,
+#shytLyfView #lyfPanel>#goalsView .lg-panel,
+#shytLyfView #lyfPanel>#goalsView .lg-detail-hero,
+#shytLyfView #lyfPanel>#goalsView .lg-clean-hero,
+#shytLyfView #lyfPanel>#goalsView .lg-task-composer{
+  border-radius:22px!important;background:var(--lyf-surface)!important;
+  border-color:var(--lyf-line)!important;box-shadow:var(--lyf-shadow)!important
+}
+#shytLyfView #lyfPanel>#goalsView .lg-floating-nav{
+  border-radius:28px;background:#1b2540f2;border-color:var(--lyf-line)
+}
+#shytLyfView #lyfPanel>#goalsView .lg-floating-switch button.active,
+#shytLyfView #lyfPanel>#goalsView .lg-submit,
+#shytLyfView #lyfPanel>#goalsView .lg-task-composer button[type=submit]{
+  background:var(--lyf-accent);color:var(--lyf-accent-ink)
+}
+#shytLyfView #lyfPanel>#goalsView .lg-toolbar select,
+#shytLyfView #lyfPanel>#goalsView .lg-form input,
+#shytLyfView #lyfPanel>#goalsView .lg-form textarea,
+#shytLyfView #lyfPanel>#goalsView .lg-form select,
+#shytLyfView #lyfPanel>#goalsView .lg-task-composer input,
+#shytLyfView #lyfPanel>#goalsView .lg-task-composer textarea,
+#shytLyfView #lyfPanel>#goalsView .lg-task-composer select{
+  background:#151e34!important;border-color:#3a4766!important;border-radius:15px!important
+}
+#shytLyfView .lyf-quick-add-sheet{border-radius:25px;background:var(--lyf-surface)}
+#shytLyfView .lyf-quick-add-options button{min-height:72px;border-radius:18px;background:var(--lyf-surface-2)}
+#shytLyfView .lyf-quick-add-options button span{border-radius:13px;background:#303b5d;color:var(--lyf-accent)}
+#shytLyfView .lyf-habit-overlay,#shytLyfView .lyf-schedule-pop{backdrop-filter:blur(8px)}
+#shytLyfView button:focus-visible,#shytLyfView input:focus-visible,
+#shytLyfView textarea:focus-visible,#shytLyfView select:focus-visible{
+  outline:2px solid var(--lyf-accent);outline-offset:3px
+}
+#shytLyfView button{transition:background-color .2s ease,border-color .2s ease,color .2s ease,transform .2s ease,box-shadow .2s ease}
+#shytLyfView button:active{transform:scale(.975)}
+@media(max-width:380px){
+  #shytLyfView .lyf-tabs button{font-size:12px;gap:5px}
+  #shytLyfView .lyf-tabs button svg{width:19px;height:19px}
+}
+@media(prefers-reduced-motion:reduce){#shytLyfView button{transition:none}}
+
+
+/* Sheesh's Lyf-inspired light mode.
+   Follows the phone's existing global appearance switch (body[data-theme]). */
+body[data-theme="light"] #shytLyfView{
+  --lyf-bg:#cfd2dc;
+  --lyf-surface:#f3f2ef;
+  --lyf-surface-2:#e5e7ef;
+  --lyf-line:#d8dbe5;
+  --lyf-ink:#17204d;
+  --lyf-muted:#626b88;
+  --lyf-accent:#e8d29b;
+  --lyf-accent-ink:#17204d;
+  --lyf-green:#78b9a5;
+  --lyf-amber:#e8c77f;
+  --lyf-red:#c85d72;
+  --lyf-shadow:0 5px 18px #17204d0d;
+  background:var(--lyf-bg)!important;
+  color:var(--lyf-ink)!important;
+}
+body[data-theme="light"] #shytLyfView .lyf-shell-kicker{color:#727b96}
+body[data-theme="light"] #shytLyfView .lyf-shell-head p{color:#68718b}
+body[data-theme="light"] #shytLyfView .lyf-shell-add{
+  background:#e5e7ef;color:var(--lyf-ink);border-color:#d5d9e5;box-shadow:0 4px 12px #17204d0b
+}
+body[data-theme="light"] #shytLyfView .lyf-tabs{
+  background:#e5e7ef;border-color:#d9dce6;box-shadow:0 4px 14px #17204d0b
+}
+body[data-theme="light"] #shytLyfView .lyf-tabs button{color:#68718b}
+body[data-theme="light"] #shytLyfView .lyf-tabs button.active{
+  background:#e8d29b;color:#17204d;box-shadow:0 3px 9px #17204d12
+}
+body[data-theme="light"] #shytLyfView .lyf-kicker{color:#727b96}
+body[data-theme="light"] #shytLyfView .lyf-section,
+body[data-theme="light"] #shytLyfView .lyf-habit-summary>div,
+body[data-theme="light"] #shytLyfView .lyf-habit-metrics>div,
+body[data-theme="light"] #shytLyfView .lyf-habit-panel,
+body[data-theme="light"] #shytLyfView .lyf-goal-card,
+body[data-theme="light"] #shytLyfView .lyf-habit-card,
+body[data-theme="light"] #shytLyfView .lyf-habit-card-v2,
+body[data-theme="light"] #shytLyfView .lyf-plan-card{
+  background:#f3f2ef;border-color:#d9dce6;box-shadow:0 4px 14px #17204d09
+}
+body[data-theme="light"] #shytLyfView .lyf-section-head button,
+body[data-theme="light"] #shytLyfView .lyf-goal-actions button,
+body[data-theme="light"] #shytLyfView .lyf-section>button:not(.lyf-primary){
+  background:#e5e7ef;color:#17204d
+}
+body[data-theme="light"] #shytLyfView .lyf-primary,
+body[data-theme="light"] #shytLyfView .lyf-plan-form .lyf-primary,
+body[data-theme="light"] #shytLyfView .lyf-habit-sheet .lyf-primary,
+body[data-theme="light"] #shytLyfView .lyf-habit-add,
+body[data-theme="light"] #shytLyfView .lyf-plan-add{
+  background:#e8d29b;color:#17204d;box-shadow:0 4px 12px #17204d12
+}
+body[data-theme="light"] #shytLyfView .lyf-empty{
+  background:#f3f2ef;border-color:#c4cada;color:#17204d
+}
+body[data-theme="light"] #shytLyfView .lyf-embedded-todo .todo-progress-bar{background:#e1e4ed}
+body[data-theme="light"] #shytLyfView .lyf-embedded-todo .todo-progress-fill{background:#78b9a5}
+body[data-theme="light"] #shytLyfView .lyf-embedded-todo .todo-item{
+  background:#f3f2ef;border-color:#d9dce6;box-shadow:0 4px 14px #17204d09
+}
+body[data-theme="light"] #shytLyfView .lyf-embedded-todo .todo-item-meta{color:#68718b}
+body[data-theme="light"] #shytLyfView .lyf-embedded-todo .todo-check{border-color:#8992ad}
+body[data-theme="light"] #shytLyfView .lyf-embedded-todo .todo-check.checked{background:#78b9a5;border-color:#78b9a5;color:#17204d}
+body[data-theme="light"] #shytLyfView .lyf-embedded-todo .todo-star-btn{background:#e5e7ef;color:#626b88}
+body[data-theme="light"] #shytLyfView .lyf-embedded-todo .fab{
+  background:#e8d29b;color:#17204d;box-shadow:0 7px 18px #17204d20
+}
+body[data-theme="light"] #shytLyfView .lyf-embedded-todo .task-editor,
+body[data-theme="light"] #shytLyfView .lyf-plan-form,
+body[data-theme="light"] #shytLyfView .lyf-habit-sheet{
+  background:#f3f2ef;color:#17204d;border-color:#d9dce6
+}
+body[data-theme="light"] #shytLyfView .lyf-plan-filters{
+  background:#e5e7ef;border-color:#d9dce6
+}
+body[data-theme="light"] #shytLyfView .lyf-plan-filters button{color:#68718b}
+body[data-theme="light"] #shytLyfView .lyf-plan-filters button.active{
+  background:#e8d29b;color:#17204d
+}
+body[data-theme="light"] #shytLyfView .lyf-plan-form input,
+body[data-theme="light"] #shytLyfView .lyf-plan-form textarea,
+body[data-theme="light"] #shytLyfView .lyf-plan-form select,
+body[data-theme="light"] #shytLyfView .lyf-habit-sheet input:not([type=file]),
+body[data-theme="light"] #shytLyfView .lyf-habit-sheet select,
+body[data-theme="light"] #shytLyfView .lyf-schedule-card select,
+body[data-theme="light"] #shytLyfView .lyf-schedule-card input,
+body[data-theme="light"] #shytLyfView #lyfPanel>#goalsView .lg-toolbar select,
+body[data-theme="light"] #shytLyfView #lyfPanel>#goalsView .lg-form input,
+body[data-theme="light"] #shytLyfView #lyfPanel>#goalsView .lg-form textarea,
+body[data-theme="light"] #shytLyfView #lyfPanel>#goalsView .lg-form select,
+body[data-theme="light"] #shytLyfView #lyfPanel>#goalsView .lg-task-composer input,
+body[data-theme="light"] #shytLyfView #lyfPanel>#goalsView .lg-task-composer textarea,
+body[data-theme="light"] #shytLyfView #lyfPanel>#goalsView .lg-task-composer select{
+  background:#fffdfa!important;color:#17204d!important;border-color:#d9dce6!important
+}
+body[data-theme="light"] #shytLyfView #lyfPanel>#goalsView .lg-card,
+body[data-theme="light"] #shytLyfView #lyfPanel>#goalsView .lg-panel,
+body[data-theme="light"] #shytLyfView #lyfPanel>#goalsView .lg-detail-hero,
+body[data-theme="light"] #shytLyfView #lyfPanel>#goalsView .lg-clean-hero,
+body[data-theme="light"] #shytLyfView #lyfPanel>#goalsView .lg-task-composer{
+  background:#f3f2ef!important;border-color:#d9dce6!important;color:#17204d!important;
+  box-shadow:0 4px 14px #17204d09!important
+}
+body[data-theme="light"] #shytLyfView #lyfPanel>#goalsView .lg-floating-nav{
+  background:#f3f2eff2;border-color:#d9dce6;color:#17204d
+}
+body[data-theme="light"] #shytLyfView #lyfPanel>#goalsView .lg-floating-switch button.active,
+body[data-theme="light"] #shytLyfView #lyfPanel>#goalsView .lg-submit,
+body[data-theme="light"] #shytLyfView #lyfPanel>#goalsView .lg-task-composer button[type=submit]{
+  background:#e8d29b;color:#17204d
+}
+body[data-theme="light"] #shytLyfView .lyf-quick-add-sheet{
+  background:#f3f2ef;color:#17204d;border-color:#d9dce6
+}
+body[data-theme="light"] #shytLyfView .lyf-quick-add-options button{background:#e5e7ef;color:#17204d}
+body[data-theme="light"] #shytLyfView .lyf-quick-add-options button span{background:#f1e6c9;color:#6b5725}
+body[data-theme="light"] #shytLyfView .lyf-habit-overlay,
+body[data-theme="light"] #shytLyfView .lyf-schedule-pop{background:#17204d70}
+body[data-theme="light"] #shytLyfView button:focus-visible,
+body[data-theme="light"] #shytLyfView input:focus-visible,
+body[data-theme="light"] #shytLyfView textarea:focus-visible,
+body[data-theme="light"] #shytLyfView select:focus-visible{outline-color:#6b5ac7}
