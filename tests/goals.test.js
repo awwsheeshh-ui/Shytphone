@@ -70,3 +70,21 @@ test('Goals refuses to upload a dirty local snapshot over a newer cloud version'
   assert.match(warning,/another device/);
   assert.equal(JSON.parse(store.get('shytphone:user:123:shytphone-goals-v1'))[0].title,'Local');
 });
+
+
+test('Goal lookup resolves numeric and string IDs identically for newly imported records', () => {
+  const store = new Map([
+    ['shytphone:guest:shytphone-goals-v1', JSON.stringify([{id: 20261214, title: 'New goal', progress: 0}])],
+    ['shytphone:guest:shytphone-goal-tasks-v1', '[]']
+  ]);
+  const root = {classList:{remove(){},add(){},contains(){return true}},querySelector(){return null},querySelectorAll(){return []}};
+  const context = {
+    document:{getElementById:id=>id==='goalsView'?root:null,createComment(){return null},addEventListener(){}},
+    window:{addEventListener(){}},
+    localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v))},
+    Date,Math,JSON,String,Number,Array,Set,console:{warn(){}}
+  };
+  runInNewContext(readFileSync('web/js/goals.js','utf8'),context);
+  assert.equal(context.window.ShytphoneGoals.findGoalById('20261214').title,'New goal');
+  assert.equal(context.window.ShytphoneGoals.findGoalById(20261214).title,'New goal');
+});
