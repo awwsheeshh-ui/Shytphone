@@ -71,24 +71,22 @@ test('real DOM: Goals conflict resolution backs up the remote copy before overwr
   dom.window.close();
 });
 
-test('real DOM: Notes conflict resolution retains a downloadable cloud backup',()=>{
+test('real DOM: Notes conflict recovery merges stale device and cloud copies automatically',()=>{
   const prefix='shytphone:user:123:';const calls=[];
-  const local=[{id:'a',title:'Local',content:'<b>local</b>'}];
-  const remote=[{id:'b',title:'Cloud',content:'cloud'}];
+  const local=[{id:'a',title:'Local',content:'<b>local</b>'}],remote=[{id:'b',title:'Cloud',content:'cloud'}];
   const {dom,window,errors}=makeApp({initial:{[prefix+'shytphone-notes-unsynced-v1']:JSON.stringify(local)},call(name,input,cb){
     calls.push({name,input});
     if(name==='notes'&&input.action==='load')cb(null,{notes:remote,updatedAt:42});
     else if(name==='notes'&&input.action==='save')cb(null,{ok:true,updatedAt:43});
     else if(name==='preferences')cb(null,{data:null,revision:0});else cb(null,{});
   }});
-  window.document.querySelector('[data-open="notes"]').click();
-  const button=window.document.getElementById('notesSyncResolve');assert.equal(button.classList.contains('hidden'),false);button.click();
-  assert.equal(JSON.parse(window.localStorage.getItem(prefix+'shytphone-notes-conflict-backup-v1'))[0].title,'Cloud');
-  const save=calls.find(c=>c.name==='notes'&&c.input.action==='save');assert.equal(save.input.expectedUpdatedAt,42);assert.equal(save.input.notes[0].title,'Local');
-  assert.equal(window.document.getElementById('notesSyncBackup').classList.contains('hidden'),false);
+  const d=window.document;d.querySelector('[data-open="notes"]').click();
+  assert.equal(d.getElementById('notesSyncResolve'),null);assert.equal(d.getElementById('notesSyncBackup'),null);
+  assert.match(d.getElementById('notesGrid').textContent,/Local/);assert.match(d.getElementById('notesGrid').textContent,/Cloud/);
+  const save=calls.find(c=>c.name==='notes'&&c.input.action==='save');assert.equal(save.input.expectedUpdatedAt,42);assert.equal(save.input.notes.length,2);
+  assert.ok(window.localStorage.getItem(prefix+'shytphone-notes-conflict-backup-v1'));
   assert.equal(errors.length,0);dom.window.close();
 });
-
 test('real DOM: To-Do conflict can choose cloud while retaining a local backup',()=>{
   const prefix='shytphone:user:123:';
   const local=[{id:'a',title:'Local task',listId:'personal',subtasks:[]}];
