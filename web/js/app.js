@@ -517,6 +517,7 @@
   function navigateBack() {
     if (sheeshLyfView && !sheeshLyfView.classList.contains('hidden') && window.SheeshLyf?.back()) return;
     if (sheeshLyf2View && !sheeshLyf2View.classList.contains('hidden') && window.SheeshLyf2?.back()) return;
+    if (noteImageViewer && !noteImageViewer.classList.contains('hidden')) { closeNoteImageViewer(); return; }
     if (listSheet && !listSheet.classList.contains('hidden')) { listSheet.classList.add('hidden'); return; }
     if (shytLyfView && !shytLyfView.classList.contains('hidden') && document.querySelector('#lyfPanel [data-goal-cancel]')) { document.querySelector('#lyfPanel [data-goal-cancel]').click(); return; }
     if (shytLyfView && !shytLyfView.classList.contains('hidden') && lyfTab !== 'todo') { lyfTab='todo'; renderShytLyf(); return; }
@@ -604,7 +605,7 @@
   // ==================== NOTES ====================
   let notes = [];
   let notesLoaded = false, notesSaveTimer = null, notesSaveBusy = false, notesSaveAgain = false, notesLegacyImport = false;
-  let notesVersion=0,notesCloudReady=false,notesGeneration=0;
+  let notesVersion=0,notesCloudReady=false,notesGeneration=0,notesConflictRetryCount=0;
   const notesBackupKey='shytphone-notes-unsynced-v1';
   let notesSecretMode=false, notesQuery='';
   function callNotesEndpoint(input, callback) {
@@ -618,6 +619,33 @@
       });
     } catch (error) { callback(error); }
   }
+  function mergeNotesPreservingBoth(deviceNotes,cloudNotes) {
+    const merged=[],byId=new Map(),clone=note=>({...note});
+    const add=note=>{const copy=clone(note);merged.push(copy);byId.set(copy.id,copy)};
+    (Array.isArray(cloudNotes)?cloudNotes:[]).forEach(add);
+    let preserved=0;
+    (Array.isArray(deviceNotes)?deviceNotes:[]).forEach(local=>{
+      const remote=byId.get(local?.id);if(!remote){add(local);return}
+      if(JSON.stringify(remote)===JSON.stringify(local))return;
+      const localTime=Number(local.updated||local.created||0),remoteTime=Number(remote.updated||remote.created||0),localWins=localTime>remoteTime;
+      const other=localWins?clone(remote):clone(local);
+      if(localWins){const at=merged.findIndex(n=>n.id===remote.id);if(at>=0)merged[at]=clone(local);byId.set(local.id,merged[at])}
+      other.id=uid();other.title=(other.title||'Untitled')+' · '+(localWins?'Cloud copy':'Device copy');other.updated=Math.max(Number(other.updated)||0,Date.now());add(other);preserved++;
+    });
+    return {notes:merged,preserved};
+  }
+  function reconcileNotesWithCloud(localSnapshot,reason='conflict') {
+    callNotesEndpoint({action:'load'},(error,result)=>{
+      if(error||!Array.isArray(result?.notes)||!Number.isSafeInteger(result?.updatedAt)){
+        notesCloudReady=false;const status=document.getElementById('notesStatus');if(status)status.textContent='Notes are saved on this device. Cloud sync will retry when the connection is available.';return;
+      }
+      try{scopedStorage.setItem(notesConflictBackup,JSON.stringify({deviceNotes:localSnapshot,cloudNotes:result.notes,at:Date.now(),reason}))}catch(_){}
+      const combined=mergeNotesPreservingBoth(localSnapshot,result.notes);notes=combined.notes;notesVersion=result.updatedAt;notesCloudReady=true;notesLoaded=true;notesConflictRetryCount++;
+      scopedStorage.setItem(notesBackupKey,JSON.stringify(notes));
+      const status=document.getElementById('notesStatus');if(status)status.textContent=combined.preserved?'Both versions of conflicting notes were kept. Syncing the combined notes…':'Your device notes were restored. Syncing…';
+      renderNotes();if(notesConflictRetryCount<=2)flushNotesToCloud();else{notesCloudReady=false;if(status)status.textContent='Both note copies are safe on this device. Cloud sync will retry next time Notes opens.'}
+    });
+  }
   function loadNotesFromCloud() {
     if (notesLoaded) return;
     const status = document.getElementById('notesStatus');
@@ -629,13 +657,13 @@
         return;
       }
       let backup=null;try{const raw=scopedStorage.getItem(notesBackupKey);if(raw!==null)backup=JSON.parse(raw)}catch(_){}
-      if(Array.isArray(backup)){
-        notes=backup;notesLoaded=true;notesCloudReady=false;
-        if(status)status.textContent='Unsynced device copy. Keep this device data; cloud notes have not been overwritten.';
-        document.getElementById('notesSyncResolve')?.classList.remove('hidden');
-        renderNotes();return;
-      }
       notesVersion=Number.isSafeInteger(result?.updatedAt)?result.updatedAt:0;notesCloudReady=true;
+      if(Array.isArray(backup)){
+        const combined=mergeNotesPreservingBoth(backup,Array.isArray(result?.notes)?result.notes:[]);notes=combined.notes;notesLoaded=true;notesConflictRetryCount=0;
+        try{scopedStorage.setItem(notesConflictBackup,JSON.stringify({deviceNotes:backup,cloudNotes:result?.notes||[],at:Date.now(),reason:'stale-device-backup'}));scopedStorage.setItem(notesBackupKey,JSON.stringify(notes))}catch(_){}
+        if(status)status.textContent=combined.preserved?'Restored both versions of conflicting notes. Syncing…':'Restored unsynced notes. Syncing…';
+        renderNotes();flushNotesToCloud();return;
+      }
       notes = Array.isArray(result?.notes) ? result.notes : [];
       if (!notes.length) {
         let legacy = [];
@@ -660,11 +688,12 @@
     callNotesEndpoint({ action: 'save', notes: snapshot, expectedUpdatedAt: notesVersion }, (error,result) => {
       notesSaveBusy = false;
       if (error || !result?.ok) {
-        if(result?.conflict){notesCloudReady=false;document.getElementById('notesSyncResolve')?.classList.remove('hidden')}
         const status = document.getElementById('notesStatus');
-        if (status) status.textContent = result?.conflict?'Notes changed on another device. Your unsynced copy is saved here.':'Notes could not sync. Your unsynced copy is saved here.';
+        if(result?.conflict){notesCloudReady=false;if(status)status.textContent='Notes changed on another device. Keeping both copies and merging safely…';reconcileNotesWithCloud(snapshot,'version-conflict')}
+        else if(status)status.textContent='Notes could not sync. Your unsynced copy is saved here.';
         console.warn('Notes save failed', error);
       } else {
+        notesConflictRetryCount=0;
         notesVersion=result.updatedAt;
         if(generation===notesGeneration)scopedStorage.removeItem(notesBackupKey);
         if (notesLegacyImport) { try { scopedStorage.removeItem('shytphone-notes-v1'); } catch (_) {} notesLegacyImport = false; }
@@ -675,22 +704,6 @@
     });
   }
   const notesConflictBackup='shytphone-notes-conflict-backup-v1';
-  showSyncBackup('notesSyncBackup',notesConflictBackup);
-  document.getElementById('notesSyncBackup')?.addEventListener('click',()=>downloadSyncBackup('notes',notesConflictBackup));
-  document.getElementById('notesSyncResolve')?.addEventListener('click',()=>{
-    if(notesSaveBusy)return;
-    const useDevice=confirm('Use Notes from this device? The cloud copy will be backed up on this device before it is replaced.');
-    if(!useDevice&&!confirm('Use cloud Notes instead? This device copy will be backed up before it is replaced. Cancel keeps both unchanged.'))return;
-    const generation=notesGeneration;
-    callNotesEndpoint({action:'load'},(error,result)=>{
-      if(error||!Array.isArray(result?.notes)||!Number.isSafeInteger(result?.updatedAt)){alert('Could not load the cloud copy. Nothing was changed.');return}
-      if(generation!==notesGeneration||!noteEditor?.classList.contains('hidden')){alert('A note changed while resolving. Close the editor and try again.');return}
-      try{scopedStorage.setItem(notesConflictBackup,JSON.stringify(useDevice?result.notes:notes))}catch(_){alert('Could not save a backup on this device. Nothing was changed.');return}
-      showSyncBackup('notesSyncBackup',notesConflictBackup);notesVersion=result.updatedAt;notesCloudReady=true;
-      document.getElementById('notesSyncResolve')?.classList.add('hidden');
-      if(useDevice)flushNotesToCloud();else{notes=result.notes;scopedStorage.removeItem(notesBackupKey);renderNotes()}
-    });
-  });
   function saveNotes() {
     if (!notesLoaded) return;
     notesGeneration++;scopedStorage.setItem(notesBackupKey,JSON.stringify(notes));
@@ -783,7 +796,7 @@
     const plain = (editorContent?.innerText || '').trim();
     if (!n.title && !plain && !savedContent?.querySelector('img')) notes = notes.filter(x => x.id !== currentNoteId);
     saveNotes(); renderNotes();
-    if(n.title!==previousTitle||n.content!==previousContent)window.ShytphoneNotifications?.notify({app:'Notes',title:'Note saved',body:n.title||'Your note was saved.'}),publish('notes','saved',{});
+    if(n.title!==previousTitle||n.content!==previousContent)publish('notes','saved',{});
   }
   document.getElementById('notesFab')?.addEventListener('click', () => openNoteEditor(null));
   const notesSearchBtn=document.getElementById('notesSearchBtn');
@@ -800,52 +813,17 @@
     scopedStorage.setItem(notesViewModeKey,notesViewMode);renderNotes();
   });
   const notesTitleLongPress=document.getElementById('notesTitleLongPress');
-  let secretTitleTimer=null,secretTitleTriggered=false;
-  function noteSettingsCall(input){
-    return new Promise((resolve,reject)=>{
-      if(!tg?.Serverless?.call){reject(new Error('Open Shytphone in Telegram to unlock Secret Notes.'));return}
-      try{tg.Serverless.call('note_settings',input,(error,response)=>{
-        if(response===undefined){if(error instanceof Error||error?.message||error?.error){reject(error);return}response=error;error=null}
-        if(error){reject(error);return}const result=response?.result??response;
-        if(result?.error)reject(new Error(result.error));else resolve(result);
-      })}catch(error){reject(error)}
-    });
-  }
-  async function derivePin(pin,salt){
-    const bytes=Uint8Array.from(salt.match(/../g).map(x=>parseInt(x,16)));
-    const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
-    const hash=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:bytes,iterations:210000},key,256);
-    return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('');
-  }
-  let secretUnlockBusy=false;
+  let secretTitleTimer=null,secretTitleTriggered=false,secretUnlockBusy=false;
   async function toggleSecretNotes(){
-    if(secretUnlockBusy)return;
-    if(notesSecretMode){closeSecretNotes();return}
+    if(secretUnlockBusy)return;if(notesSecretMode){closeSecretNotes();return}
     secretUnlockBusy=true;
     try{
-      if(!window.crypto?.subtle)throw new Error('Secure PIN verification is not available in this browser.');
-      const accountId=tg?.initDataUnsafe?.user?.id||'local';
-      const legacyKey='shytphone-secret-notes-passcode-v2-'+accountId;
-      let settings=(await noteSettingsCall({action:'load'}))?.settings;
-      if(!settings){
-        const legacy=scopedStorage.getItem(legacyKey);
-        const first=prompt(legacy?'Enter your existing device PIN to sync it to your account':'Create a 4-digit passcode for Secret Notes. This is a UI lock, not encryption.');
-        if(first===null)return;
-        if(!/^\d{4}$/.test(first)){alert('Use exactly 4 digits.');return}
-        if(legacy && first!==legacy){alert('Incorrect passcode.');return}
-        if(!legacy && prompt('Confirm your 4-digit passcode')!==first){alert('Passcodes did not match.');return}
-        const salt=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
-        settings={salt,pinHash:await derivePin(first,salt)};
-        const result=await noteSettingsCall({action:'create',...settings});
-        if(!result?.ok){alert('A PIN was set on another device. Please try again.');return}
-        scopedStorage.removeItem(legacyKey);
-      }
-      const entered=prompt('Enter Secret Notes passcode');if(entered===null)return;
-      if(!/^\d{4}$/.test(entered)||await derivePin(entered,settings.salt)!==settings.pinHash){alert('Incorrect passcode.');return}
-      scopedStorage.removeItem(legacyKey);
-      if(notesView?.classList.contains('hidden') || document.visibilityState==='hidden')return;
+      if(notesView?.classList.contains('hidden')||document.visibilityState==='hidden')return;
+      if(!window.ShytphoneAccessManager?.unlock)throw new Error('Omnitrix is unavailable. Open Shytphone in Telegram and try again.');
+      const unlocked=await window.ShytphoneAccessManager.unlock();
+      if(!unlocked||notesView?.classList.contains('hidden')||document.visibilityState==='hidden')return;
       notesSecretMode=true;notesQuery='';if(notesSearchInput)notesSearchInput.value='';renderNotes();
-    }catch(error){console.warn('Secret Notes unlock failed',error);alert(error?.message||'Could not unlock Secret Notes. Check your connection and retry.')}finally{secretUnlockBusy=false}
+    }catch(error){console.warn('Secret Notes Omnitrix unlock failed',error);alert(error?.message||'Could not open Omnitrix. Check your connection and retry.')}finally{secretUnlockBusy=false}
   }
   function closeSecretNotes(){
     if(!notesSecretMode)return;
@@ -945,13 +923,18 @@
 
   function insertNoteImage(src) {
     editorContent?.focus();
-    const html = `<span class="note-img-wrap" contenteditable="false" style="width:46%"><img src="${src}" alt=""><span class="note-img-resize"></span></span>&nbsp;`;
+    const html = `<span class="note-img-wrap" contenteditable="false"><img src="${src}" alt=""></span>&nbsp;`;
     document.execCommand('insertHTML', false, html);
     bindNoteImages(editorContent);
   }
   editorTitle?.addEventListener('input',()=>{saveCurrentNote();clearTimeout(noteHistoryTimer);noteHistoryTimer=setTimeout(pushNoteHistory,180)});
   editorContent?.addEventListener('input',()=>{saveCurrentNote();clearTimeout(noteHistoryTimer);noteHistoryTimer=setTimeout(pushNoteHistory,180)});
 
+  const noteImageViewer=document.getElementById('noteImageViewer'),noteImageViewerImage=document.getElementById('noteImageViewerImage');
+  function openNoteImageViewer(src){if(!src||!noteImageViewer||!noteImageViewerImage)return;noteImageViewerImage.src=src;noteImageViewer.classList.remove('hidden');document.body.classList.add('note-image-viewer-open')}
+  function closeNoteImageViewer(){if(!noteImageViewer)return;noteImageViewer.classList.add('hidden');noteImageViewerImage?.removeAttribute('src');document.body.classList.remove('note-image-viewer-open')}
+  noteImageViewer?.addEventListener('click',e=>{if(e.target===noteImageViewer||e.target.id==='noteImageViewerClose')closeNoteImageViewer()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&noteImageViewer&&!noteImageViewer.classList.contains('hidden'))closeNoteImageViewer()});
   function bindNoteImages(root) {
     if (!root) return;
     root.querySelectorAll('.note-img-wrap').forEach(wrap => {
@@ -959,15 +942,8 @@
       wrap.dataset.bound = '1';
       wrap.addEventListener('click', e => {
         e.preventDefault(); e.stopPropagation();
-        root.querySelectorAll('.note-img-wrap').forEach(w => w.classList.remove('selected'));
-        wrap.classList.add('selected');
-        if (e.detail === 2) {
-          if (wrap.classList.contains('float-right')) { wrap.classList.remove('float-right'); wrap.classList.add('block'); wrap.style.width = '100%'; }
-          else if (wrap.classList.contains('block')) { wrap.classList.remove('block'); wrap.style.width = '46%'; }
-          else wrap.classList.add('float-right');
-          return;
-        }
-        if (e.target.classList.contains('note-img-resize')) return;
+        if(e.target.classList.contains('note-img-resize'))return;
+        const image=wrap.querySelector('img');if(image?.src)openNoteImageViewer(image.src);
       });
       wrap.querySelector('.note-img-resize')?.addEventListener('pointerdown', e => {
         e.preventDefault(); e.stopPropagation(); clearTimeout(wrap._tapTimer);

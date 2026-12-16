@@ -2106,3 +2106,18 @@ body[data-theme="light"] .backup-pass{background:#fff;border-color:#20233420}
 @media (min-width:1121px){
   .device{max-width:1120px}
 }
+
+/* Notes image thumbnails and uncropped full-screen preview. */
+.note-img-wrap{display:inline-flex!important;vertical-align:middle;width:124px!important;max-width:min(42vw,160px)!important;height:104px!important;max-height:120px!important;margin:5px 8px 5px 0;overflow:hidden;border-radius:12px;background:#ffffff12;cursor:zoom-in;box-sizing:border-box}
+.note-img-wrap img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:inherit}
+.note-img-wrap .note-img-resize{display:none!important}
+.note-image-viewer{position:fixed;inset:0;z-index:100500;background:rgba(3,5,10,.94);display:flex;align-items:center;justify-content:center;padding:24px;touch-action:manipulation}
+.note-image-viewer.hidden{display:none!important}
+.note-image-viewer>img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:8px}
+.note-image-viewer-close{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:16px;width:42px;height:42px;border:0;border-radius:50%;background:#ffffff20;color:#fff;font-size:28px;line-height:1}
+body.note-image-viewer-open{overflow:hidden}
+.editor-title,.editor-content{-webkit-user-select:text;user-select:text}
+.home-todo-widget .htw-actions{display:flex;align-items:center;gap:5px}
+.home-todo-widget .htw-actions button{width:calc(var(--htw-icon-size,16px) + 8px);height:calc(var(--htw-icon-size,16px) + 8px);min-width:0;padding:0;border:0;border-radius:7px;background:#ffffff42;color:inherit;display:grid;place-items:center;line-height:1}
+.home-todo-widget .htw-actions button svg{display:block;width:var(--htw-icon-size,16px);height:var(--htw-icon-size,16px);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.home-todo-widget .htw-actions .widget-settings-trigger{position:static;flex:0 0 auto}
