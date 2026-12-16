@@ -1682,6 +1682,13 @@
 
   function syncKeyboardNav(){
     const active=document.activeElement;
+    const textEntry=!!active?.matches?.('input:not([type]):not([type="hidden"]),input[type="text"],textarea,[contenteditable="true"]');
+    if(textEntry){
+      active.setAttribute('spellcheck','true');
+      active.setAttribute('autocorrect','on');
+      active.setAttribute('autocomplete','on');
+      if(!active.hasAttribute('autocapitalize'))active.setAttribute('autocapitalize','sentences');
+    }
     const typing=!!active?.matches?.('input:not([type="hidden"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),textarea,[contenteditable="true"]');
     document.body.classList.toggle('keyboard-open',typing);
   }
