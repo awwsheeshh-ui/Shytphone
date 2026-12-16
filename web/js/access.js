@@ -2,7 +2,7 @@
   'use strict';
   const tg = window.Telegram?.WebApp;
   const $ = id => document.getElementById(id);
-  let overlay = null, frame = null, manager = null, pollTimer = null, lastOwnerWorkspace = null;
+  let overlay = null, frame = null, manager = null, pollTimer = null, lastOwnerWorkspace = null, pendingUnlock = null;
   const unwrap = (error, response) => {
     if (error) throw error;
     let value = response?.result ?? response;
@@ -75,7 +75,7 @@
       }
     } else if (data.type === 'omnitrix:unlocked') {
       document.body.classList.add('access-ready');
-      closeGate();
+      const resolveUnlock=pendingUnlock;pendingUnlock=null;closeGate();resolveUnlock?.(true);
     }
   });
   function addOwnerWorkspaceCard() {
@@ -218,9 +218,14 @@
     try { await call({ action: 'revokeMember', userId }); refreshManager(); }
     catch (error) { $('amMemberStatus').textContent = error.message || 'Could not revoke member.'; }
   }
+  function requestOmnitrixUnlock() {
+    if(pendingUnlock)return Promise.reject(new Error('Omnitrix is already open.'));
+    return new Promise((resolve,reject)=>{pendingUnlock=resolve;try{showLock()}catch(error){pendingUnlock=null;reject(error)}});
+  }
   async function checkAccess(initial = false) {
     try {
       const status = await call({ action: 'status' });
+      if(pendingUnlock)return;
       if (status.isOwner) addOwnerTile();
       addOwnerWorkspaceCard();
       if (lastOwnerWorkspace === null) lastOwnerWorkspace = !!status.ownerWorkspace;
@@ -245,5 +250,5 @@
     pollTimer = setInterval(() => checkAccess(false), 25000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
-  window.ShytphoneAccessManager = { open: openManager, close: closeManager };
+  window.ShytphoneAccessManager = { open: openManager, close: closeManager, unlock: requestOmnitrixUnlock };
 })();

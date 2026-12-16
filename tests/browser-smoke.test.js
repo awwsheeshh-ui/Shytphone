@@ -379,3 +379,20 @@ test('real DOM: Music opens its player screen and reports an empty private libra
   assert.match(d.getElementById('musicDiagnosticText').textContent,/MUSIC_LIBRARY_EMPTY/);
   assert.equal(errors.length,0);dom.window.close();
 });
+
+test('Notes: stale local backup is merged with cloud notes without visible conflict buttons',()=>{
+ const prefix='shytphone:user:123:',device=[{id:'same',title:'Device',content:'device',updated:20}],cloud=[{id:'same',title:'Cloud',content:'cloud',updated:10}];
+ const {dom,window,errors}=makeApp({initial:{[prefix+'shytphone-notes-unsynced-v1']:JSON.stringify(device)},call(name,input,cb){if(name==='notes'&&input.action==='load')cb(null,{notes:cloud,updatedAt:42});else if(name==='notes'&&input.action==='save')cb(null,{ok:true,updatedAt:43});else if(name==='preferences')cb(null,{data:null,revision:0});else cb(null,{})}});
+ const d=window.document;d.querySelector('[data-open="notes"]').click();assert.equal(d.getElementById('notesSyncResolve'),null);assert.equal(d.getElementById('notesSyncBackup'),null);
+ const saved=JSON.parse(window.localStorage.getItem(prefix+'shytphone-notes-unsynced-v1'));assert.ok(saved.some(n=>n.title==='Device'));assert.ok(saved.some(n=>n.title==='Cloud · Cloud copy'));assert.equal(errors.length,0);dom.window.close();
+});
+test('Notes editor enables Android spellcheck, autocorrect and autocomplete',()=>{
+ const {dom,window}=makeApp(),d=window.document;assert.equal(d.getElementById('editorTitle').getAttribute('spellcheck'),'true');assert.equal(d.getElementById('editorContent').getAttribute('autocorrect'),'on');assert.equal(d.getElementById('editorContent').getAttribute('autocomplete'),'on');dom.window.close();
+});
+test('Notes image thumbnail opens a viewer that closes from backdrop and Escape',()=>{
+ const {dom,window,errors}=makeApp({call(name,input,cb){if(name==='notes')cb(null,{notes:[{id:'n',title:'Photo',content:'<span class="note-img-wrap"><img src="data:image/png;base64,aGVsbG8="></span>'}],updatedAt:1});else if(name==='preferences')cb(null,{data:null,revision:0});else cb(null,{})}});
+ const d=window.document;d.querySelector('[data-open="notes"]').click();d.querySelector('.note-card').click();const thumb=d.querySelector('.note-img-wrap img');assert.ok(thumb);thumb.closest('.note-img-wrap').click();assert.equal(d.getElementById('noteImageViewer').classList.contains('hidden'),false);assert.equal(d.getElementById('noteImageViewerImage').getAttribute('src'),thumb.getAttribute('src'));d.getElementById('noteImageViewer').dispatchEvent(new window.MouseEvent('click',{bubbles:true}));assert.equal(d.getElementById('noteImageViewer').classList.contains('hidden'),true);thumb.closest('.note-img-wrap').click();d.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));assert.equal(d.getElementById('noteImageViewer').classList.contains('hidden'),true);assert.equal(errors.length,0);dom.window.close();
+});
+test('To-Do widget has compact SVG actions and settings entry',()=>{
+ const {dom,window}=makeApp(),d=window.document;assert.ok(d.querySelector('#htwSettings'));assert.ok(d.querySelector('#htwAdd svg'));assert.ok(d.querySelector('#htwRefresh svg'));assert.equal(d.querySelector('#htwSettings').getAttribute('aria-label'),'Widget settings');dom.window.close();
+});

@@ -75,8 +75,9 @@
           <div class="htw-header">
             <span class="htw-title">Today</span>
             <div class="htw-actions">
-              <button type="button" class="htw-add" id="htwAdd" aria-label="Add task">+</button>
-              <button type="button" class="htw-refresh" id="htwRefresh" aria-label="Refresh">↻</button>
+              <button type="button" class="htw-add" id="htwAdd" aria-label="Add task" title="Add task"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button type="button" class="htw-refresh" id="htwRefresh" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></button>
+              <button type="button" class="widget-settings-trigger" id="htwSettings" aria-label="Widget settings" title="Widget settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg></button>
             </div>
           </div>
           <div class="htw-list" id="htwList"></div>
@@ -422,7 +423,7 @@
   <section class="app-view hidden" id="notesView">
     <div class="notes-header">
       <button class="back-btn" data-close>←</button>
-      <div class="notes-title-wrap" id="notesTitleLongPress"><p class="eyebrow">YOUR SPACE</p><h2 id="notesTitleText">Notes</h2></div>
+      <div class="notes-title-wrap" id="notesTitleLongPress" role="button" tabindex="0" aria-label="Notes. Long press to open Secret Notes"><p class="eyebrow">YOUR SPACE</p><h2 id="notesTitleText">Notes</h2></div>
       <input id="notesSearchInput" class="notes-search-input hidden" type="search" placeholder="Search notes…" autocomplete="off">
       <button class="icon-btn notes-archive-button" id="notesArchiveToggle" aria-label="Show archived notes" title="Archive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v13H4zM3 4h18v3H3zM9 11h6"/></svg></button>
       <button class="icon-btn" id="notesViewToggle" aria-label="Switch list or grid view" title="List or grid"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
@@ -430,8 +431,7 @@
     </div>
     <div class="notes-selection-bar hidden" id="notesSelectionBar"><span id="notesSelectionCount">0 selected</span><button type="button" id="notesSelectionCancel">Cancel</button><button type="button" id="notesSelectionDelete">Delete</button></div>
     <p class="notes-status" id="notesStatus" role="status"></p>
-    <button type="button" class="sync-conflict hidden" id="notesSyncResolve">Resolve Notes sync conflict</button>
-    <button type="button" class="sync-conflict hidden" id="notesSyncBackup">Download Notes conflict backup</button>
+
     <div class="notes-scroll" id="notesScroll">
       <div class="notes-grid" id="notesGrid"></div>
       <div class="notes-empty" id="notesEmpty"><strong>No notes yet</strong><p>Tap + to write something.</p></div>
@@ -502,8 +502,8 @@
       </div>
     </div>
     <div class="editor-body" id="editorBody">
-      <div class="editor-title" id="editorTitle" contenteditable="true" data-placeholder="Title"></div>
-      <div class="editor-content" id="editorContent" contenteditable="true" data-placeholder="Note"></div>
+      <div class="editor-title" id="editorTitle" contenteditable="true" spellcheck="true" autocorrect="on" autocomplete="on" autocapitalize="sentences" data-placeholder="Title"></div>
+      <div class="editor-content" id="editorContent" contenteditable="true" spellcheck="true" autocorrect="on" autocomplete="on" autocapitalize="sentences" data-placeholder="Note"></div>
     </div>
     <div class="note-history-controls" aria-label="Undo and redo">
       <button type="button" id="noteUndo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/></svg></button>
@@ -526,6 +526,11 @@
     </div>
     <div class="theme-panel hidden" id="themePanel"></div>
   </section>
+
+  <div class="note-image-viewer hidden" id="noteImageViewer" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button type="button" class="note-image-viewer-close" id="noteImageViewerClose" aria-label="Close image preview">×</button>
+    <img id="noteImageViewerImage" alt="Note image preview">
+  </div>
 
   <section class="app-view hidden" id="todoView">
     <div class="todo-header">
