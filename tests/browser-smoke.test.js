@@ -384,7 +384,7 @@ test('Notes: stale local backup is merged with cloud notes without visible confl
  const prefix='shytphone:user:123:',device=[{id:'same',title:'Device',content:'device',updated:20}],cloud=[{id:'same',title:'Cloud',content:'cloud',updated:10}];
  const {dom,window,errors}=makeApp({initial:{[prefix+'shytphone-notes-unsynced-v1']:JSON.stringify(device)},call(name,input,cb){if(name==='notes'&&input.action==='load')cb(null,{notes:cloud,updatedAt:42});else if(name==='notes'&&input.action==='save')cb(null,{ok:true,updatedAt:43});else if(name==='preferences')cb(null,{data:null,revision:0});else cb(null,{})}});
  const d=window.document;d.querySelector('[data-open="notes"]').click();assert.equal(d.getElementById('notesSyncResolve'),null);assert.equal(d.getElementById('notesSyncBackup'),null);
- const saved=JSON.parse(window.localStorage.getItem(prefix+'shytphone-notes-unsynced-v1'));assert.ok(saved.some(n=>n.title==='Device'));assert.ok(saved.some(n=>n.title==='Cloud · Cloud copy'));assert.equal(errors.length,0);dom.window.close();
+ assert.match(d.getElementById('notesGrid').textContent,/Device/);assert.match(d.getElementById('notesGrid').textContent,/Cloud · Cloud copy/);assert.equal(errors.length,0);dom.window.close();
 });
 test('Notes editor enables Android spellcheck, autocorrect and autocomplete',()=>{
  const {dom,window}=makeApp(),d=window.document;assert.equal(d.getElementById('editorTitle').getAttribute('spellcheck'),'true');assert.equal(d.getElementById('editorContent').getAttribute('autocorrect'),'on');assert.equal(d.getElementById('editorContent').getAttribute('autocomplete'),'on');dom.window.close();
