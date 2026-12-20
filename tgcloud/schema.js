@@ -59,6 +59,16 @@ export const userClaudeJournal2 = table('user_claude_journal2', {
   updatedAt: integer('updated_at').notNull().default(sql`(unixepoch())`),
 });
 
+// Notes Pro is its own app with its own snapshot table. It never reads or
+// writes `user_notes` (the classic Notes), so both can be used side by side.
+// The synced payload is the whole store: notes, trash, notebooks, settings
+// and the base64 media records attached to blocks.
+export const userNotesPro = table('user_notes_pro', {
+  userId: integer('user_id').primaryKey(),
+  data: json('data').notNull(),
+  updatedAt: integer('updated_at').notNull().default(sql`(unixepoch())`),
+});
+
 // Sheesh's Lyf 2 is a separate app from Sheesh's Lyf and Shyt Lyf.
 export const userSheeshLyf2 = table('user_sheesh_lyf2', {
   userId: integer('user_id').primaryKey(),
