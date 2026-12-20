@@ -14,7 +14,7 @@ The GitHub Actions workflow deploys `main` using the `TGCLOUD_TOKEN` secret, syn
 
 ## Data and security notes
 
-Goals and To-Do sync use revision checks and retain local edits when a conflict occurs. Notes, Journal and Shyt Lyf use conditional writes with updated clients; older clients still use last-writer-wins for compatibility. An unsynced device copy is kept rather than silently overwritten. If a conflict occurs, use the resolve control in the affected app (or Widgets for preferences) to choose which copy to keep. The replaced copy is saved locally and can be downloaded as JSON; keep a backup before clearing device storage.
+Goals and To-Do sync use revision checks and retain local edits when a conflict occurs. Notes, Journal and Shyt Lyf use conditional writes with updated clients; older clients still use last-writer-wins for compatibility. Notes Pro uses the same conditional-write snapshot pattern through its own `notes_pro` endpoint and table. An unsynced device copy is kept rather than silently overwritten. If a conflict occurs, use the resolve control in the affected app (or Widgets for preferences) to choose which copy to keep. The replaced copy is saved locally and can be downloaded as JSON; keep a backup before clearing device storage.
 
 Secret Notes uses an account-synced salted PIN verifier. This is an interface lock, **not encryption**: notes are still accessible to the authenticated account and four-digit PINs offer limited protection. Never treat it as a secure vault.
 
@@ -32,6 +32,10 @@ A pink, cat-like companion floats above the launcher and every app. Code: `web/j
 
 Rumi (the floating companion) now has her own app, **Rumi's Home**, with a shared state manager (`web/js/rumi-store.js`), a central activity bus (`web/js/rumi-events.js`) and one director (`web/js/rumi-director.js`) that drives both the app and the floating companion. Customization, memories, personality, quiet hours and activity reactions are documented in `docs/rumi.md`. Rumi's data is stored locally per account and is not part of cloud preference sync. Tests: `tests/rumi.test.js`.
 
+## Notes Pro
+
+A second notes app on the home screen, ported from the Android app: block editor with a `/` slash menu, paragraph styles, lists, to-dos, tables, a full doodle editor, voice notes, skins, find, reminders, locked notes and an Import from Notes action. The classic Notes app is untouched. Code: `web/js/notes-pro-core.js` (pure logic), `web/js/notes-pro.js` (the app) and `web/js/notes-pro-doodle.js` (doodle editor), styled by `web/css/notes-pro.css`. With **Auto sync** on, the whole store syncs to the bot's `notes_pro` endpoint (additive table `user_notes_pro`); with it off, everything stays on the device. See `docs/NOTES_PRO.md`. Tests: `tests/notes-pro-core.test.js`, `tests/notes-pro-integration.test.js`, `tests/notes-pro-endpoint.test.js`.
+
 ## Android parity features
 
-Journal 2, Toolbox (incl. a PDF compressor), Re-Focus (Focus Guard), Gallery Pro, Backup & restore and grouped Settings were ported from the Android app. Android-only parts were replaced with Mini App bypasses or skipped; see `docs/miniapp-parity.md`.
+Notes Pro, Journal 2, Toolbox (incl. a PDF compressor), Re-Focus (Focus Guard), Gallery Pro, Backup & restore and grouped Settings were ported from the Android app. Android-only parts were replaced with Mini App bypasses or skipped; see `docs/miniapp-parity.md`.

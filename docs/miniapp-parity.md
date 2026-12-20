@@ -5,6 +5,7 @@ bypass used where the Android implementation relied on native code. See also `do
 
 | Feature | Status | How it works in the Mini App |
 |---|---|---|
+| Notes Pro | Ported as-is | Same client (block editor, slash menu, tables, doodle, skins, locked notes); new endpoint `notes_pro` and additive table `user_notes_pro`. Auto sync loads/saves the whole store to the bot; a divergent device copy is kept and offered a resolve control. See `docs/NOTES_PRO.md`. |
 | Journal 2 | Ported as-is | Same client; new endpoint `claude_journal2` and additive table `user_claude_journal2`. |
 | Toolbox: Image Resizer / Image Compressor | Ported as-is | Canvas, runs fully in the page. |
 | Toolbox: PDF Compressor | **Bypass** | Android used `PdfRenderer`. Here pdf.js is loaded on demand from jsDelivr, each page is rendered and re-encoded as JPEG, and `web/js/toolbox-pdf.js` writes a new PDF. Needs a network connection the first time. Result discarded if not smaller. |

@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="/css/toolbox.css">
 <link rel="stylesheet" href="/css/refocus.css">
 <link rel="stylesheet" href="/css/refocus-pro.css">
+<link rel="stylesheet" href="/css/notes-pro.css">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     /* Keep the launcher hidden until the server confirms an unlocked session. */
@@ -50,6 +51,7 @@
           <button class="app-icon" data-open="notes">
             <span class="app-art notes-art"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M11 6h19l8 8v26a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="#fff"/><path d="M30 6v8h8z" fill="#00000030"/><path d="M15 22h18M15 28h18M15 34h11" stroke="#00000030" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>Notes</b>
           </button>
+          <button class="app-icon" data-open="notesPro" data-launcher-id="app:notesPro"><span class="app-art notespro-art"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M11 6h19l8 8v26a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="#fff"/><path d="M30 6v8h8z" fill="#00000030"/><path d="M15 22h18M15 28h18M15 34h11" stroke="#f0a21b" stroke-width="2.6" stroke-linecap="round"/><circle cx="36" cy="36" r="8" fill="#2b2005"/><path d="M36 32v8M32 36h8" stroke="#ffd65a" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>Notes Pro</b></button>
           <button class="app-icon" data-open="appstore" data-launcher-id="appstore"><span class="app-art store-art"><svg viewBox="0 0 48 48" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18h32l-3 23H11L8 18Z"/><path d="M17 18a7 7 0 0 1 14 0M18 27h12M24 22v10"/></svg></span><b>Shyt Store</b></button>
           <button class="app-icon" data-open="settings">
             <span class="app-art settings-art"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 5h7l1.4 5.1a15 15 0 0 1 3.2 1.3l4.8-2.2 4.9 4.9-2.2 4.8a15 15 0 0 1 1.3 3.2L46 23.5v7l-5.1 1.4a15 15 0 0 1-1.3 3.2l2.2 4.8-4.9 4.9-4.8-2.2a15 15 0 0 1-3.2 1.3L27.5 48h-7l-1.4-5.1a15 15 0 0 1-3.2-1.3l-4.8 2.2-4.9-4.9 2.2-4.8a15 15 0 0 1-1.3-3.2L2 29.5v-7l5.1-1.4a15 15 0 0 1 1.3-3.2l-2.2-4.8 4.9-4.9 4.8 2.2a15 15 0 0 1 3.2-1.3z" transform="translate(0 -2) scale(1)"/><circle cx="24" cy="22" r="7"/></svg></span><b>Settings</b>
@@ -439,6 +441,8 @@
     <button class="fab" id="notesFab" aria-label="New note"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </section>
 
+  <section class="app-view hidden np-app" id="notesProView" aria-label="Notes Pro"></section>
+
   <section class="app-view hidden" id="claudeJournalView">
     <button type="button" class="sync-conflict hidden" id="claudeJournalSyncResolve">Resolve Journal sync conflict</button>
     <button type="button" class="sync-conflict hidden" id="claudeJournalSyncBackup">Download Journal conflict backup</button>
@@ -696,6 +700,7 @@
       <div class="recent-apps-top"><div><p class="eyebrow">OVERVIEW</p><h2>Recent apps</h2></div><button type="button" id="recentClear">Clear all</button></div>
       <div class="recent-apps-list">
         <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="notes"><div class="recent-card-screen notes"><span class="screen-bar">Notes</span><i></i><i></i><i class="short"></i></div><span class="recent-card-label"><span class="recent-icon notes-art">N</span>Notes</span></button><button type="button" class="recent-card-close" data-dismiss-recent="notes" aria-label="Dismiss Notes">×</button></article>
+        <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="notesPro"><div class="recent-card-screen notes"><span class="screen-bar">Notes Pro</span><i></i><i></i><i class="short"></i></div><span class="recent-card-label"><span class="recent-icon notes-art">N</span>Notes Pro</span></button><button type="button" class="recent-card-close" data-dismiss-recent="notesPro" aria-label="Dismiss Notes Pro">×</button></article>
         <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="todo"><div class="recent-card-screen todo"><span class="screen-bar">Today</span><i></i><i></i><i class="short"></i></div><span class="recent-card-label"><span class="recent-icon todo-art">✓</span>To-Do</span></button><button type="button" class="recent-card-close" data-dismiss-recent="todo" aria-label="Dismiss To-Do">×</button></article>
         <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="sheeshLyf"><div class="recent-card-screen"><strong>❀</strong></div><span class="recent-card-label">Sheesh's Lyf</span></button><button type="button" class="recent-card-close" data-dismiss-recent="sheeshLyf" aria-label="Dismiss Sheesh's Lyf">×</button></article>
         <article class="recent-card"><button type="button" class="recent-card-open" data-reopen="sheeshLyf2"><div class="recent-card-screen"><strong>✓</strong></div><span class="recent-card-label">Sheesh's Lyf 2</span></button><button type="button" class="recent-card-close" data-dismiss-recent="sheeshLyf2" aria-label="Dismiss Sheesh's Lyf 2">×</button></article>
@@ -740,6 +745,9 @@
 <script src="/js/refocus.js"></script>
 <script src="/js/gallery-pro.js"></script>
 <script src="/js/records.js"></script>
+<script src="/js/notes-pro-core.js"></script>
+<script src="/js/notes-pro-doodle.js"></script>
+<script src="/js/notes-pro.js"></script>
 <script src="/js/preferences.js"></script>
 <script src="/js/notification-shade.js"></script>
 <script src="/js/access.js"></script>
